@@ -5,6 +5,9 @@ For people who have the plugin installed. The rules the agent follows are in [`S
 - [What it does](#what-it-does)
 - [Example](#example)
 - [How it works](#how-it-works)
+- [Setting up a register](#setting-up-a-register)
+  - [One session](#one-session)
+  - [Several sessions](#several-sessions)
 - [If the rules don't appear](#if-the-rules-dont-appear)
 - [Design notes](#design-notes)
   - [Why questions, options and steps stay out of documents](#why-questions-options-and-steps-stay-out-of-documents)
@@ -78,7 +81,37 @@ Every number is listed individually rather than as a range, so each one can be c
 
 A `SessionStart` hook runs on `startup`, `clear` and `compact`. It injects the body of `SKILL.md` into the main agent's context, so the rules are present from the first turn and come back after every compaction without the agent having to invoke anything. On `compact` it also reads the session transcript and appends the highest code issued so far for each kind, so the agent continues numbering instead of reissuing a number.
 
+A register is a file where the agent records decisions, findings, risks or actions under their numbers. A session has one only when it already writes such a file, or when you or a brief name one; otherwise every code stays in chat and the agent numbers it from the session's own sequence. With a register, the agent writes each item there before using its number in chat.
+
+When several sessions work together, each numbers its own questions, steps and options. Decisions, findings, risks and actions that all of them need go in a shared register, and a session takes the next number by appending an entry to it, so two sessions cannot take the same one. An item about one session's own work goes in that session's register instead. The counters the hook restores cover only the session's own codes; for a register, the agent re-reads the file.
+
 Hook output is delivered as `additionalContext`, which reaches the main agent and not its subagents. A subagent that loads the skill some other way is told by its first line to set it aside: a subagent's final message is a return value, and codes or status updates there misfire.
+
+## Setting up a register
+
+The agent keeps a register only when it already writes one or you ask for one. These are example instructions to give it; change the paths and kinds to suit your project.
+
+### One session
+
+> Keep a register for this work in `notes/register.md`. Record each decision as a heading `### D<n> — Open — <title>`, and change its status to Decided or Superseded in place rather than moving it. Record findings, risks and actions as `### F<n> — <title>`, `### R<n> — <title>` and `### A<n> — Open — <title>`. Keep entries in numeric order. Write each entry before you use its number in chat, and link a long write-up from its entry instead of putting it in the register.
+
+### Several sessions
+
+One session coordinates. It sets up the shared register:
+
+> Create `notes/<task>/register.md`, a register shared by every session working on this task. It holds decisions and actions as lifecycle headings (`### D<n> — Open — <title>`), and findings that affect more than one session as `### F<n> — <title>`. Give each session its own register, `notes/<task>/<session>.md`, for the risks and findings that concern only its work. At the top of the shared register, state these rules:
+>
+> - To issue a new number, read the register, append a stub entry with the next number, and only then use the number in chat. If the write fails because the file changed, re-read it and take the next number.
+> - After a compaction, re-read the register before issuing a number.
+> - Every entry says which session raised it.
+> - An item that concerns one session's work goes in that session's register, and is cited elsewhere with the session's name in front: `api-tests F3`.
+> - Question, step and option codes stay in their session. Quote one elsewhere only with the session's name in front.
+
+Each of the other sessions gets a brief like this:
+
+> Read `notes/<task>/register.md` and follow the rules at its top, then your own register, `notes/<task>/<session>.md`. Whenever you add an entry to the shared register, message the coordinating session with its number and title.
+
+The retry rule depends on the write failing when the file has changed. In Claude Code the Edit tool refuses to write a file that changed since it was last read, so two sessions appending at once cannot overwrite each other.
 
 ## If the rules don't appear
 
