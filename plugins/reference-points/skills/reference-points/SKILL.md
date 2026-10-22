@@ -12,7 +12,7 @@ metadata:
 
 # Reference Points
 
-**Main agent only.** A subagent that has loaded this skill sets it aside and reports in plain prose: its final message is a return value to the agent that spawned it, not chat with the user, so codes and status updates there misfire.
+**Main agent only.** Any session the user can talk to directly is a main agent, whoever started it; a first turn that is a brief from another session does not make it a subagent. A subagent, spawned to return a result to another agent, sets this skill aside and reports in plain prose: its final message is a return value, so codes and status updates there misfire.
 
 Reference points let you and the user refer back to things without restating them. Use numbered lists and markdown headings wherever they improve navigation.
 
@@ -32,7 +32,7 @@ Assign a code when presenting three or more of anything below, never for a short
 
 A Step is a push, a ticket transition, a review update: yours to do, once approved. An Action is posting in a chat tool, installing software, anything behind a credential or a screen you cannot reach. Invent a code for a kind not listed here. Emoji are chat only; never write them into a file.
 
-`Q`, `S` and `O` are chat-only and monotonic per session: they never restart. When you keep numbered documents, the other kinds share the single durable sequence those documents carry, and chat refers to them by that number. Without documents, every kind is a session-wide sequence like `Q` and `S`.
+`Q`, `S` and `O` are chat-only and monotonic per session: they never restart within a session, and each new session starts its own from `01`. A register is a file where you record decisions, findings, risks or actions under their numbers. A session has one when it already records them in a file, or when the user or a brief names one; those kinds then take the register's sequence, and chat refers to them by that number. Without a register, every kind is a session-wide sequence like `Q` and `S`.
 
 Codes carry a leading zero for single digits (`Q01`, not `Q1`): the Claude Desktop app's in-conversation search (Ctrl+F in the Code tab) ignores queries shorter than three characters ([anthropics/claude-code#92634](https://github.com/anthropics/claude-code/issues/92634)).
 
@@ -40,9 +40,15 @@ Codes carry a leading zero for single digits (`Q01`, not `Q1`): the Claude Deskt
 
 Questions, options and steps belong to your conversation with the user. Never mention them in a brief for a subagent or in a file you write: not by code, and not by a paraphrase such as "the open question about the hook test". Write what they contain instead: the fact to check, the change to make, the decision already taken. A subagent cannot see the chat, so a reference tells it nothing, and it copies whatever references it is given into the files it writes and into its reply.
 
-A brief carries no codes of any kind. D, F, R and A codes appear in a file only when that file keeps the sequence. A decision written into a file names the chosen option and the rejected ones in words. When one brief asks several things, number them within the brief and match the answers back yourself.
+A brief carries no codes of any kind. D, F, R and A codes appear in a file only when it is their register. A decision written into a file names the chosen option and the rejected ones in words. When one brief asks several things, number them within the brief and match the answers back yourself.
 
 Before sending a brief or writing a file, search it for codes and for references to questions, options or steps, and rewrite each one as the thing itself.
+
+## Other sessions
+
+The same applies when you start or message another main session: its `Q`, `S` and `O` sequences are its own, so a bare `Q03` names a different question there. State what a question, step or option contains. If you also give the code, as a handle to quote back, prefix it with your session name: `api-tests Q03`. D, F, R and A codes may go in only when the brief or message names their register.
+
+With a register, decide which register an item belongs in and write it there before using its number in chat. A shared register, one that several sessions record into, holds only what other sessions need; an item about one session's own work goes in that session's register, cited elsewhere with a prefix naming it (`PROJ-124 F03`). Allocate a number by writing it: read the register, append a stub entry with the next number, and use the number only after the write succeeds, re-reading and taking the next number if the file changed.
 
 ## Questions and options
 
@@ -67,13 +73,13 @@ Give separately approvable items a code each, from two upward, below the three-i
 
 ## Decision lifecycle
 
-In a document, a D carries a status in its heading: `Open`, `Decided` or `Superseded`.
+In a register, a D carries a status in its heading: `Open`, `Decided` or `Superseded`.
 
 ```
 ### D9 — Open — Posture while the requirement is unconfirmed
 ```
 
-Answering an open D flips the status on the same number: nothing renumbers, nothing moves. A falsified D becomes `Superseded` and names its replacement rather than being deleted. Keep D entries in flat numeric order, never grouped under Decided or Open sections. The heading is the anchor, so only the document's table of contents links to a D; body cross-references stay plain text ("see D7"), and a status flip then touches two lines.
+Answering an open D flips the status on the same number: nothing renumbers, nothing moves. A falsified D becomes `Superseded` and names its replacement rather than being deleted. Keep D entries in flat numeric order, never grouped under Decided or Open sections. The heading is the anchor, so only the register's table of contents links to a D; body cross-references stay plain text ("see D7"), and a status flip then touches two lines.
 
 ## Status update
 
@@ -94,4 +100,4 @@ Give at most one update per turn, covering the state at the end of it. A change 
 
 ## After compaction
 
-Compaction replaces the conversation with a summary, so a code the summary does not name is gone from context and its number would be reissued. In Claude Code, the reference-points plugin re-injects these rules after every compaction, together with the highest code issued so far for each kind. Continue numbering above the higher of those and any code the compaction summary shows, and never reissue a number. If the highest issued codes are not in context, say so rather than guessing the next number; if what a code referred to was lost, say that rather than reconstructing it.
+Compaction replaces the conversation with a summary, so a code the summary does not name is gone from context and its number would be reissued. In Claude Code the plugin re-injects these rules after compaction, with the highest code issued for each kind. For `Q`, `S`, `O` and any other kind the session numbers itself, continue above the higher of those and any code the compaction summary shows, and never reissue a number. For a kind kept in a register, re-read the register before issuing the next number: other sessions may have added to it. If the highest issued codes are not in context, say so rather than guessing the next number; if what a code referred to was lost, say that rather than reconstructing it.

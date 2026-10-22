@@ -27,13 +27,21 @@ test('startup injects the rules without frontmatter and without counts', () => {
   assert.match(context, /^The reference-points plugin injected these rules \(SessionStart: startup\)\./)
   assert.match(context, /# Reference Points/)
   assert.doesNotMatch(context, /^name: reference-points/m)
-  assert.doesNotMatch(context, /Highest reference-point codes issued/)
+  assert.doesNotMatch(context, /Highest reference-point codes this session issued/)
 })
 
-test('compact appends the highest issued codes from the transcript', () => {
+test('a session started by another session is told it is a main agent', () => {
+  const context = run({ source: 'startup' })
+  assert.match(context, /Any session the user can talk to directly is a main agent, whoever started it/)
+  assert.match(context, /a brief from another session does not make it a subagent/)
+})
+
+test('compact appends the highest issued codes and sends shared kinds back to their file', () => {
   const context = run({ source: 'compact', transcript_path: FIXTURE })
   assert.match(context, /: Q14 S02 D02 O07 F10 R01\./)
+  assert.match(context, /re-read the register before issuing the next number/)
 })
+
 
 test('compact with an unreadable transcript says the counts are unavailable', () => {
   const context = run({ source: 'compact', transcript_path: `${FIXTURE}.missing` })

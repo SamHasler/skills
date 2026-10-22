@@ -64,14 +64,14 @@ export function highestIssuedCodes(transcriptText) {
   return counts
 }
 
+const code = (letter, n) => `${letter}${String(n).padStart(2, '0')}`
+
 // The text appended to the injected rules after a compaction; empty when nothing was issued.
 export function formatCounts(counts) {
-  const marks = CODES.filter(c => counts[c.letter] !== undefined).map(
-    c => `${c.letter}${String(counts[c.letter]).padStart(2, '0')}`,
-  )
+  const marks = CODES.filter(c => counts[c.letter] !== undefined).map(c => code(c.letter, counts[c.letter]))
   if (marks.length === 0) return ''
   return [
-    `Highest reference-point codes issued before this compaction, read from the session transcript: ${marks.join(' ')}.`,
-    'Continue numbering above these and never reissue a number, options included.',
+    `Highest reference-point codes this session issued before this compaction, read from its transcript: ${marks.join(' ')}.`,
+    'Continue above these for every kind the session numbers itself, and never reissue a number. For a kind kept in a register, re-read the register before issuing the next number.',
   ].join('\n')
 }
