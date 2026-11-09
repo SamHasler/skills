@@ -61,7 +61,13 @@ Options hang off a D or a Q and nothing else. A question about a finding or a ri
 
 ➡️ O02. ...
 
-Each option line is `🔮 Onn — what it is`. The recommended option replaces its em dash with ➡️, and the ➡️ line after the options says why it is recommended. Word the question so that "yes" accepts the recommended option. Option numbers never restart: the next question's first option continues from the last option issued, so `O41` names one option however long ago it was offered.
+Each option line is `🔮 Onn — what it is`. The recommended option replaces its em dash with ➡️, and the ➡️ line after the options says why it is recommended.
+
+When an option needs pros and cons, put them on the option's own line, after what it is: `🔮 O03 — what it is. Pros: …. Cons: ….` Never as a nested list: Markdown joins a line that follows a list item into that item, so the next 🔮 line renders inside the bullet above it.
+
+The ➡️ line after the options always gives the reason, in a sentence, even when the pros and cons already make the case. It says why this option beats the others, not what it is. It names the same option as the line carrying ➡️: if the recommendation changes while you write, move that marker too, and check the pair before sending.
+
+Word the question so that "yes" accepts the recommended option. Option numbers never restart: the next question's first option continues from the last option issued, so `O41` names one option however long ago it was offered.
 
 Citing the document code in the header is mandatory whenever a chat question is about something already written down: `❓ Q15 (R02, D02) — …`. When an answer creates or settles a D, say so in chat with both codes, for example `D07 records Q12 O27`: the question could not cite a D that did not exist when it was asked. These two rules are the only bridge between the chat and document sequences, so a search of the transcript for either code finds the other.
 
