@@ -6,9 +6,27 @@ Sam Hasler's Claude Code plugins, published as a plugin marketplace. Each plugin
 /plugin marketplace add SamHasler/skills
 ```
 
-| Plugin | What it does |
-| --- | --- |
+| Plugin                                                 | What it does                                                                                                                                             |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [reference-points](plugins/reference-points/README.md) | Short codes for questions, decisions, options, findings, risks, steps and actions, an end-of-turn status update, and numbering that survives compaction. |
+
+## Contributing
+
+Each plugin is a private npm workspace package (`plugins/<name>/package.json`), versioned with [Changesets](https://github.com/changesets/changesets). Installed copies update only when a plugin's version changes, so every change that should reach users needs a changeset.
+
+```bash
+npm install
+npm run changeset      # choose the plugin and the bump, and write the CHANGELOG entry
+```
+
+Commit the generated `.changeset/*.md` file with the change. To release, run `npm run version`: it applies the pending changesets to each plugin's `package.json` and `CHANGELOG.md`, then copies the new version into its `.claude-plugin/plugin.json` and refreshes `package-lock.json` with the new versions. CI fails if a `plugin.json` version differs from its `package.json`.
+
+A new plugin needs a `package.json` with `"private": true`, the plugin's name as `name`, and the same `version` as its `plugin.json`. It starts at version `0.0.0` in both files, with a `CHANGELOG.md` that holds only the `# Changelog` title. Its first release is a `minor` changeset, written like any other: `npm run version` raises the plugin to `0.1.0` and writes the changelog entry from the changeset.
+
+```bash
+npm test
+claude plugin validate . --strict
+```
 
 ## Credits
 
