@@ -6,9 +6,10 @@ Sam Hasler's Claude Code plugins, published as a plugin marketplace. Each plugin
 /plugin marketplace add SamHasler/skills
 ```
 
-| Plugin                                                 | What it does                                                                                                                                             |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [reference-points](plugins/reference-points/README.md) | Short codes for questions, decisions, options, findings, risks, steps and actions, an end-of-turn status update, and numbering that survives compaction. |
+| Plugin                                                               | What it does                                                                                                                                             |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [reference-points](plugins/reference-points/README.md)               | Short codes for questions, decisions, options, findings, risks, steps and actions, an end-of-turn status update, and numbering that survives compaction. |
+| [commit-message-criteria](plugins/commit-message-criteria/README.md) | Content rules for commit messages: what a message must say about its diff, when a commit should be split, and how plainly to word it.                    |
 
 ## Contributing
 

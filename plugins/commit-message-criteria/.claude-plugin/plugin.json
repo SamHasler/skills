@@ -1,0 +1,13 @@
+{
+  "name": "commit-message-criteria",
+  "version": "0.0.0",
+  "description": "Content rules for commit messages: what a message must say about its diff, when a commit should be split, and how plainly to word it.",
+  "author": {
+    "name": "Sam Hasler",
+    "url": "https://github.com/SamHasler"
+  },
+  "homepage": "https://github.com/SamHasler/skills/tree/main/plugins/commit-message-criteria",
+  "repository": "https://github.com/SamHasler/skills",
+  "license": "MIT",
+  "keywords": ["commit-message", "git", "code-review", "writing"]
+}
