@@ -37,4 +37,4 @@ node --test "plugins/reference-points/test/*.test.mjs"
 claude plugin validate plugins/reference-points --strict
 ```
 
-Bump `version` in `.claude-plugin/plugin.json` and add a `CHANGELOG.md` entry for every release: installed copies update only when the version changes.
+Add a changeset for every change that should reach users (`npm run changeset` from the repository root): installed copies update only when the version changes. See [Contributing](../../README.md#contributing).

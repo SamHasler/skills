@@ -20,8 +20,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Hook tests
-        run: node --test "plugins/*/test/*.test.mjs"
+      - name: Tests
+        run: npm test
+      - name: Plugin versions match package.json
+        run: npm run check-plugin-version
       - name: Validate manifests
         run: |
           npm install -g @anthropic-ai/claude-code
