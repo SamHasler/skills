@@ -12,6 +12,13 @@
       "description": "Short codes for questions, decisions, options, findings, risks, steps and actions, an end-of-turn status update, and numbering that survives compaction.",
       "category": "productivity",
       "keywords": ["reference-points", "communication", "status-update", "compaction"]
+    },
+    {
+      "name": "commit-message-criteria",
+      "source": "./plugins/commit-message-criteria",
+      "description": "Content rules for commit messages: what a message must say about its diff, when a commit should be split, and how plainly to word it.",
+      "category": "development",
+      "keywords": ["commit-message", "git", "code-review", "writing"]
     }
   ]
 }
