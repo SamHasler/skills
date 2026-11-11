@@ -10,6 +10,7 @@ Sam Hasler's Claude Code plugins, published as a plugin marketplace. Each plugin
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [reference-points](plugins/reference-points/README.md)               | Short codes for questions, decisions, options, findings, risks, steps and actions, an end-of-turn status update, and numbering that survives compaction. |
 | [commit-message-criteria](plugins/commit-message-criteria/README.md) | Content rules for commit messages: what a message must say about its diff, when a commit should be split, and how plainly to word it.                    |
+| [review-commit-message](plugins/review-commit-message/README.md)     | Reviews whether a commit message adequately and clearly describes its diff. Requires commit-message-criteria.                                            |
 
 ## Contributing
 

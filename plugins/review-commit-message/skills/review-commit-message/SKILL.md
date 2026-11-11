@@ -1,0 +1,30 @@
+---
+name: review-commit-message
+description: Review whether a commit message adequately and clearly describes what its diff does — missing behaviour changes, bug fixes, features and API changes, and unclear wording. Use on a commit or an uncommitted message and its staged diff.
+---
+
+# Review a commit message against its diff
+
+1. Read the diff and the message: `git show <rev>` for a commit, or the staged diff
+   and the message file for an uncommitted one.
+2. Invoke the `commit-message-criteria` skill and apply every section of it to the
+   diff and the message. Installed from its plugin, the skill is named
+   `commit-message-criteria:commit-message-criteria`. If neither name is available,
+   stop and tell the user to install the `commit-message-criteria` plugin.
+3. Report these lists:
+   - **Split** — only when the criteria's "One change per commit" check fires: the
+     proposed parts, in landing order
+   - **Additions** — changes the criteria say the message must mention but it does
+     not, each with a one-line suggested wording
+   - **Wording** — breaches of the criteria's "Wording" section, each quoted with a
+     replacement
+   - **Ignored** — minor changes deliberately not raised, so each omission is
+     visibly a choice
+
+A commit message is a concise summary and sacrifices grammar for concision.
+Suggested wording does the same. Do not ask for every change to be covered, only
+for those the criteria require.
+
+This review does not cover format — title rules, wrapping, body layout, ticket
+references. Those are repository conventions; leave them to the repository's own
+tooling or review.

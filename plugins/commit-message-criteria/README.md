@@ -12,6 +12,8 @@ The agent loads the skill whenever it writes, amends, rewords, squashes or revie
 - propose a split when the diff holds three or more distinct changes, or two unrelated ones
 - word the message plainly: no phrases coined while working on the change, one idea per sentence, no metaphor, and noun phrases instead of a bare "This" or "It"
 
+The [`review-commit-message`](../review-commit-message/README.md) plugin uses these rules to review an existing message against its diff.
+
 ## Install
 
 ### Claude Code

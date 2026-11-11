@@ -19,6 +19,13 @@
       "description": "Content rules for commit messages: what a message must say about its diff, when a commit should be split, and how plainly to word it.",
       "category": "development",
       "keywords": ["commit-message", "git", "code-review", "writing"]
+    },
+    {
+      "name": "review-commit-message",
+      "source": "./plugins/review-commit-message",
+      "description": "Review whether a commit message adequately and clearly describes its diff. Requires the commit-message-criteria plugin.",
+      "category": "development",
+      "keywords": ["commit-message", "git", "code-review"]
     }
   ]
 }
