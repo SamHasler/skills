@@ -2,6 +2,8 @@
 
 Each folder here is one Claude Code plugin, listed in [`../.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json) and installed on its own.
 
+Agents working in the repository follow the rules in [`../AGENTS.md`](../AGENTS.md); the sections below are the same steps for people.
+
 - [Packaging rule](#packaging-rule)
 - [Updating a plugin](#updating-a-plugin)
 - [Adding a plugin](#adding-a-plugin)
