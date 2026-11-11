@@ -26,6 +26,13 @@
       "description": "Review whether a commit message adequately and clearly describes its diff. Requires the commit-message-criteria plugin.",
       "category": "development",
       "keywords": ["commit-message", "git", "code-review"]
+    },
+    {
+      "name": "meta-review",
+      "source": "./plugins/meta-review",
+      "description": "Run several reviewers over the same commit in parallel and compare them, to see which found problems worth the tokens it used. Auto mode also triages, fixes and re-reviews until the commit is ready to push.",
+      "category": "development",
+      "keywords": ["code-review", "review", "subagents", "git", "evaluation"]
     }
   ]
 }

@@ -1,0 +1,321 @@
+# The panel — fan-out, transcript checks and synthesis
+
+<!-- toc: none -->
+
+Read by the `meta-review:meta-review-panel` subagent that `SKILL.md` step 4 dispatches, one fresh subagent per
+round. The main session does not read this file. You carry out `SKILL.md` steps 4 and 5 for one
+run: in auto mode, judge scoring first; then the judges, the transcript checks after each, and
+synthesis. Read the skill's files yourself, by path; never invoke a skill.
+
+You cannot ask the user anything. Where this file says something needs the user, stop and return it
+as your result (see "Your reply").
+
+## What you were handed
+
+- the mode, `manual` or `auto`, and in auto mode what invoked the run (the user, a standing
+  instruction or another skill, by name);
+- the `**Meta-review:**` version line (`SKILL.md` step 1), for synthesis to write into
+  `meta-review.md`;
+- the run name and the run folder, which the main session has already created and checked can be
+  written;
+- the pinned SHA, the fixed point, the worktree path, the exact diff command and step 1's `--stat`
+  summary line; in a round after the first, the pinned SHA is a synthetic squash commit and you also
+  get its Reviewed as block (`SKILL.md` step 1, "Rounds after the first");
+- the judges: in manual mode the confirmed list, in order, each with its general name, kind, group,
+  brief path or prompt text, Depends on folders, fan-out parts, model name and requested tier; in
+  auto mode the panel the main session chose (for example "quick", "message group plus
+  `code-review` on the fix diff") and step 2's search rows, from which you take each judge's brief
+  and folders;
+- the settled decisions the judges must not raise, and the paths of `blind-spots.md` and
+  `settled.md`, or that either is absent;
+- in a round after the first, the paths of the earlier rounds' `triage.md` files, for synthesis only:
+  never pass them, or anything from them, to a judge;
+- the documents, the grouping and the synthesis model with its tier;
+- the decisions made so far, each with who made it (the user, the main session), for the Decisions
+  section of `meta-review.md`;
+- in auto mode, the artefact root, the project root and today's date, for judge scoring;
+- any J numbers already used in the run folder, when judges are being appended to an earlier run.
+
+If anything on that list is missing, return that as your result rather than guessing.
+
+**Every agent you start names its model**: the scoring subagent, each judge and synthesis, at the
+tier this file or your brief gives, mapped by the table in `SKILL.md` "Models". Claude Code: the
+Agent tool's `model`, which some configurations refuse to leave out.
+
+## Judge scoring (auto mode only)
+
+In manual mode the main session ran scoring in step 2 and the user confirmed the panel; skip this
+section.
+
+When the main session chose "quick", start one `light`-tier subagent (Claude Code: `model: "haiku"`),
+told to read [`judge-scoring.md`](judge-scoring.md) itself and given the artefact root, the project
+root, the run folder, the Quick default bullet from `SKILL.md` step 3 and today's date. Apply its
+additions and step 3's drop rules to the Quick default set to get the judges for this round. If
+scoring fails, use the Quick default set: the project's `quick.md` when it has one, otherwise the
+published default in `SKILL.md` step 3. For any other panel, skip scoring and run the judges named.
+
+Record the scoring subagent's tokens as a Support row serving no judge (`serves —`), and its additions
+as a decision made by judge scoring.
+
+## Recording the model
+
+Wherever a file records a model — a judge's `**Model:**` frontmatter, `meta-review.md`'s model row,
+the `**Synthesis model:**` line and the spend table — write the name, then the full model ID in
+backticks, then the tier that was asked for in brackets:
+
+> Sonnet 5 (`claude-sonnet-5`) [standard]
+
+- The exact ID comes from the agent itself. Tell each judge, and the synthesis subagent, to write the
+  exact model ID it is running on, as its own system information states it.
+- Agent completion notifications report tokens but not the model, so the agent's self-report is the
+  only source of the exact ID.
+- If an agent cannot state its ID, write "not reported", and still record the name and the tier that
+  were requested.
+- If the model reported differs from the one requested, synthesis flags the difference in
+  `meta-review.md`.
+
+## Judges
+
+**The judges become `J1`, `J2`, … in the order they were listed.** J numbers are the identity used
+in every filename, every table and every comment attribution from here on.
+
+> Rows offered, user picks 2 and 5 →
+> **J1** `code-review` · **J2** `mattpocock-spec`
+
+**Appending judges to an earlier run continues the sequence**; it never renumbers. A J number, once
+issued for a given run, belongs to that judge permanently, because files and tables already cite it.
+
+## 4. Fan out, one agent per reviewer
+
+Batch judges by model tier, ascending — `light`, then `standard`, then `strong`, then `frontier`, for
+whichever tiers are in play. Start every judge in a tier in parallel, in one message, and wait for the
+whole tier before starting the next, so that if a usage limit is hit mid-run the cheaper tiers' files
+are already on disk. Judges never see each other's findings, in any tier.
+
+### Linting judges run first, as a gate
+
+If linting judges were selected alongside others, dispatch **only** the linting judges first, in
+parallel, and wait for all of them. If any failed, stop and return the failure: the user decides
+whether to continue into the full panel, and a new panel subagent carries on from the files already
+written. If every linting judge passed, the rest fan out by model tier as above. If linting judges are
+the whole panel, there is no gate.
+
+**A reviewer is not always a skill.** Several of the most useful are a bare prompt handed to a plain
+agent — the Blind spots judge, and any prompt being trialled. So the unit here is a
+`<REVIEW_NAME>`: a short kebab-case name, which is the skill's name where there is one
+(`code-review`, `mattpocock-code-review`) and describes the prompt where there is not
+(`readability`, `coupling`).
+
+For a run that compares prompts rather than reviewers, read
+[`prompt-experiments.md`](prompt-experiments.md) before dispatching.
+
+Give every agent:
+
+- its model, from its tier (`SKILL.md` "Models")
+- the worktree path, the SHA, and the exact diff command; for a synthetic squash commit, the same
+  commands as for any commit (`git diff <fixed point>...<sha>`, `git log -1 --format=%B <sha>`), with
+  no mention of fix commits
+- **the settled decisions it must not raise**, as the main session passed them. Omit them when
+  comparing prompts. The commit message's `Co-Authored-By` trailer needs no settled-decision line:
+  the judge agent definition puts it out of scope for every judge.
+- the path of the repository's `settled.md`, when there is one, with the instruction not to raise a
+  comment that matches an entry in it (the judge agent definition carries the rule). Omit the line
+  when there is no file.
+- an instruction to write its full review to `<RUN_FOLDER>/J<n>-<REVIEW_NAME>.md`, and reply with a
+  digest **under 200 words**
+- **that it is reviewing exactly this SHA, in this worktree**, and must not check git history, branch
+  status or whether the range has been superseded — step 1 settled that
+- an instruction to write the exact model ID it is running on, as its own system information states
+  it, into the `**Model:**` line, or "not reported" if it cannot state one
+
+Head each file with the same frontmatter, so the files stay comparable months later:
+
+```markdown
+# J<n> <REVIEW_NAME> — <RUN_NAME>
+
+- **Date:** <YYYY-MM-DD>
+- **Judge:** J<n> — <REVIEW_NAME>
+- **Group:** `message`, `code` or `lint`, from step 3's table
+- **Folders:** the brief's folder and each dependency folder it was given, or "none" for a prompt judge
+- **Model:** <name> (`<exact model ID>`) [<tier asked for>] — see "Recording the model"
+- **Prompt:** the exact prompt, when the reviewer is a prompt rather than a skill
+- **Brief:** the brief's path and its hash, as described below, or "not recorded"
+- **SHA:** `<sha>` (how it was reviewed — range, worktree)
+- **Commit message:** as committed at that SHA _(or the alternative text, if one was supplied)_
+- **Diff reviewed:** the summary line of `--stat` for the diff the judge actually read
+- **Run note:** anything that made this run non-standard
+```
+
+**The Brief line records which version of the brief produced the review**, so a later pass can
+tell whether a judge's results changed because its brief did:
+
+- **Skill, forked skill or slash command:** the judge runs `git hash-object <brief-path>` and writes
+  `<brief-path> @ <hash>`.
+- **Built-in:** the judge writes `<cached-brief-path> @ <hash of that file>, claude <version>`, taking
+  the version from the header of the cached brief (see [`briefs/CAPTURE.md`](briefs/CAPTURE.md)) and
+  not from running `claude --version` itself.
+- **Prompt judge:** you compute the hash and pass it in the judge's prompt, for the judge to copy:
+  `printf '%s' "<exact prompt text>" | git hash-object --stdin`. The line reads `prompt @ <hash>`.
+
+**Check `Diff reviewed:` against step 1's `--stat` line as each judge comes back**, before that
+judge counts as finished. A mismatch means the judge reviewed something else; re-run it under the
+next J number and record the failed run for synthesis rather than synthesising it.
+
+**Then check the judge's transcript.** Claude Code: the Agent tool's result for a background agent
+gives the transcript as `output_file`; when the result gives only the agent's id, the file is
+`<session temp folder>/tasks/<agentId>.output`, the same folder that holds this panel's own
+transcript. The script reads Claude Code's transcript format. Elsewhere the check is optional: run it
+only if the harness keeps subagent transcripts in that format, and otherwise record the judge's
+transcript check as "unverified" for synthesis. Run, with `${CLAUDE_PLUGIN_ROOT}` replaced by the
+folder two levels above this skill's folder:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/check-judge-transcript.mjs --transcript <output_file> \
+  --run-folder <run folder> --own <the judge's J file> --repo <worktree path> \
+  --allow <brief folder> --allow <each Folders entry>
+```
+
+`--repo` exempts reads inside the repository under review, which may itself hold a `skills/` folder.
+
+- **A breach** (a skill, command or agent invoked; a read inside another skill's folder; a read of
+  another judge's file) means the review drew on something it should not have. Re-run the judge under
+  the next J number and record the failed run, as for a diff mismatch.
+- **A side effect** (a call to an MCP tool, such as a background-task chip, or to another tool the
+  judge definition blocks) does not change the review, so it is not re-run. A side effect should be impossible,
+  so it means the agent definition did not take effect: name it in your reply's flags, and pass it to
+  synthesis, which notes it against that judge in the meta-review.
+- **A failed read** (a file it tried to open did not exist) is not re-run, because the file may have
+  been optional. Pass it to synthesis, which notes it against that judge in the meta-review.
+- **A failed write** (a Write or Edit call whose result was an error) is not a breach, but a judge
+  whose review file is missing or incomplete has not reviewed anything. Check that its file exists.
+  If it does not, and the cause is something you cannot fix (a permission or a guard), stop and return
+  the path and the error. Otherwise re-run the judge under the next J number. Pass every failed write
+  to synthesis, which notes it against that judge.
+
+### A judge never invokes a skill or command
+
+Claude Code: dispatch every judge with `subagent_type: meta-review:meta-review-judge` and its model. The agent
+definition's `disallowedTools` removes the Skill, Agent and Task tools, every MCP tool, and the
+built-in tools with side effects (`Artifact`, `SendMessage`, `EnterWorktree`, `ExitWorktree`,
+`Monitor`, `TaskStop`). A judge cannot invoke a skill, start an agent, create a background-task chip
+or leave the pinned worktree; the transcript check above confirms it did not try another way.
+Elsewhere, with no agent definitions, start a general subagent and put the definition's rules in its
+prompt: the guard below, and the out-of-scope `Co-Authored-By` trailer. Nothing then enforces them,
+so tell synthesis the judges ran without a tool restriction.
+
+Give every judge the **path** to its brief, never the brief's text, so that the brief's relative
+references still resolve:
+
+- for a plain or forked skill, the skill's `SKILL.md`;
+- for a slash command, the command file;
+- for a built-in, the cached brief (see [`briefs/CAPTURE.md`](briefs/CAPTURE.md)).
+
+Give it also the path of every **Depends on** folder from step 2. When a brief says to invoke or load
+another skill, the judge reads that skill's `SKILL.md` from those folders instead.
+
+Every judge's prompt carries this guard, in these words: "Read the file at this path, and any file it
+refers to. Paths in a brief are relative to that brief's own folder. Read only those folders and the
+repository; do not invoke any skill or command." The prompt also tells the judge not to spawn
+anything. Claude Code: invoking a skill through the Skill tool loses the pinned worktree in two ways,
+and neither shows up as an error. Other harnesses may differ, but the guard costs nothing there.
+
+- **A forked skill runs in the session's launch directory**, not the judge's worktree. A brief that
+  reads "the current diff" then reviews whatever is uncommitted there.
+- **A slash command called from a subagent** can return only a launch stub, so the judge falls back on
+  its own idea of a review.
+
+Give the judge the rule for rewriting diff commands, and the judge applies it itself: every diff
+command in the brief (`origin/master...HEAD`, `@{upstream}...HEAD`, `git diff HEAD`,
+`git diff main...HEAD` and similar) becomes the pinned range. The rest of the text stays as written,
+so the judge is still a measurement of that reviewer.
+
+**A built-in skill has no file to read in the skill directories.** Give the judge its cached brief.
+If none is saved for the arguments this run uses, stop and return that: capturing a brief
+([`briefs/CAPTURE.md`](briefs/CAPTURE.md)) is done from the main session.
+
+**A prompt judge has no file.** Blind spots and the one-concern prompts get their prompt as text.
+
+### A reviewer that fans out internally: run its parts as separate agents
+
+Some review skills spawn their own sub-agents — one per axis or pass — and aggregate the results
+themselves. Give each part's brief to its own agent as a path, with the part named, and run each
+part as its own judge, told not to spawn anything further. Each part gets the whole brief and its
+folders, not only its section: parts usually depend on steps the brief runs before the fan-out, such
+as material it says to paste into each sub-agent's prompt. Synthesis then aggregates them with the
+rest of the panel.
+
+### Every reviewer writes a full file, not just a digest
+
+The digest is for you; the file is the artefact — something to link, to re-read when a finding needs
+verifying, and to reuse in a second meta-review of the same commit. **The meta-review links to every
+review file it draws on**, in a `**Sources:**` line under the frontmatter and from any table row that
+needs the detail.
+
+If a skill expects a file the repository does not have and must not gain — a generated issue-tracker
+pointer under a published `docs/` tree, say — paste the equivalent content into its prompt instead.
+
+## 5. Synthesis, in one subagent
+
+Once every judge is back, one subagent verifies claims, clusters, numbers, flags disagreements and
+writes every document chosen. Do not fan it further: clustering has to see every judge at once.
+Start it as a general-purpose subagent on the synthesis model and tier you were handed, naming that
+model in the dispatch.
+
+**Start synthesis as soon as the last judge's report arrives.** A judge's hand-back means it has
+finished. Pass the token counts you have, and mark any not yet known `pending`.
+
+Give it:
+
+- the run name, and in auto mode that the run was automatic and what invoked it
+- the `**Meta-review:**` version line, to write as it stands
+- the decisions made so far, each with who made it, including judge scoring's additions, for the
+  Decisions section of `meta-review.md`
+- in a round after the first, the Reviewed as block and the paths of the earlier rounds'
+  `triage.md` files
+- the folder path and the list of judge files
+- the token count of every agent you dispatched, by role: every judge, including re-runs and killed
+  attempts ("not reported" where a kill left no figure), and every support agent, such as the scoring
+  subagent or one that fetched the ticket for a judge
+- `blind-spots.md`'s path, or that it is missing, and `settled.md`'s path, or that there is none
+- which documents were chosen, the grouping, and the synthesis model, with the tier it was asked for
+  and each judge's general name, kind and group (step 2's classification) and requested tier, so
+  synthesis can flag any difference from the model the judge reported and fill in the per-judge
+  columns of `S1`
+- each judge's side effects, failed reads and failed writes from the transcript check, every judge
+  re-run after a breach, with what the breach was, and any judge whose transcript check was
+  "unverified"
+- an instruction to write its own exact model ID, as its system information states it, into the
+  `**Synthesis model:**` line
+- [synthesis.md](synthesis.md), the method for this step — tell it to read the file itself rather than
+  having the method pasted into its prompt
+
+Tell it to reply with exactly the report specified at the end of `synthesis.md`.
+
+**When synthesis returns:**
+
+1. Keep its reply verbatim for your own reply. Do not write it to a file: the main session saves it.
+   Claude Code refuses a subagent's Write of a file named `report.md` or `summary.md` ("Subagents
+   should return findings as text, not write report files"); elsewhere the rule keeps the file
+   written in one place.
+2. Write synthesis's own token count into the `pending` synthesis row of the spend table — in
+   `meta-review.md`, or at the end of whichever document holds it if `S1` was deselected — and
+   update the model subtotal and combined total. Replace any other `pending` figure that has arrived.
+3. Check that `meta-review.md` (or the document holding the spend table) and the aggregate exist.
+
+## Your reply
+
+When the run completes, reply with exactly these lines and nothing else:
+
+```text
+Run folder: <path>
+meta-review.md: <path>
+aggregate: <path to aggregate-by-priority.md, or the aggregate written>
+Counts: <n> judges (<n> re-run), <n> comments, <n> recommended, <n> passed; flags: <side effects, missing documents, or none>
+```
+
+Then a blank line, a line reading `Synthesis reply:`, and synthesis's reply verbatim. The main
+session saves it as `report.md` in the run folder and posts it from there.
+
+When something needs the user — a linting gate failed, a failed write you cannot fix, a missing
+cached brief, a missing input — reply instead with one line saying what stopped the run and what
+the user must decide, then the run folder and the J files already written.

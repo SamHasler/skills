@@ -1,0 +1,184 @@
+# Judge scoring
+
+<!-- toc: none -->
+
+Read by a `light`-tier subagent (model from `SKILL.md` "Models") that `SKILL.md` step 2 spawns in
+manual mode, or that the panel subagent spawns in auto mode ([`panel.md`](panel.md)). The main thread
+does not read this file. The pass proposes the judges for a "quick" run: the Quick default set, plus
+the judges whose comments get fixed most often for the tokens they cost, measured from earlier runs.
+The pass also estimates what the Quick set will cost.
+
+You change nothing, and you never dispatch or request outcome labelling. Run the script below, which
+reads the settled `outcome.md` files already on disk, and reply.
+
+## What you were handed
+
+The artefact root that holds earlier runs, the project root, the current run folder, the Quick
+default bullet, and today's date.
+
+**The Quick default set** is the project's own, listed in `<project-root>/.claude/meta-review/quick.md`
+when the file exists. Otherwise it is the published default: `code-review`, `cohesion` and
+`complexity`, plus `blind-spots` when the project has `<project-root>/.claude/meta-review/blind-spots.md`.
+The published default is a starting point, not a measurement; [`evidence.md`](evidence.md) says where
+it came from. The script reads `quick.md` itself; `--default` overrides both.
+
+## Run the script
+
+Do no arithmetic yourself. Earlier light-tier passes that did it by hand returned tables that did
+not match the files. [`scripts/score-judges.mjs`](scripts/score-judges.mjs) implements every rule in
+"The rules" below and prints JSON. Replace `${CLAUDE_PLUGIN_ROOT}` with the folder two levels above
+this skill's folder:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/score-judges.mjs rank --root <artefact root> --project <project root> --current <current run folder>
+```
+
+If the script fails, reply with its error and the Quick default bullet unchanged. Do not fall back to
+working the ranking out by hand.
+
+## Where the figures come from
+
+1. **The local `outcome.md` files** under the artefact root, always.
+2. **The project's outcome summary**, `<project-root>/.claude/meta-review/outcome-summary.md`, when
+   fewer than 3 local runs qualify (rule 5): its runs that are not also local are added.
+3. **The skill's seed**, [`outcome-summary.seed.md`](outcome-summary.seed.md), when the two together
+   still give fewer than 3 qualifying runs: its runs are added too. The seed is anonymised and lists
+   only the judges this skill can offer without another skill installed.
+
+The JSON's `sources` gives the number of runs taken from each. Figures from the summary and the seed
+carry no synthesis tokens and no "fixes no judge raised" counts, so those two come from local runs
+only, and the estimate leaves synthesis out until 2 local runs record it.
+
+## The outcome summary
+
+`outcome-summary.md` keeps the figures from a project's settled runs in one committed file, so judge
+scoring has history in a fresh clone, in a new worktree, or for a teammate whose artefact root is
+empty. The script writes it; nobody edits it by hand:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/score-judges.mjs summary --root <artefact root> --project <project root>
+```
+
+The script reads every local `outcome.md`, merges the rows with those already in the summary by run
+id (a local run replaces the summary's rows for that id), and writes three Markdown tables. The file holds
+no comment text, file names or code:
+
+- **Runs** — one row per judge per run: run id (the run folder name without `meta-review-`: ticket or
+  slug, SHA and round), date, judge, group, model, tier, the meta-review version that made the run (read
+  from the `**Meta-review:**` line of the run's `meta-review.md`, blank when the run has none, and
+  without its commit details in the seed), tokens, clusters raised by kind and severity,
+  fixed, credited fixes, sole fixes, passed, escaped, the run's fixed clusters of the judge's kind
+  (count / weighted) and the judge's weighted fixes. The last five columns let rule 6 and rule 10 be
+  worked from the summary alone.
+- **Judges** — one row per judge and model: runs, detection rate by group (fixed clusters it raised
+  over the fixed clusters of its kind in runs it was on), tokens per fix and the date last seen.
+- **Head to head** — one judge on one diff under two models: the two runs, the two models, clusters
+  each raised, their overlap (matched by File:line, since each run numbers its own clusters), fixed
+  each raised, and tokens each.
+
+When the skill writes it is a setting (`SKILL.md` "Settings"): by default the main session offers to
+after outcome labelling. `--anonymise` writes the seed form instead: run ids replaced by `run-001`
+and so on, dates cut to the month, only the judges this skill can offer, and no merge with an existing
+file. The seed in this folder was written that way.
+
+## The rules
+
+What the script does, so its output can be read and checked. Change the rules here and in the script
+together.
+
+1. **Runs.** Every run folder under the root, across all tickets, other than the current one, is a
+   previous run. Run folders are `meta-review-<TICKET>-<slug>-<SHA>-<N>/` (or, with no ticket,
+   `meta-review-<slug>-<SHA>-<N>/`), or the older `meta-review-<SHA>-<N>/`; a folder containing judge files
+   `J<n>-*.md` counts even if named differently (for example `blind-review-<SHA>-<N>`). A run is
+   settled when its `outcome.md` reads `Status: settled` and has a per-judge table. Missing,
+   `pending` and `abandoned` outcomes never count.
+2. **Names.** Judges are grouped by general name. `check-commit-message` is the former name of
+   `review-commit-message` and counts as it; the detection table counts the runs under the former
+   name, because those were an earlier version of the skill.
+3. **Groups and kinds.** Each judge is in the group its per-judge row records: `message`, `code` or
+   `lint`. A row without one is `message` for `review-commit-message` and `commit-message`, `lint`
+   for `markdown-lint`, and `code` otherwise. Each cluster has the kind its per-cluster row records;
+   a row without one is `message` when its File:line cell starts "commit message", and `code`
+   otherwise. A judge is credited only for fixed clusters of its own group's kind, and k counts only
+   those judges. `lint` judges are left out entirely: no tokens, no credit, no ranking.
+4. **Reused reviews are left out.** A per-judge row whose J cell says the review was reused from
+   another run, such as `run 1 J5 (reused)`, is not a review that run paid for; the run it came from
+   already counts it. The row adds no tokens, no qualifying run, and no credit, unless the run also
+   has a row of the same name that is not reused. The row is also left out of k below.
+5. **Qualifying runs** are settled runs whose panel names at least one judge outside the Quick
+   default set. With fewer than 3, after the summary and seed fallbacks above, nothing is added and
+   the Quick set is the default.
+6. **Per judge, over the qualifying runs:**
+   - **Credited fixes:** each cluster with verdict `fixed` credits each judge named in its Judges
+     cell 1/k of a fix, where k is the number of distinct general names in that cell.
+   - **Sole fixes:** fixed clusters where k = 1.
+   - **Tokens:** every per-judge row of that name (re-runs and fan-out parts included), plus the
+     Support rows that served one of its J numbers. A figure with a note in brackets counts at its
+     leading number. A figure that is not a number counts as 0.
+   - **Credited fixes per 100k tokens:** Credited fixes ÷ (Tokens ÷ 100,000).
+7. **Ranked** judges have at least 2 qualifying runs; the others are "too few runs". A ranked judge
+   averaging under 1 credited fix per qualifying run is excluded. The rest are ordered by credited
+   fixes per 100k tokens.
+8. **The ranking adds to the Quick default set; it never removes from it.** The additions are the
+   top 3 ranked, non-excluded judges not already in the default set. The Quick set is the default
+   plus the additions. Default judges are still ranked, for information.
+9. **Cost estimate.** For each judge in the Quick set: its tokens per run over every settled run,
+   qualifying or not. Typical is the sum of the medians; High is the sum of the 90th percentiles.
+   Synthesis is included from `meta-review.md`'s `Synthesis` spend row once at least 2 runs record
+   it. A judge with fewer than 2 runs with a token figure is left out of the sums and named. The
+   biggest spread is named when a judge's 90th percentile is over twice its median.
+10. **Detection rate, shown beside the ranking for comparison; it does not yet choose the Quick set.**
+    Over every settled run: of the fixed clusters of its own group's kind in the runs where a judge
+    was present, the share it raised. A run the judge was absent from counts neither way, and a judge
+    with no such cluster has no rate. Each fixed cluster is weighted by
+    severity: `minor` 1, `major` 3, and 20 if it is in the Escaped defects table; a cluster with no
+    recorded severity weighs 1. The raw rate is unweighted. The shrunk rate adds 5 weighted clusters
+    at the rate pooled across the judges of its group, so a judge seen on few clusters sits near its
+    group's average.
+    Weighted fixes per 100k tokens divides the judge's weighted fixes per run present by its median
+    tokens per run. Escaped caught counts the clusters it raised that appear in an Escaped defects
+    table, fixed or not. The script also totals the Fixes no judge raised tables, over the local runs
+    that have one.
+
+## Your reply
+
+From the script's JSON:
+
+1. One line with the two counts, `settledOutcomeReports` and `previousRuns`, then `sources` (runs
+   from the local files, the project's summary and the seed) and `defaultSource` (`quick.md`'s path,
+   `published` or `argument`).
+2. The Quick bullet, in the same form as the default bullet you were given, prefixed with ⏩:
+   the default judges with their reasons unchanged, then each entry in `additions` with one
+   short reason and its figures (`perHundredK`, `soleFixes`, `qualifyingRuns`). If there are no
+   additions, say why: `enoughHistory` false, or no judge outside the default set cleared the
+   exclusion. Then name the ranked non-default judges that were excluded, as "left out, each under
+   one fixed comment per run".
+3. The cost line for the Quick set, copied from `quickEstimate`: `typical` and `high` rounded to one
+   decimal place of a million (or to the nearest 10k below 1M), whether synthesis is included, each
+   judge in `tooFew`, and `biggestSpread` if present.
+4. The ranking table, one row per entry in `ranked`, in order, excluded judges marked
+   "(excluded: under 1 credited fix per run)", default judges marked "(default)":
+
+   The figures in this example and the next are invented.
+
+   ```markdown
+   | Judge                  | Qualifying runs | Credited fixes | Sole fixes |  Tokens | Credited fixes per 100k tokens |
+   | ---------------------- | --------------: | -------------: | ---------: | ------: | -----------------------------: |
+   | `complexity` (default) |               6 |           6.00 |          3 | 600,000 |                           1.00 |
+   ```
+
+5. The detection table, one row per entry in `detection`, in order (grouped by `group`). Mark a
+   judge with `runsUnderFormerName` over half its `runsPresent` "(mostly an earlier version)", and
+   write "no rate" where `shrunkRate` is null:
+
+   ```markdown
+   | Judge         | Group | Runs present | Raised / fixed while present | Raw rate | Weighted rate | Shrunk rate | Sole fixes | Escaped caught | Weighted fixes per 100k tokens |
+   | ------------- | ----- | -----------: | ---------------------------: | -------: | ------------: | ----------: | ---------: | -------------: | -----------------------------: |
+   | `code-review` | code  |           10 |                      20 / 40 |     0.50 |          0.60 |        0.58 |          2 |              1 |                           3.00 |
+   ```
+
+   Then one line from `missedByAll`: fixes no judge raised, and over how many runs.
+
+6. Under the tables, `tooFewRuns` as "too few runs" with their run counts, then one line each for
+   `notes.reusedDropped`, `notes.zeroTokens`, `notes.annotatedTokens`, `notes.unmatchedSupport` and
+   `notes.skipped`, and a judge with more than one entry in `briefVersions`.

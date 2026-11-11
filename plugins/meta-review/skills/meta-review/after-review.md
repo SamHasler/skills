@@ -1,0 +1,331 @@
+# After the review — triage, fixes, rounds and handover
+
+<!-- toc: none -->
+
+Read by the **main session**, not a subagent, when the panel subagent returns: always in auto mode,
+and in manual mode when the user asks for triage. The work stays in the main session for two
+reasons: a subagent cannot ask the user anything, and only the main session knows why the change was
+made, which decisions were taken and what the user said.
+
+The panel's result gives the run folder and the paths of `meta-review.md` and the aggregate. The
+comments to triage are the aggregate's `C` clusters; `report.md` in the run folder holds the comment
+table.
+
+**In manual mode** the same rules apply, with two differences: a question may be asked when it
+arises instead of being collected for the handover, and the next round is proposed rather than
+started.
+
+**Every comment number in `triage.md` and `remedies.md` is a link** to the comment's anchor in the
+round's aggregate, which synthesis writes above each heading: `[C01](aggregate-by-priority.md#C01)`,
+or whichever aggregate file the run has. A comment from another round links into that round's
+folder: `[round 1's C04](../<other run folder>/aggregate-by-priority.md#C04)`.
+
+## 1. Triage every comment
+
+Triage every comment except praise, recommended (🙋‍♂️) and passed (🙈) alike. Before deciding
+anything, **have the concern checked against the code**. The main session does not read the cited
+code itself, which would fill its context with every file the panel touched. The main session
+dispatches one verifier per comment, all in one message so they run in parallel, at the `standard`
+tier (model from `SKILL.md` "Models"). Claude Code: `subagent_type: verifier`, `model: "sonnet"`.
+Without a verifier agent, a read-only subagent given the same brief.
+
+**A comment that synthesis marked "passed in round N" is not sent to a verifier.** It keeps that
+disposition without fresh reasoning, and its `triage.md` row says "passed in round N", with the link to
+the earlier round's comment and the same Decided by as the earlier row. The exception is a comment
+citing a file and line range that the diff since that round touches, because a fix can make a passed
+comment valid again: triage it as a new comment, with a verifier. To check, run
+`git diff --stat <earlier reviewed>..<current>` for the cited files, then read the hunks that cover the
+cited lines. `<earlier reviewed>` is the earlier round's Reviewed sha and `<current>` is the commit now
+under review.
+
+Each verifier gets:
+
+- the comment's claim, in one or two sentences, as the aggregate states it;
+- every `file:line` location the comment cites, with the worktree path and the reviewed tree;
+- for a commit-message comment, the reviewed message (`squash-message.txt` in a later round, or
+  `git log -1 --format=%B <sha>`) and the diff command;
+- the instruction: read the cited lines and as much of what calls them or what they call as the claim
+  needs, change nothing, and reply `CONFIRMED` or `REFUTED`, the `file:line` ranges read, and one
+  sentence on what the code shows.
+
+The main session decides each disposition from the verdict. A synthesis document saying a comment is
+verified is a claim, not a check; only a verifier verdict counts as the check. A refuted comment is
+passed, with the cited lines and what they show as the reason. A verifier that cannot decide returns
+neither verdict; dispatch one more with the gap named, or put the comment to the user.
+
+Give each comment one disposition:
+
+- **fixed** — a fix commit addresses the whole comment.
+- **partly fixed** — a fix commit addresses part of it; the reason says which part is left and why.
+- **separate work** — the fix is real but belongs in its own commit, branch or merge request: code
+  the diff did not touch, a different concern, or a change large enough to review on its own. See
+  section 6.
+- **passed** — no change, for a reason with a source (below).
+- **for the user** — a decision only the user can make, or a pass with no written source. Collected
+  for the handover.
+
+**A pass that rests on agreement needs a written source**: the ticket, the requirements, a merge
+request or pull request thread, a decision register or working notes, or the user's own words in this
+session. A synthesis document's say-so is not a source, and neither is the session's memory of an
+earlier conversation. With no source, the comment becomes a question for the user at handover.
+
+A pass that rests on the code (the verifier refuted the concern, or the comment matches a
+`settled.md` entry the judge missed) cites the file and line, or the entry.
+
+While triaging and fixing, run learning point 1 (section 7).
+
+## 2. Record it in `triage.md`
+
+Write `triage.md` in the run folder as triage proceeds, not at the end: chat is lost to compaction,
+and the file is the only record of which commit fixed which comment before `outcome.md` exists. Add
+and update rows; never delete one. A re-review writes its own `triage.md` in the next round's folder;
+the earlier file keeps its rows, and its header gains the next round's folder.
+
+```markdown
+# Triage — <RUN_NAME>
+
+- **Reviewed:** `<sha the panel reviewed>` — in a later round, the synthetic commit; the Reviewed as
+  block below gives the rest
+- **Pushed SHA:** `<sha>`, or "not pushed"
+- **Next round:** [`<next run folder>`](../<next run folder>/triage.md), or "none"
+- **Written by:** auto mode, invoked by <the user | a standing instruction | `<skill>`> — or "the
+  main session, at the user's request"
+- **Meta-review:** <the value of `meta-review.md`'s `**Meta-review:**` line, for example
+  `0.1.0 (abc1234def)`>
+
+**Reviewed as:** <the block from `SKILL.md` step 1, "Rounds after the first", in a later round;
+leave the line out in the first round>
+
+## Rounds
+
+🔁 Round 1 of 5 — PROJ-123 — MR1 — abc1234def
+
+- Why: first review of the commit
+- Panel: quick, four judges; the change adds a component
+- Result: 12 comments, 6 recommended, 5 passed, 1 praise — [triage.md](triage.md)
+- Next: two fix commits, then round 2
+
+## Comments
+
+| Comment                                                                                | Disposition                   | Commit, or branch and merge request               | Reason and source                                                                 | Decided by   |
+| -------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------- | ------------ |
+| [C01](aggregate-by-priority.md#C01)                                                    | fixed                         | `def5678abc` (`fixup!`)                           | Verifier: CONFIRMED, `src/a.ts:40-44`. The null case now returns early.           | main session |
+| [C02](aggregate-by-priority.md#C02)                                                    | partly fixed                  | `def5678abc` (`fixup!`)                           | Renamed the type; the second file is generated and left. Generator config.        | main session |
+| [C03](aggregate-by-priority.md#C03)                                                    | separate work                 | `user/proj-123-tidy-dates`, merge request not yet | Code the diff did not touch.                                                      | main session |
+| [C04](aggregate-by-priority.md#C04)                                                    | passed                        | —                                                 | Verifier: REFUTED, `src/b.ts:12-18`: the list is already sorted before this call. | main session |
+| [C05](aggregate-by-priority.md#C05)                                                    | for the user                  | —                                                 | Rests on agreement with no written source.                                        | main session |
+| [round 1's C04](../meta-review-PROJ-123-mr1-abc1234def-1/aggregate-by-priority.md#C04) | passed                        | —                                                 | Raised again; the ticket asks for the old order: PROJ-123, "Acceptance" item 2.   | user         |
+| —                                                                                      | continue past the cap: 2 more | —                                                 | Asked at the round 5 cap; the user's answer in this session.                      | user         |
+| [C03](aggregate-by-priority.md#C03)                                                    | separate work: child session  | `user/proj-123-tidy-dates`                        | Asked at handover; the user agreed to a child session for this item.              | user         |
+```
+
+**Decided by** is the user, or the main session. The user's answers at a handover or an interruption
+are rows too: continuing past the round cap, how many more rounds, and a child session per item of
+separate work. Each gets its own row, with the comment it concerns, or `—` when it concerns the run.
+
+The **Rounds** section holds every round's block so far, oldest first: copy the earlier blocks from
+the previous round's `triage.md`, then add this round's. A row's commit cell holds the fix commit's
+SHA, and is updated to the squashed SHA when the commits are squashed.
+
+## 3. Fix commits
+
+Make each fix as a separate commit on top of the reviewed commit, to be squashed before pushing:
+
+- **The message does not change:** a `fixup!` commit (`git commit --fixup=<reviewed sha>`).
+- **The message changes:** an `amend!` commit with a hand-written message file. Write the new message
+  with the commit-message skill or process the user's instructions name, put
+  `amend! <original subject>` and a blank line above it, keep a copy in the run folder, and commit
+  with `git commit -F <file>`. Do not use the editor that `--fixup=amend:` opens.
+
+Re-run the project's gates after each fix commit: the type check, lint and tests the user's
+instructions or the project name, run the way they say. A gate that fails because of the fix is fixed
+before anything else; if it still fails and the fix cannot be reverted cleanly, that is an
+interruption (section 5).
+
+**Squash only after the handover is approved**, immediately before pushing:
+`git rebase --autosquash <fixed point>` (git 2.44 or later; on an older git,
+`git -c sequence.editor=: rebase -i --autosquash <fixed point>`). Then confirm the squashed commit is
+what the last round reviewed: `git diff <last synthetic sha> HEAD` prints nothing, and
+`git log -1 --format=%B HEAD` matches the last round's `squash-message.txt`. Re-run the gates, and
+record the squashed SHA as the Pushed SHA once the user's push has happened.
+
+## 4. Rounds
+
+**Hand over only when the last reviewed tree and message equal what would be pushed**: the last
+round's synthetic commit has `HEAD`'s tree (`git rev-parse HEAD^{tree}`), and its message is the
+message squashing would produce now. In the first round, with no fix commits, the reviewed commit is
+`HEAD` itself. Any change after a review means another round, including a change that only applies the
+review's own recommended wording. Before a re-review in which the message changed, redo the writing
+steps of the commit-message skill or process the user's instructions name.
+
+**Every round after the first reviews a synthetic squash commit**, built by `SKILL.md` step 1
+("Rounds after the first"): the commit that squashing would push, with its message. Judges review it
+like any first-round commit, against the same fixed point, so no judge brief needs to know about fix
+commits. The run name and run folder use the branch `HEAD`, the latest fix commit.
+
+**The re-review panel:**
+
+- the `message` group;
+- plus `code-review` whenever a fix changed any file; message-only otherwise;
+- plus any judge from the previous round the session judges worth re-running, from the size of the
+  fix and how that judge did last round. Say which and why in the round block's Panel line.
+
+**Earlier rounds' passes go to synthesis, not to judges.** In a round after the first, the main session
+gives the panel the paths of the earlier rounds' `triage.md` files, and the panel passes them to
+synthesis only. Judges still get the settled decisions (the passes that rest on a written decision), as
+in the first round. Judges are not told about earlier passes because a fix can make a passed comment
+valid again, a list of things not to raise draws attention to them, and judges told what to skip
+cannot be scored against each other.
+
+**The final round runs the full Quick panel** (`SKILL.md` step 3) on the synthetic squash of the
+whole branch, from the fixed point to `HEAD`. A round is final when it reaches the cap, or when the
+session would hand over if the round raised nothing new to fix: after triage has given every comment
+of the previous round a disposition, that is usually the next round. A handover always follows a
+full-Quick round.
+
+Invoke the `meta-review` skill again with `auto` for each round. Never run a round from this file or
+`SKILL.md` as loaded for an earlier round. Each round has its own run folder: the round number `<N>`
+goes up by one and the SHA is the new `HEAD`.
+
+**Rounds are capped at 5 by default.** At the cap, ask the user whether to continue (section 5), and
+record the answer as a row in `triage.md`. The invocation's arguments (for example `auto cap=8`) or
+the user's standing instructions can set another cap; the cap shows in every round block.
+
+**After each round**, show this block in chat, in exactly this form, and add it to the Rounds section
+of the round's `triage.md`:
+
+```text
+🔁 Round 2 of 5 — PROJ-123 — MR1 — def5678abc
+- Why: what changed since the last reviewed tree and message
+- Panel: which judges, and why any were re-run
+- Result: counts of comments, recommended and passed, with a link to triage.md
+- Next: what happens now (at the cap, a question)
+```
+
+The first line is the round number, the cap and the run name. The Result link is a chat link to the
+round's `triage.md`. 🔁 marks a round block wherever it appears; the marker is this skill's own
+convention.
+
+## 5. When auto mode interrupts
+
+Auto mode avoids questions. Collect every question for the handover, except these four, which stop
+the loop and ask at once:
+
+1. **The run folder cannot be written.** Nothing can be recorded, so stop (`SKILL.md` step 4).
+2. **The round cap is reached.** Ask whether to run another round, and how many more.
+3. **A fix would change behaviour beyond what a comment asked for** — a public API, a migration, a
+   feature flag. Ask before making it.
+4. **A gate still fails after a fix, and the fix cannot be reverted cleanly.** Report the gate, the
+   failure and the fix commit.
+
+A panel that stops for a gap the main session can fill — a missing input, a built-in's brief to
+capture — is not an interruption: fill the gap and dispatch a new panel.
+
+## 6. Separate work and child sessions
+
+List separate work in the handover by default: each item's comment, why it is separate, and the
+branch it would go on.
+
+**Where the harness can start sessions that can ask the user questions**, the handover asks, for each
+item, whether to start a child session for it. Never start one without that answer, and record the
+answer as a row in `triage.md`. Claude Code: only where the session has tools to start another
+session; elsewhere, use the harness's own equivalent, or treat it as unavailable. A child session:
+
+- runs the whole loop on its own branch (and in its own worktree, if the user's instructions say so):
+  the change, the gates, the commit, auto-mode review rounds and its own handover;
+- shows its own round blocks and handover to the user;
+- on handing over, sends the parent session one line: the item, the branch, the last reviewed commit
+  and whether it is waiting for approval.
+
+The parent shows each such line in its next update, and records the branch and merge request in the
+item's `triage.md` row.
+
+The child's opening prompt carries the comment's text and its `C` number, the run folder it came
+from, the branch to create and what it is branched from, the user's gates and commit-message
+instructions, the instruction to run `meta-review` in auto mode after committing, and how to message
+the parent.
+
+**Where the harness cannot start such sessions**, the user's instructions say whether separate work
+goes to a subagent or stays listed. With no instruction, it stays listed. A subagent for separate
+work is dispatched at the `standard` tier unless the instructions name another (model from
+`SKILL.md` "Models").
+
+## 7. Learning point 1, and `remedies.md`
+
+While triaging and fixing, ask of each comment:
+
+- **Fixed or partly fixed:** what cheaper check would have caught it before review?
+- **Passed:** why did the panel raise it? Would an entry stop judges raising it again, or is the
+  comment right and the pass wrong?
+
+Propose a remedy where one would work, of one of these kinds, in this order of cost per future run:
+
+1. **lint rule or build config** — runs on every build, with no review tokens;
+2. **local instruction or skill rule** — read by every session that writes such code;
+3. **`settled.md` entry** — read by every judge and synthesis, and stops a comment being raised;
+4. **`blind-spots.md` entry** — adds a check the Blind spots judge works through on every run;
+5. **issue on the meta-review repository** — changes the skill itself, for every user.
+
+Before proposing, read the `remedies.md` files of earlier runs under the artefact root, and do not
+propose again anything already declined there.
+
+Write the proposals to `remedies.md` in the run folder, sorted by cost per future run, numbered `L01`,
+`L02`, … in that order. Effectiveness is its own column: how much of the case the remedy would catch.
+
+```markdown
+# Remedies — <RUN_NAME>
+
+| #   | Point | Source                                     | Kind                      | Proposal                                                          | Cost per future run   | Effectiveness                      | Decision            | Where it went                       |
+| --- | ----- | ------------------------------------------ | ------------------------- | ----------------------------------------------------------------- | --------------------- | ---------------------------------- | ------------------- | ----------------------------------- |
+| L01 | 1     | [C01](aggregate-by-priority.md#C01) fixed  | lint rule or build config | Enable `no-non-null-assertion` for `src/`.                        | none at review        | every case in linted files         | drafted 2026-11-04  | `remedy-L01.md`, lint merge request |
+| L02 | 1     | [C04](aggregate-by-priority.md#C04) passed | `settled.md` entry        | Ordering of imports within a group: the formatter decides.        | a few lines per judge | every case the entry's words match | declined 2026-11-04 | —                                   |
+| L03 | 2     | escaped                                    | `blind-spots.md` entry    | Check callers outside the diff when a hook's return type changes. | one check per run     | changes to shared hooks only       | pending             | —                                   |
+```
+
+- **Point** is 1 (during fixing) or 2 (after `outcome.md`, added by outcome labelling).
+- **Source** names the comment, as a link, and its disposition, or the outcome finding (escaped
+  defect, fix no judge raised, passed comment fixed anyway).
+- **Decision** is `pending`, `applied`, `drafted`, `declined` or `deferred`, with the date.
+- **Where it went** is the file changed, the draft's path, or the merge request or issue.
+
+**Nothing is applied without approval, and rows are approved one by one.** A remedy inside the user's
+own configuration (an instruction, a skill rule, a `settled.md` or `blind-spots.md` entry) is applied
+when its row is approved. A lint rule that needs a merge request, and an issue on the meta-review
+repository, are only drafted: write the draft to `remedy-L<nn>.md` in the run folder and record its
+path. Declined rows stay in the file, so they are not proposed again.
+
+## 8. The handover
+
+Hand over when the last reviewed tree and message equal what would be pushed (section 4), or when an
+interruption needs the user. The handover holds, in this order:
+
+1. **The comment table** for each round, under its `# Meta Review Summary — <RUN_NAME>` heading as
+   `SKILL.md` step 6 gives it, with the third column renamed **Fix**: what was done about each
+   comment, or why nothing was, and its disposition. Link the aggregate, `meta-review.md` and
+   `triage.md` under each table.
+2. **Questions for the user**: every comment marked for the user, every collected question, and the
+   run name if it needs correcting.
+3. **Separate work**: the list from section 6, and, where the harness can start child sessions, the
+   question for each item.
+4. **The Learning table**: the `pending` rows of `remedies.md`, with their numbers, kind, proposal,
+   cost and effectiveness, for approval one by one.
+5. **A Quick panel to save**, once per session: when the project has no `quick.md` and the user's
+   instructions had auto mode run a Quick panel other than the default, offer to save that panel as
+   `quick.md` (`SKILL.md` step 3).
+6. **Four commands**, in fenced blocks:
+
+   ```bash
+   git show <original sha>                                       # the original commit
+   git log -p <original sha>..HEAD                               # the fix commits
+   git show <last synthetic sha>                                 # both together, as they would be pushed
+   git diff --no-index --word-diff <original message file> <run folder>/squash-message.txt   # the two messages
+   ```
+
+   Save the original message (`git log -1 --format=%B <original sha>`) to the run folder for the
+   last command. With no message change, leave the last command out and say so.
+
+7. **What is asked**: approval to squash and push, or the decision an interruption needs.
+
+Record each answer the user gives at the handover as a row in the round's `triage.md` (section 2).
+After the user approves, squash and push as section 3 says, update each `triage.md` header's Pushed
+SHA, and propose outcome labelling as `SKILL.md` step 6 does for the user's own commit.
