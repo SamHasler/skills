@@ -1,0 +1,97 @@
+# meta-review
+
+Runs several reviewers ("judges") over the same commit in parallel, stores each review verbatim, and compares them in a meta-review that shows which judge was worth its tokens. In auto mode it also triages every comment, makes fix commits and re-reviews until the reviewed tree and message are what would be pushed. Every document a run writes records the plugin version that made it, so runs made by different versions can be told apart. How it works, the settings and the design decisions: [`skills/meta-review/README.md`](skills/meta-review/README.md).
+
+<!-- toc-depth: 2 -->
+
+- [Skills](#skills)
+- [Agents](#agents)
+- [Requirements](#requirements)
+- [Optional judges](#optional-judges)
+- [Project files](#project-files)
+- [Install](#install)
+- [Development](#development)
+
+## Skills
+
+| Skill                                                  | Slash command                   | What it does                                                                                                                                                                                                                             |
+| ------------------------------------------------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`meta-review`](skills/meta-review/SKILL.md)           | `/meta-review:meta-review`      | Pins one commit, asks which judges and documents to run (or chooses them in auto mode), dispatches the panel, and writes `meta-review.md` and the aggregates. With `auto`, continues through triage, fixes, re-reviews and the handover. |
+| [`auto-meta-review`](skills/auto-meta-review/SKILL.md) | `/meta-review:auto-meta-review` | Sets a standing trigger for the rest of the session: run `meta-review` in auto mode at a set point, by default after the gates pass and a commit is made. Reviews nothing itself.                                                        |
+
+Both skills ship in one plugin because `auto-meta-review` does nothing without `meta-review`.
+
+## Agents
+
+The skill dispatches two agents, which the plugin installs under its own namespace:
+
+- `meta-review:meta-review-panel` runs one round: judge scoring in auto mode, the judges in parallel, the transcript checks and synthesis. It cannot ask the user anything or use MCP tools, so a decision that needs the user comes back to the main session.
+- `meta-review:meta-review-judge` is one judge. It reads its brief by path, writes its review to one file and replies with a digest. It cannot invoke skills, start agents or use MCP tools, so its review draws only on its brief and the repository.
+
+Neither agent is meant to be dispatched by anything except the skill.
+
+## Requirements
+
+- **Node.js 18 or later** on `PATH`, for the scripts in [`skills/meta-review/scripts/`](skills/meta-review/scripts/).
+- **git**, run from a POSIX shell: bash or zsh, or Git Bash on Windows. The skill's commands use `cut`, `tail` and pipes.
+- **ripgrep** (`rg`), for the searches the skill and its subagents run.
+- A harness that can start subagents. The skill was built in Claude Code; parts that rely on it are labelled "Claude Code:" in the skill's files, each with what to do elsewhere.
+
+## Optional judges
+
+A judge can be any installed review skill or a bare prompt; the skill lists what it finds and offers it. Two judges in its examples and its published Quick default come from elsewhere:
+
+- `code-review` is Claude Code's built-in review command, or the official `code-review` plugin. Without either, drop it from the panel or name another review skill in your project's `quick.md`.
+- `review-commit-message` is the [`review-commit-message`](../review-commit-message/README.md) plugin in this marketplace. It needs the [`commit-message-criteria`](../commit-message-criteria/README.md) plugin installed as well:
+
+  ```
+  /plugin install commit-message-criteria@samhasler
+  /plugin install review-commit-message@samhasler
+  ```
+
+The other prompts the skill offers (`cohesion`, `complexity`, `coupling` and the rest) need nothing installed.
+
+## Project files
+
+A project can keep these files under `<project-root>/.claude/meta-review/`. All are optional, and your own instructions win where they differ.
+
+| File                 | What it holds                                                                                                                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.md`          | Settings: the artefact root, where run folders go (default `working/` under the main worktree root), and when to write the outcome summary (`offer`, `always` or `never`).                      |
+| `quick.md`           | The judges a "quick" review runs in this project, replacing the published default of `code-review`, `cohesion` and `complexity`.                                                                |
+| `blind-spots.md`     | What reviewers of this repository tend to miss. The `blind-spots` judge reviews against it, and the skill offers to copy a template when it is missing.                                         |
+| `settled.md`         | Comment patterns the repository has decided not to act on, each with its reason. Every judge is told not to raise a match.                                                                      |
+| `outcome-summary.md` | Figures from settled runs, written by `score-judges.mjs summary`, with no comment text. Judge scoring reads it when local history is thin, then falls back to the seed shipped with the plugin. |
+
+`blind-spots.md`, `settled.md`, `quick.md` and `outcome-summary.md` are meant to be committed. Run folders go under the artefact root, which is usually not committed.
+
+## Install
+
+### Claude Code
+
+```
+/plugin marketplace add SamHasler/skills
+/plugin install meta-review@samhasler
+```
+
+or from a shell:
+
+```bash
+claude plugin marketplace add SamHasler/skills
+claude plugin install meta-review@samhasler
+```
+
+Then ask for a meta-review of a commit, or run `/meta-review:meta-review <sha>`. Run `/meta-review:auto-meta-review` at the start of a session to review every commit automatically.
+
+### Other agents
+
+Copy `skills/meta-review/` and `skills/auto-meta-review/` into your agent's skills folder. The agent definitions in `agents/` are Claude Code's; elsewhere the skill uses general subagents given the same instructions, as its "Claude Code:" labels describe. Replace `${CLAUDE_PLUGIN_ROOT}/skills/meta-review` in its script commands with the folder you copied the skill into.
+
+## Development
+
+```bash
+node --test "plugins/meta-review/test/*.test.mjs"
+claude plugin validate plugins/meta-review --strict
+```
+
+The test fixtures under `test/fixtures/` are invented. Add a changeset for every change that should reach users (`npm run changeset` from the repository root): installed copies update only when the version changes. See [Contributing](../../README.md#contributing).

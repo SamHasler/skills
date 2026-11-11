@@ -6,11 +6,12 @@ Sam Hasler's Claude Code plugins, published as a plugin marketplace. Each plugin
 /plugin marketplace add SamHasler/skills
 ```
 
-| Plugin                                                               | What it does                                                                                                                                             |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [reference-points](plugins/reference-points/README.md)               | Short codes for questions, decisions, options, findings, risks, steps and actions, an end-of-turn status update, and numbering that survives compaction. |
-| [commit-message-criteria](plugins/commit-message-criteria/README.md) | Content rules for commit messages: what a message must say about its diff, when a commit should be split, and how plainly to word it.                    |
-| [review-commit-message](plugins/review-commit-message/README.md)     | Reviews whether a commit message adequately and clearly describes its diff. Requires commit-message-criteria.                                            |
+| Plugin                                                               | What it does                                                                                                                                                                                                     |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [reference-points](plugins/reference-points/README.md)               | Short codes for questions, decisions, options, findings, risks, steps and actions, an end-of-turn status update, and numbering that survives compaction.                                                         |
+| [commit-message-criteria](plugins/commit-message-criteria/README.md) | Content rules for commit messages: what a message must say about its diff, when a commit should be split, and how plainly to word it.                                                                            |
+| [review-commit-message](plugins/review-commit-message/README.md)     | Reviews whether a commit message adequately and clearly describes its diff. Requires commit-message-criteria.                                                                                                    |
+| [meta-review](plugins/meta-review/README.md)                         | Runs several reviewers over the same commit in parallel and compares them, to see which found problems worth the tokens it used. Auto mode also triages, fixes and re-reviews until the commit is ready to push. |
 
 ## Contributing
 
