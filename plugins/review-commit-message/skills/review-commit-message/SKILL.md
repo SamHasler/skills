@@ -12,10 +12,15 @@ description: Review whether a commit message adequately and clearly describes wh
    `commit-message-criteria:commit-message-criteria`. If neither name is available,
    stop and tell the user to install the `commit-message-criteria` plugin.
 3. Report these lists:
+   - **Summary** — the message's main points in one sentence, or a note that the
+     message has no clear main points
    - **Split** — only when the criteria's "One change per commit" check fires: the
      proposed parts, in landing order
    - **Additions** — changes the criteria say the message must mention but it does
      not, each with a one-line suggested wording
+   - **Cuts** — detail that serves none of the main points, each quoted, with where it
+     goes instead: nowhere, or a code comment when the criteria's "Reasons in code
+     comments" test says so
    - **Wording** — breaches of the criteria's "Wording" section, each quoted with a
      replacement
    - **Ignored** — minor changes deliberately not raised, so each omission is
@@ -23,7 +28,8 @@ description: Review whether a commit message adequately and clearly describes wh
 
 A commit message is a concise summary and sacrifices grammar for concision.
 Suggested wording does the same. Do not ask for every change to be covered, only
-for those the criteria require.
+for those the criteria require. Weigh Additions against Cuts: when the message is
+already past the criteria's length, say which cut makes room for each addition.
 
 This review does not cover format — title rules, wrapping, body layout, ticket
 references. Those are repository conventions; leave them to the repository's own
