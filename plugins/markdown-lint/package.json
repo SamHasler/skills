@@ -1,0 +1,13 @@
+{
+  "name": "markdown-lint",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lint a bundle of related Markdown documents for broken links, heading anchors, path separators, source line references, table structure and stale tables of contents, and repair much of it with --fix.",
+  "license": "MIT",
+  "devDependencies": {
+    "jsonc-parser": "^3.3.1",
+    "markdownlint": "^0.41.1",
+    "markdownlint-cli2": "^0.23.2",
+    "prettier": "^3.0.0"
+  }
+}

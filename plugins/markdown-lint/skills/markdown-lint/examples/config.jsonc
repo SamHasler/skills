@@ -1,0 +1,54 @@
+{
+  // Example user config: a stricter house style for a repository that keeps
+  // working notes and agent skills beside published docs.
+  //
+  // Save a file like this as $XDG_CONFIG_HOME/markdown-lint/config.jsonc, or as
+  // ~/.config/markdown-lint/config.jsonc when XDG_CONFIG_HOME is not set. Each key
+  // replaces the shipped default's value for that rule, whole: a `toc-required`
+  // here replaces the default's `scope` list, it does not add to it, so repeat
+  // any default entry you still want. Keys that are absent keep the default.
+  //
+  // Run `node scripts/lint.mjs --print-config` to see the merged result.
+
+  // Built-in rules.
+  "MD025": false, // long notes use several H1s as part dividers
+  "MD040": false, // some fences hold command output, with no language
+  "MD034": "warning", // a reference list of bare URLs is deliberate here
+
+  // Line references: [`file.ts:222`](path/file.ts#L222). Both rules are off in the
+  // default. The first fails a `file.ts:222` URL and a code span that ends before
+  // its line range does; the second warns about a reference with no backticks.
+  "link-line-form": true,
+  "link-line-unquoted": "warning",
+
+  // Worked examples may link to files that do not exist. The map key is a glob
+  // matched against the linted file's absolute path, so the exception covers that
+  // one file only. In a target, `*` matches any run of characters.
+  "link-target": {
+    "allow": {
+      "**/templates/summary-template.md": ["edited-file.md", "sub-folder/created-file.md"],
+      "**/guides/linking.md": ["examples/*.md"]
+    }
+  },
+
+  // Tables of contents. Every entry applies where its glob matches. A file in a
+  // `notes/` or `plans/` folder needs a TOC from 8 headings (the rule's own
+  // default), and the skill-reference entry from the default is repeated so it
+  // still applies.
+  "toc-required": {
+    "scope": [
+      { "glob": "**/notes/**", "exclude": ["**/SKILL.md"] },
+      { "glob": "**/plans/**", "exclude": ["**/SKILL.md"] },
+      { "withinFolderContaining": "SKILL.md", "exclude": ["**/SKILL.md"], "longerThan": 100, "threshold": 2 }
+    ]
+  },
+  // `toc-depth-hint` follows the same scope, without `threshold`.
+  "toc-depth-hint": {
+    "severity": "warning",
+    "scope": [
+      { "glob": "**/notes/**", "exclude": ["**/SKILL.md"] },
+      { "glob": "**/plans/**", "exclude": ["**/SKILL.md"] },
+      { "withinFolderContaining": "SKILL.md", "exclude": ["**/SKILL.md"], "longerThan": 100 }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+markdown-lint: 20 file(s) with findings
+
+behaviour/03-nested-code-span-real-link.md
+  5     ERROR  link-target                nope-c.md
+
+behaviour/04-split-code-span-line-range.md
+  5     ERROR  link-line-form             `useWidgetScopes.ts:222`-281
+
+behaviour/05-unclosed-backtick.md
+  7     ERROR  link-target                nope-e.md
+
+behaviour/07-allowlist-wildcard.md
+  5     ERROR  link-target                not-allowed.md
+
+behaviour/08-unrelated-code-span-plus-broken-link.md
+  6     ERROR  link-target                nope-h.md
+
+behaviour/09-table-pipe-style.md
+  10    ERROR  table-pipe-style           
+  10    ERROR  table-pipe-style           
+
+behaviour/10-table-duplicate-separator.md
+  9     WARN   table-duplicate-separator  (extra separator row)
+
+behaviour/12-anchor-links.md
+  15    ERROR  link-fragment              11-anchor-target.md#d01
+  16    ERROR  link-fragment              11-anchor-target.md#X99
+  17    ERROR  link-fragment              11-anchor-target.md#F01
+  18    ERROR  link-fragment              11-anchor-target.md#C01
+  19    ERROR  link-fragment              11-anchor-target.md#K01
+  20    ERROR  link-fragment              11-anchor-target.md#a-idd02ad02--decided--inline-form
+  21    ERROR  link-fragment              #S99
+
+behaviour/in-scope/toc-depth-hint.md
+  3     WARN   toc-depth-hint             (H3 headings omitted)
+
+behaviour/in-scope/toc-required.md
+  1     ERROR  toc-required               (no table of contents)
+
+behaviour/skills/demo-depth/reference-over-100.md
+  3     WARN   toc-depth-hint             (H3 headings omitted)
+
+behaviour/skills/demo/reference-over-100.md
+  1     ERROR  toc-required               (no table of contents)
+
+behaviour/skills/few-headings/reference-two-headings.md
+  1     ERROR  toc-required               (no table of contents)
+
+rules/01-flat-toc.md
+  3     WARN   toc-depth-hint             (H3 headings omitted)
+
+rules/02-order-and-gap.md
+  5     ERROR  toc-order                  First
+
+rules/03-separators.md
+  7     ERROR  link-target                sub\dir/x.md
+  7     ERROR  link-target                sub\dir\y.md
+  7     ERROR  link-separator-mixed       sub\dir/x.md
+  7     ERROR  link-separator-mixed       https://e.com/a\b
+  7     WARN   link-separator-backslash   sub\dir\y.md
+
+rules/04-anchors.md
+  3     WARN   toc-text-drift             Dup again
+  11    ERROR  link-fragment              01-flat-toc.md#nope
+  12    ERROR  link-target                does-not-exist.md
+  13    ERROR  link-fragment              #not-here
+  15    ERROR  toc-coverage               `PUT /api/v1/widget-groups?searchBy=WIDGET_MEMBER_ANY`
+
+rules/07-long-no-toc.md
+  1     ERROR  toc-required               (no table of contents)
+
+rules/08-line-refs.md
+  8     ERROR  link-line-form             `useWidgetScopes.ts:222`–281
+  8     ERROR  link-line-form             ../src/useWidgetScopes.ts:222
+  10    ERROR  link-line-form             ../src/hooks.ts:78
+  12    ERROR  link-line-form             `hooks.ts:78`-90
+  14    WARN   link-line-unquoted         hooks.ts:78
+
+rules/09-tables.md
+  29    ERROR  table-separator-count      (separator row)
+  36    WARN   table-column-count         
+
+40 finding(s): 32 error, 8 warn

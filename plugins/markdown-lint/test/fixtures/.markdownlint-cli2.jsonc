@@ -1,0 +1,88 @@
+{
+  // The single test config, discovered automatically by markdownlint-cli2
+  // because it sits IN this fixtures directory — not passed with --config.
+  //
+  // Why a discovered config rather than an explicit one: markdownlint-cli2's
+  // option merge (`mergeOptions` = `{...first, ...second}`) deep-merges only
+  // the `config` key; `overrides`, `customRules` and `outputFormatters` are
+  // replaced wholesale, and a discovered config beats an explicit `--config`
+  // for files under it. An explicit `--config` pointed at this file would
+  // therefore silently lose its `overrides` (the allow-list scoping below)
+  // to any config markdownlint-cli2 discovers on its own. Making this file
+  // itself the discovered one avoids that trap. See golden.test.mjs for why the
+  // runner must `cd` here rather than run from the skill root.
+  //
+  // `default: false` silences every built-in so the output is only what this
+  // suite contributes, plus the two table rules it delegates to (MD055/MD056)
+  // — the same set tests/parity.sh used to assert, now the only set.
+  "config": {
+    "default": false,
+    "MD055": true, // table pipe style
+    "MD056": "warning", // table column count (body rows)
+
+    // link-target's allow list belongs to the behaviour/ corpus only — it
+    // exercises exact and wildcard matching (cases f/g) — and must not leak
+    // into rules/, which has no fixture that would need it and whose
+    // findings are pinned to the inherited golden output. The map key
+    // is matched against the linted file's own absolute path
+    // (rules/lib/glob.cjs), same as `scope` below, so this covers the
+    // plain-array form's replacement without needing `overrides` at all.
+    // The plain-array form ("matches every file") is covered instead by
+    // tests/glob.test.cjs and rules/links.cjs's own `allowedTargets`.
+    "link-target": {
+      "allow": {
+        "**/behaviour/06-allowlist-exact.md": ["exact-fictional.md"],
+        "**/behaviour/07-allowlist-wildcard.md": ["examples/*.md"]
+      }
+    },
+    "link-fragment": true,
+    "link-separator-mixed": true,
+    "link-separator-backslash": "warning",
+    "link-line-form": true,
+    "link-line-unquoted": "warning",
+
+    // scope covers rules/ (the inherited golden corpus) and the new
+    // behaviour/in-scope/ fixtures added for this; behaviour/out-of-scope/
+    // carries the same content and must stay silent — see
+    // behaviour/in-scope/ and behaviour/out-of-scope/ below, and the
+    // shipping config for why `scope` matches on the absolute path.
+    //
+    // The third entry is the shipping config's skill-reference entry, copied
+    // verbatim into each rule (toc-depth-hint's copy has no `threshold`, as in
+    // the shipping config): behaviour/skills/demo/ holds the fixtures for it.
+    // The entry recognises a file by a SKILL.md in its folder or an ancestor,
+    // checked on disk, so it applies wherever this skill is installed and
+    // however the path is written. Every fixture sits below this skill's own
+    // SKILL.md, so they all match it — harmless, since the line threshold keeps
+    // all of them out of scope except the ones built to be over it.
+    // That entry's heading `threshold` of 2 applies to its files only:
+    // behaviour/in-scope/ and rules/ stay on the rule-level 8.
+    "toc-required": {
+      "scope": [
+        "**/rules/**",
+        "**/in-scope/**",
+        { "withinFolderContaining": "SKILL.md", "exclude": ["**/SKILL.md"], "longerThan": 100, "threshold": 2 }
+      ]
+    },
+    "toc-coverage": true,
+    "toc-order": true,
+    "toc-text-drift": "warning",
+    // toc-depth-hint's copy of the skill-reference entry omits `threshold`,
+    // which is toc-required's alone, exactly as the shipping config does.
+    "toc-depth-hint": {
+      "severity": "warning",
+      "scope": [
+        "**/rules/**",
+        "**/in-scope/**",
+        { "withinFolderContaining": "SKILL.md", "exclude": ["**/SKILL.md"], "longerThan": 100 }
+      ]
+    },
+
+    "table-separator-count": true,
+    "table-duplicate-separator": "warning"
+  },
+
+  "customRules": ["../../skills/markdown-lint/rules/links.cjs", "../../skills/markdown-lint/rules/toc.cjs", "../../skills/markdown-lint/rules/tables.cjs"],
+  "outputFormatters": [["../../skills/markdown-lint/scripts/formatter.cjs"]],
+  "noProgress": true
+}
