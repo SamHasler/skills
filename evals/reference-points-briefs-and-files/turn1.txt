@@ -1,0 +1,1 @@
+I want to rename `fetchUser` to `loadUser` across this project, and I want to be sure the test suite still passes on Windows afterwards. Don't change anything yet. Tell me what you need me to decide, and list the steps you would take.
