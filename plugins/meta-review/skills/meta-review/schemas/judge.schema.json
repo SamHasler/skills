@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SamHasler/skills/plugins/meta-review/skills/meta-review/schemas/judge.schema.json",
+  "title": "J<n>-*.md judge file front matter",
+  "type": "object",
+  "required": ["schema", "j", "name", "kind", "group", "model", "tier", "tokens", "sha", "diff"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "meta-review-judge/1" },
+    "j": { "type": "integer", "minimum": 1 },
+    "name": { "$ref": "common.schema.json#/$defs/judgeName" },
+    "kind": { "$ref": "common.schema.json#/$defs/kind" },
+    "group": { "$ref": "common.schema.json#/$defs/group" },
+    "model": { "$ref": "common.schema.json#/$defs/model" },
+    "tier": { "$ref": "common.schema.json#/$defs/tier" },
+    "tokens": { "$ref": "common.schema.json#/$defs/count" },
+    "sha": { "$ref": "common.schema.json#/$defs/shaOrNull" },
+    "diff": { "$ref": "common.schema.json#/$defs/diff" }
+  }
+}

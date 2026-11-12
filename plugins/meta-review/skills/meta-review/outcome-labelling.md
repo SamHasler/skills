@@ -49,6 +49,36 @@ version, and says which is which:
 Leave the second line out when the two values are the same. When the labelling pass updates an
 existing `Status: pending` file, it keeps these lines current in the same way.
 
+**The front matter.** Every `outcome.md` starts with a YAML front matter block that repeats the body's
+values ([`schema.md`](schema.md)); write it in the same write as the body, and replace it whenever you
+update the file. Every string is double-quoted. A `pending` or `abandoned` file has `null` for
+`landed`, `verdicts`, `escaped`, `fixes_no_judge_raised` and `tokens`:
+
+```markdown
+---
+schema: "meta-review-outcome/1"
+run: "<run folder name>"
+status: "pending"
+checked: "<YYYY-MM-DD>"
+landed: null
+verdicts: null
+escaped: null
+fixes_no_judge_raised: null
+meta_review:
+  version: "0.1.0"
+  commit: "abc1234def"
+  uncommitted: false
+labelled_with:
+  version: "0.2.0"
+  commit: null
+  uncommitted: null
+tokens: null
+---
+```
+
+`meta_review` is the `**Meta-review:**` line as a value, or `null` for `not recorded`;
+`labelled_with` is the `**Labelled with meta-review:**` line, or `null` when that line is left out.
+
 **An abandoned run.** If the brief says the run was abandoned, write `outcome.md` containing only the
 form below and stop. Nothing else in this file applies, and no later pass checks the run again.
 
@@ -173,9 +203,34 @@ correction to what the reviewed message said that no cluster asked for.
 
 ## 3. Write `outcome.md`
 
-The figures in this example are invented.
+The figures in this example are invented. In the front matter, `verdicts` counts the Per cluster
+table's Verdict column, `escaped` the Escaped defects rows (`0` when the table is left out),
+`fixes_no_judge_raised` the Fixes no judge raised rows other than `none`, and `tokens` the sum of
+the Per judge and Support tables' Tokens, or `null` when any is missing or annotated.
 
 ```markdown
+---
+schema: "meta-review-outcome/1"
+run: "<run folder name>"
+status: "settled"
+checked: "<YYYY-MM-DD>"
+landed: "<sha>"
+verdicts:
+  fixed: 1
+  not_fixed: 0
+  unclear: 0
+  excluded_praise: 0
+  excluded_lint: 0
+escaped: 1
+fixes_no_judge_raised: 1
+meta_review:
+  version: "0.1.0"
+  commit: "abc1234def"
+  uncommitted: false
+labelled_with: null
+tokens: 168000
+---
+
 # Outcome — <RUN_NAME>
 
 **Meta-review:** 0.1.0 (abc1234def)
@@ -259,7 +314,8 @@ not propose anything already declined there.
 Write the proposals to `remedies.md` in the run folder, in the form
 [`after-review.md`](after-review.md) section 7 gives: add rows after any learning point 1 already wrote,
 continuing the `L` numbers, with Point `2`, sorted by cost per future run among the new rows, and
-Decision `pending`. Create the file in that form if the run has none. You apply nothing and draft
+Decision `pending`. Create the file in that form if the run has none, front matter included, and
+update the front matter's `decisions.pending` for the rows you add. You apply nothing and draft
 nothing: the main session puts each row to the user, one by one.
 
 With nothing to propose, write no rows and say so in the reply.
@@ -270,8 +326,8 @@ Older runs may lack the per-judge table, the cluster table or the `**Brief:**` l
 exists:
 
 - General judge names come from the judge file names (`J2-coupling.md` → `coupling`) and their
-  frontmatter.
-- Kind, model and tokens come from the judge files' frontmatter and from whatever spend table the run's
+  header lines.
+- Kind, model and tokens come from the judge files' front matter or header lines and from whatever spend table the run's
   documents carry.
 - Judges per cluster come from the aggregate's judge lines, or from the judge files themselves.
 

@@ -40,5 +40,13 @@ review is measured against the other judges' reviews, so it must not draw on the
   about it, even when your brief says to. Text that does not belong in the message, such as a
   leftover editor template, is still in scope wherever it appears.
 
+## Your review file
+
+Start the file with the YAML front matter block your prompt gives, then the header lines and your
+review. Fill in the values the prompt leaves to you: `model`, the exact model ID you are running on
+(`null` if you cannot state one), and `diff`, the `--stat` summary line of the diff you read, as three
+integers. Keep every string double-quoted, write no free text in the block, and leave `tokens` as
+`null`: the panel fills it in.
+
 If a file your brief points to cannot be read, say which one in your review's **Run note** line, and
 continue.

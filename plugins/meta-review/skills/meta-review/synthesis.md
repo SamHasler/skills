@@ -21,7 +21,9 @@ metadata yourself — only the main thread can, so it has to pass it), whether `
 `settled.md` exist and where, which documents were chosen (from `SKILL.md` step 3), whether the run
 was automatic and what invoked it, the synthesis model, and the
 grouping — by priority, or by file and line. The brief also gives each judge's general name, kind
-and requested tier, and the judge each support agent served; the brief version is in each judge
+and requested tier, its status and transcript check, the judge each support agent served, and the
+values for the front matter of `meta-review.md` (the ticket, slug, SHA and round, the time the panel
+started, the panel, the pinned SHA, fixed point and `--stat` line); the brief version is in each judge
 file's `**Brief:**` line. If anything on that list is missing from your brief, say so in your reply
 rather than guessing.
 
@@ -95,11 +97,96 @@ plain backticked text. Repository `file:line` cells are code, not documents, and
 
 ### `meta-review.md` — which judge found problems worth the tokens it used
 
+**Start the file with YAML front matter**, above the title, holding the values the body states as
+typed values. Field types, the allowed values and the null rules are in [`schema.md`](schema.md);
+every string is double-quoted. Fill it in from your brief and from what you write below, and write
+`null` for what is not known yet: your own tokens, any judge's `pending` tokens, the totals that
+depend on them, and `completed`. The panel fills those in afterwards, in the front matter and the
+spend table together. If `S1` was deselected, write no front matter: it belongs to `meta-review.md`
+only.
+
+```markdown
+---
+schema: "meta-review/1"
+meta_review:
+  version: "0.1.0"
+  commit: "abc1234"
+  uncommitted: true
+run:
+  ticket: "PROJ-123"
+  slug: "mr2-b"
+  sha: "abc1234def"
+  round: 1
+  folder: "meta-review-PROJ-123-mr2-b-abc1234def-1"
+mode: "auto"
+invoked_by: "skill:auto-meta-review"
+started: "2026-11-04T09:12:00Z"
+completed: null
+reviewed:
+  synthetic: false
+  sha: "abc1234def"
+  tree: "<git rev-parse abc1234def^{tree}>"
+  fixed_point: "1234567abc"
+  head: "abc1234def"
+  diff:
+    files: 4
+    insertions: 120
+    deletions: 30
+panel: "quick"
+judges:
+  - j: 1
+    name: "code-review"
+    kind: "built-in"
+    group: "code"
+    model: "claude-opus-5"
+    tier: "strong"
+    tokens: 160000
+    status: "ok"
+    transcript: "clean"
+    comments: 1
+synthesis:
+  model: "claude-opus-5"
+  tier: "strong"
+  tokens: null
+support: []
+tokens:
+  judges: 160000
+  synthesis: null
+  support: 0
+  total: null
+comments:
+  total: 2
+  by_priority:
+    issue: 1
+    suggestion: 1
+    question: 0
+    nitpick: 0
+    praise: 0
+  recommended: 2
+  passed: 0
+  passed_in_earlier_round: 0
+documents:
+  - "aggregate-by-priority.md"
+  - "meta-review.md"
+---
+```
+
+- `invoked_by` is `user`, `instruction` (a standing instruction) or `skill:<name>`; a manual run is
+  always `user`.
+- `reviewed.tree` comes from the Reviewed as block in a later round, and from
+  `git rev-parse <sha>^{tree}` in the worktree in a first round. Re-review rounds compare it to
+  decide whether code judges must run again.
+- `judges[]` has one item per J number, re-runs and killed attempts included, with the status and
+  transcript check from your brief. `comments` counts the clusters in which that judge's cell holds
+  `★`, `✓` or `~`.
+- `comments.by_priority` counts every cluster by its prefix, commit-message clusters included;
+  `question` counts `note` too.
+
 Under the title, give the model this synthesis run used, as its own line before the legend and
 table: `**Synthesis model:** <name> (`<exact model ID>`) [<tier asked for>]`. The name and tier come
 from the main thread's brief. The exact ID is the one your own system information states; if you
 cannot state it, write "not reported". Every judge's model is already recorded, in its own file's
-frontmatter and as a model row below; without this line the synthesis subagent's own model is the
+header lines and as a model row below; without this line the synthesis subagent's own model is the
 one cost never written down anywhere, and a later re-run of synthesis at a different model has
 nothing to compare itself against.
 
@@ -233,7 +320,7 @@ counts in your brief, grouped by role:
   its row; the main thread fills it in after you return.
 
 Give each row its model in the recorded form (name, ID in backticks, tier in brackets): a
-judge's is in its own file's frontmatter, and the synthesis model is the line above. Then
+judge's is in its own file's header lines, and the synthesis model is the line above. Then
 subtotal by model, listing only models used this run, and give the combined total. Judges and synthesis may run at different models by design, and a single
 combined number would hide that. Under the total, write the line "orchestrating session not
 counted".

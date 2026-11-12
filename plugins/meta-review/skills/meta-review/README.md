@@ -5,6 +5,7 @@
 - [Skipping the back-and-forth](#skipping-the-back-and-forth)
 - [Auto mode](#auto-mode) · [A minimal standing instruction](#a-minimal-standing-instruction) · [A fuller standing instruction](#a-fuller-standing-instruction) · [Variants](#variants)
 - [Re-reviews and the synthetic squash commit](#re-reviews-and-the-synthetic-squash-commit)
+- [Front matter in run files](#front-matter-in-run-files)
 - [Settings](#settings)
 - [Quick selection and run history](#quick-selection-and-run-history) · [Outcome labelling](#outcome-labelling) · [The outcome summary](#the-outcome-summary)
 - [Adding a judge for one run](#adding-a-judge-for-one-run)
@@ -324,6 +325,18 @@ them in a fresh clone.
 
 The handover rule follows from this: the skill hands over only when the last reviewed tree and
 message equal what would be pushed.
+
+## Front matter in run files
+
+`meta-review.md`, each judge file, `triage.md`, `outcome.md` and `remedies.md` start with YAML front
+matter: the run's ids, SHAs, dates, models, token counts and comment counts as typed values, so a
+script can read a run without parsing its tables and prose. Each block only repeats values the body
+states, is written by the agent that writes the body, and holds `null` for anything not yet known.
+[`schema.md`](schema.md) lists every field, and [`schemas/`](schemas/) holds a JSON Schema for each
+file. `score-judges.mjs` reads the front matter first and falls back to the body.
+[`scripts/add-front-matter.mjs`](scripts/add-front-matter.mjs) adds front matter to runs made before
+the skill wrote it, putting in only what it can parse exactly from each body; run it with `--dry-run`
+first to see what it would write.
 
 ## Settings
 

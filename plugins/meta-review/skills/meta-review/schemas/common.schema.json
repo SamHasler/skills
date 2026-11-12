@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SamHasler/skills/plugins/meta-review/skills/meta-review/schemas/common.schema.json",
+  "title": "Shared definitions for meta-review front matter",
+  "$defs": {
+    "sha": {
+      "description": "A git object name, abbreviated or full, lower-case hex.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "shaOrNull": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "date": {
+      "description": "An ISO 8601 calendar date.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "dateOrNull": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "timeOrNull": {
+      "description": "An ISO 8601 date and time with a zone, or a date alone when the time is not known.",
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2}))?$"
+    },
+    "count": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "folder": {
+      "description": "A run folder's name, without its path.",
+      "type": "string",
+      "pattern": "^meta-review-[A-Za-z0-9._-]+-\\d+$"
+    },
+    "folderOrNull": {
+      "type": ["string", "null"],
+      "pattern": "^meta-review-[A-Za-z0-9._-]+-\\d+$"
+    },
+    "model": {
+      "description": "The exact model ID the agent reported, or null when it reported none.",
+      "type": ["string", "null"],
+      "pattern": "^[a-z0-9][a-z0-9.:@_-]*$"
+    },
+    "tier": {
+      "enum": ["frontier", "strong", "standard", "light", null]
+    },
+    "kind": {
+      "description": "skill covers a plain skill, a forked skill and a slash command.",
+      "enum": ["skill", "prompt", "built-in", null]
+    },
+    "group": {
+      "enum": ["message", "code", "lint", null]
+    },
+    "judgeName": {
+      "description": "A judge's general name, kebab-case, with no run suffix.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+([:-][a-z0-9]+)*$"
+    },
+    "metaReview": {
+      "description": "The meta-review plugin version that wrote the run: SKILL.md step 1's **Meta-review:** line.",
+      "type": "object",
+      "required": ["version", "commit", "uncommitted"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": ["string", "null"],
+          "pattern": "^(\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?|unknown|unversioned)$"
+        },
+        "commit": { "$ref": "#/$defs/shaOrNull" },
+        "uncommitted": { "type": ["boolean", "null"] }
+      }
+    },
+    "metaReviewOrNull": {
+      "anyOf": [{ "$ref": "#/$defs/metaReview" }, { "type": "null" }]
+    },
+    "diff": {
+      "description": "The --stat summary line of the reviewed diff, as numbers.",
+      "type": ["object", "null"],
+      "required": ["files", "insertions", "deletions"],
+      "additionalProperties": false,
+      "properties": {
+        "files": { "$ref": "#/$defs/count" },
+        "insertions": { "$ref": "#/$defs/count" },
+        "deletions": { "$ref": "#/$defs/count" }
+      }
+    }
+  }
+}

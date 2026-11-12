@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SamHasler/skills/plugins/meta-review/skills/meta-review/schemas/meta-review.schema.json",
+  "title": "meta-review.md front matter",
+  "type": "object",
+  "required": [
+    "schema",
+    "meta_review",
+    "run",
+    "mode",
+    "invoked_by",
+    "started",
+    "completed",
+    "reviewed",
+    "panel",
+    "judges",
+    "synthesis",
+    "support",
+    "tokens",
+    "comments",
+    "documents"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "meta-review/1" },
+    "meta_review": { "$ref": "common.schema.json#/$defs/metaReview" },
+    "run": {
+      "type": "object",
+      "required": ["ticket", "slug", "sha", "round", "folder"],
+      "additionalProperties": false,
+      "properties": {
+        "ticket": { "type": ["string", "null"], "pattern": "^[A-Za-z][A-Za-z0-9]*-\\d+$" },
+        "slug": { "type": ["string", "null"], "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "sha": { "$ref": "common.schema.json#/$defs/shaOrNull" },
+        "round": { "type": ["integer", "null"], "minimum": 1 },
+        "folder": { "$ref": "common.schema.json#/$defs/folder" }
+      }
+    },
+    "mode": { "enum": ["manual", "auto", null] },
+    "invoked_by": { "type": ["string", "null"], "pattern": "^(user|instruction|skill:[a-z0-9]+([:-][a-z0-9]+)*)$" },
+    "started": { "$ref": "common.schema.json#/$defs/timeOrNull" },
+    "completed": { "$ref": "common.schema.json#/$defs/timeOrNull" },
+    "reviewed": {
+      "type": "object",
+      "required": ["synthetic", "sha", "tree", "fixed_point", "head", "diff"],
+      "additionalProperties": false,
+      "properties": {
+        "synthetic": { "type": ["boolean", "null"] },
+        "sha": { "$ref": "common.schema.json#/$defs/shaOrNull" },
+        "tree": { "$ref": "common.schema.json#/$defs/shaOrNull" },
+        "fixed_point": { "$ref": "common.schema.json#/$defs/shaOrNull" },
+        "head": { "$ref": "common.schema.json#/$defs/shaOrNull" },
+        "diff": { "$ref": "common.schema.json#/$defs/diff" }
+      }
+    },
+    "panel": { "enum": ["quick", "message", "full", "custom", null] },
+    "judges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["j", "name", "kind", "group", "model", "tier", "tokens", "status", "transcript", "comments"],
+        "additionalProperties": false,
+        "properties": {
+          "j": { "type": "integer", "minimum": 1 },
+          "name": { "$ref": "common.schema.json#/$defs/judgeName" },
+          "kind": { "$ref": "common.schema.json#/$defs/kind" },
+          "group": { "$ref": "common.schema.json#/$defs/group" },
+          "model": { "$ref": "common.schema.json#/$defs/model" },
+          "tier": { "$ref": "common.schema.json#/$defs/tier" },
+          "tokens": { "$ref": "common.schema.json#/$defs/count" },
+          "status": { "enum": ["ok", "rerun", "failed", "killed", null] },
+          "transcript": { "enum": ["clean", "breach", "side_effect", "unverified", null] },
+          "comments": { "$ref": "common.schema.json#/$defs/count" }
+        }
+      }
+    },
+    "synthesis": {
+      "type": "object",
+      "required": ["model", "tier", "tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "model": { "$ref": "common.schema.json#/$defs/model" },
+        "tier": { "$ref": "common.schema.json#/$defs/tier" },
+        "tokens": { "$ref": "common.schema.json#/$defs/count" }
+      }
+    },
+    "support": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "model", "tokens"],
+        "additionalProperties": false,
+        "properties": {
+          "role": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "model": { "$ref": "common.schema.json#/$defs/model" },
+          "tokens": { "$ref": "common.schema.json#/$defs/count" }
+        }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "required": ["judges", "synthesis", "support", "total"],
+      "additionalProperties": false,
+      "properties": {
+        "judges": { "$ref": "common.schema.json#/$defs/count" },
+        "synthesis": { "$ref": "common.schema.json#/$defs/count" },
+        "support": { "$ref": "common.schema.json#/$defs/count" },
+        "total": { "$ref": "common.schema.json#/$defs/count" }
+      }
+    },
+    "comments": {
+      "type": "object",
+      "required": ["total", "by_priority", "recommended", "passed", "passed_in_earlier_round"],
+      "additionalProperties": false,
+      "properties": {
+        "total": { "$ref": "common.schema.json#/$defs/count" },
+        "by_priority": {
+          "type": "object",
+          "required": ["issue", "suggestion", "question", "nitpick", "praise"],
+          "additionalProperties": false,
+          "properties": {
+            "issue": { "$ref": "common.schema.json#/$defs/count" },
+            "suggestion": { "$ref": "common.schema.json#/$defs/count" },
+            "question": { "$ref": "common.schema.json#/$defs/count" },
+            "nitpick": { "$ref": "common.schema.json#/$defs/count" },
+            "praise": { "$ref": "common.schema.json#/$defs/count" }
+          }
+        },
+        "recommended": { "$ref": "common.schema.json#/$defs/count" },
+        "passed": { "$ref": "common.schema.json#/$defs/count" },
+        "passed_in_earlier_round": { "$ref": "common.schema.json#/$defs/count" }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+\\.md$" }
+    }
+  }
+}

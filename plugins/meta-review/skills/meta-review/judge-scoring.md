@@ -91,7 +91,10 @@ together.
    `meta-review-<slug>-<SHA>-<N>/`), or the older `meta-review-<SHA>-<N>/`; a folder containing judge files
    `J<n>-*.md` counts even if named differently (for example `blind-review-<SHA>-<N>`). A run is
    settled when its `outcome.md` reads `Status: settled` and has a per-judge table. Missing,
-   `pending` and `abandoned` outcomes never count.
+   `pending` and `abandoned` outcomes never count. The script reads a value from a file's front
+   matter ([`schema.md`](schema.md)) when it has one — the status, the date, the meta-review version,
+   synthesis's tokens and the count of fixes no judge raised — and from the body otherwise. The tables
+   are always read from the body.
 2. **Names.** Judges are grouped by general name. `check-commit-message` is the former name of
    `review-commit-message` and counts as it; the detection table counts the runs under the former
    name, because those were an earlier version of the skill.
