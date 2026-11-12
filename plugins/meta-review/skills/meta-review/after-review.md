@@ -11,9 +11,10 @@ The panel's result gives the run folder and the paths of `meta-review.md` and th
 comments to triage are the aggregate's `C` clusters; `report.md` in the run folder holds the comment
 table.
 
-**In manual mode** the same rules apply, with two differences: a question may be asked when it
-arises instead of being collected for the handover, and the next round is proposed rather than
-started.
+**In manual mode** the same rules apply, with three differences: a question may be asked when it
+arises instead of being collected for the handover; triage writes `triage.md` and lists the proposed
+fix for each comment, but makes no fix commit until the user says which fixes to apply; and the next
+round is proposed rather than started.
 
 **Every comment number in `triage.md` and `remedies.md` is a link** to the comment's anchor in the
 round's aggregate, which synthesis writes above each heading: `[C01](aggregate-by-priority.md#C01)`,
@@ -181,7 +182,10 @@ cannot be scored against each other.
 whole branch, from the fixed point to `HEAD`. A round is final when it reaches the cap, or when the
 session would hand over if the round raised nothing new to fix: after triage has given every comment
 of the previous round a disposition, that is usually the next round. A handover always follows a
-full-Quick round.
+full-Quick round, with one exception: **when the tree has not changed since the last round that ran
+code judges** — the fixes since then changed only the commit message — the final round, like any
+other, runs the message group only. Compare the synthetic squash's tree with the tree that round
+reviewed; the code judges have already seen this exact code.
 
 Invoke the `meta-review` skill again with `auto` for each round. Never run a round from this file or
 `SKILL.md` as loaded for an earlier round. Each round has its own run folder: the round number `<N>`

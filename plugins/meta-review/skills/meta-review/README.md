@@ -169,8 +169,10 @@ subagent runs every round, so it always reads the skill's current files.
 
 ### 4. Triage, fixes and handover
 
-In manual mode the run ends with the report, unless you ask for triage. In auto mode the main session
-carries on, following [`after-review.md`](after-review.md):
+In manual mode the run ends with the report, unless you ask for triage. Triage then writes
+`triage.md` and lists the fix it proposes for each comment, and makes no fix commit until you say
+which to apply; the next round is proposed, not started. In auto mode the main session carries on,
+following [`after-review.md`](after-review.md):
 
 - The main session triages every comment except praise as fixed, partly fixed, separate work, passed, or for you.
   Each comment's claim goes to its own `verifier` subagent, in parallel, which reads the cited lines
@@ -182,8 +184,8 @@ carries on, following [`after-review.md`](after-review.md):
   reviews a synthetic squash commit (see
   [Re-reviews and the synthetic squash commit](#re-reviews-and-the-synthetic-squash-commit)), with
   the commit-message judges, plus `code-review` when files changed; the final round runs the full
-  Quick panel. Each round ends with a short round block in chat. Rounds stop at 5 unless you set
-  another cap.
+  Quick panel, unless only the commit message has changed since code judges last ran. Each round
+  ends with a short round block in chat. Rounds stop at 5 unless you set another cap.
 - The main session asks you nothing until the handover, except when the run folder cannot be written, the round cap
   is reached, a fix would change behaviour beyond what a comment asked for, or a gate still fails
   after a fix that cannot be reverted cleanly.

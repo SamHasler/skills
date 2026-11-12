@@ -644,7 +644,9 @@ dispatching it (in a later round, in the round block's Panel line; see
   — usually one split out of a larger commit, or found in an earlier review and given its own merge
   request — gets the `message` group only. Say which, and why.
 - **Later rounds:** as `after-review.md` "Rounds" says. The final round — at the cap, or the round
-  that would hand over — runs the full Quick panel on the synthetic squash of the whole branch.
+  that would hand over — runs the full Quick panel on the synthetic squash of the whole branch,
+  unless the tree is unchanged since the last round that ran code judges; then it runs the message
+  group only.
 - **Documents:** `S1` and `S2`, grouped by priority. **Synthesis model:** `standard`.
 - **Run name:** as step 1 proposes it. With no slug to use, name the run by ticket and SHA; the
   user corrects it at handover.
@@ -722,7 +724,8 @@ panel's result in step 4. The panel has also filled in synthesis's token count i
 **In auto mode**, do not post the report yet: load [`after-review.md`](after-review.md) and follow it.
 The comment table appears in the handover, with its third column renamed Fix. **In manual mode**, post
 the report as below. The run ends there unless the user asks for triage; then load
-`after-review.md`.
+`after-review.md`, which in manual mode proposes fixes and makes none until the user says which to
+apply.
 
 Post the report. The report opens with the comment table (every `C` number in three columns, praise
 in one row), and that table goes first in chat, before any discussion of what was found. The report
