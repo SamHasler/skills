@@ -1,0 +1,13 @@
+{
+  "name": "markdown-lint",
+  "version": "0.0.0",
+  "description": "Lint a bundle of related Markdown documents for broken links, heading anchors, path separators, source line references, table structure and stale tables of contents, and repair much of it with --fix.",
+  "author": {
+    "name": "Sam Hasler",
+    "url": "https://github.com/SamHasler"
+  },
+  "homepage": "https://github.com/SamHasler/skills/tree/main/plugins/markdown-lint",
+  "repository": "https://github.com/SamHasler/skills",
+  "license": "MIT",
+  "keywords": ["markdown", "lint", "links", "anchors", "table-of-contents"]
+}

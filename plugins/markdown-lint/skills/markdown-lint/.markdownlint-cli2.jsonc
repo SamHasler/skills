@@ -1,0 +1,82 @@
+{
+  // Default config: a starting point, not a house style.
+  //
+  // `scripts/lint.mjs` merges a user config over this file (see "Configuring" in
+  // SKILL.md) and passes the result to markdownlint-cli2. Rule keys in the user
+  // config replace the values below, one rule at a time. Edit the user config,
+  // not this file: a plugin update replaces this one.
+  //
+  // Do not put a `.markdownlint-cli2.*` or `.markdownlint.*` file inside a linted
+  // folder. markdownlint-cli2 prefers a discovered config to `--config` and
+  // replaces `customRules` wholesale, which silently drops every custom rule
+  // below. `lint.mjs` refuses to run when it finds one.
+  "config": {
+    // ── Built-in rules ──
+    // Everything not listed keeps markdownlint's default, so MD025 (one H1),
+    // MD040 (fence language) and MD034 (bare URLs) stay on.
+    "MD013": false, // line length is a prose judgement, not a lint
+    "MD060": false, // table-column-style: Prettier owns table shape
+    "MD004": false, // ul-style: Prettier normalises the bullet character
+    "MD033": false, // no-inline-html: the TOC directives below are HTML comments
+    "MD024": { "siblings_only": true }, // repeated headings are fine under different parents
+    // Prettier repairs these, so they report as warnings: visible in an editor,
+    // fixed by --fix, and they do not change the exit code.
+    "MD022": "warning", // blanks-around-headings
+    "MD031": "warning", // blanks-around-fences
+    "MD032": "warning", // blanks-around-lists
+    "MD036": "warning", // no-emphasis-as-heading: sometimes deliberate
+
+    // ── Links: correctness, everywhere ──
+    // `allow` lists link targets that are deliberately not on disk, such as the
+    // files named in a worked example. It is either an array of targets, or a map
+    // from a glob (matched against the linted file's absolute path) to an array of
+    // targets, which keeps the exception to one file. See examples/config.jsonc.
+    "link-target": { "allow": {} },
+    "link-fragment": true,
+    "link-separator-mixed": true,
+    "link-separator-backslash": "warning", // `\` works on Windows and breaks once published
+
+    // ── Line references: opt in ──
+    // These enforce one convention for pointing at a line of source:
+    // [`file.ts:222`](path/file.ts#L222). Many projects write them differently,
+    // so both are off by default. Turn them on in the user config.
+    "link-line-form": false,
+    "link-line-unquoted": false,
+
+    // ── Tables ──
+    "table-separator-count": true, // a separator row that disagrees with its header
+    "table-duplicate-separator": "warning",
+    "MD056": "warning", // body-row cell count; pairs with table-separator-count
+
+    // ── Tables of contents ──
+    // These report on a TOC that is already there, so they run on every file.
+    "toc-coverage": true,
+    "toc-order": true,
+    "toc-text-drift": "warning", // deliberate abbreviation is fine
+
+    // `toc-required` is the one rule that asks a document to gain something, so it
+    // takes a `scope`: a list of globs or objects (rules/lib/scope.cjs), matched in
+    // the rule against the file's absolute path. A file is checked if any entry
+    // matches. The default has a single entry, for the reference files of an agent
+    // skill: a file in a folder that holds, or sits below a folder that holds, a
+    // SKILL.md, longer than 100 lines, with at least 2 headings. Agent skill
+    // guidance asks for a table of contents there because an agent may preview a
+    // long file with a partial read. SKILL.md itself is exempt.
+    // A file opts out with <!-- toc: none -->.
+    "toc-required": {
+      "scope": [{ "withinFolderContaining": "SKILL.md", "exclude": ["**/SKILL.md"], "longerThan": 100, "threshold": 2 }]
+    },
+    // `toc-depth-hint` should follow `toc-required`'s scope, because its remedy,
+    // <!-- toc-depth: N -->, belongs to the same convention. A rule cannot read
+    // another rule's config, so this is a copy without `threshold`, which belongs
+    // to `toc-required` alone. test/drift-guard.test.mjs keeps the two in step.
+    "toc-depth-hint": {
+      "severity": "warning",
+      "scope": [{ "withinFolderContaining": "SKILL.md", "exclude": ["**/SKILL.md"], "longerThan": 100 }]
+    }
+  },
+
+  "customRules": ["./rules/links.cjs", "./rules/toc.cjs", "./rules/tables.cjs"],
+  "outputFormatters": [["./scripts/formatter.cjs"]],
+  "noProgress": true
+}
