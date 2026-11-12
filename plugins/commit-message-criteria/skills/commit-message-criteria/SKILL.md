@@ -61,17 +61,23 @@ These can go either way, depending on the change:
 
 ## Reasons in code comments
 
-A comment the diff adds to explain a non-obvious choice — why the code types instead of
-pasting, why a test waits on one element rather than another — usually belongs in the
-commit message instead. When writing, put the reason in the message and leave the
-comment out. When reviewing, flag each such comment and check that the message gives
-the same reason; if it does not, the message is missing it.
+One test decides whether the reason for a non-obvious choice goes in a code comment or
+in the commit message: does a later reader of the code need it, whatever the history?
 
-A reason belongs in the commit message when it explains the change: why this approach
-was taken now, or what was tried and dropped. A reason can stay in the code when a later
-reader of the code needs it whatever the history: a value that looks wrong but is
-deliberate, or a constraint that is not visible where the code is used. Keep such
-comments short, and follow the repository's own guidance on comments where it has any.
+- **Yes: a code comment.** A value that looks wrong but is deliberate, such as a
+  pattern that matches an invisible character; a constraint not visible where the code
+  is used, such as a control that does not exist until data loads; a step that a later
+  editor would otherwise remove. Keep such comments short, and follow the repository's
+  own guidance on comments where it has any.
+- **No: the commit message.** The reason explains the change: why this approach was
+  taken now, what was tried and dropped, or what the change gained.
+
+A reason lives in one place. A reason kept in a comment is not repeated in the
+message, and a reason given in the message is not repeated in a comment.
+
+When reviewing, ask for a reason to move only by saying which half of the test its
+current place fails. When the test does not clearly decide, leave the reason where the
+author put it, so that later rounds of review do not move it back.
 
 Comments that say what code does for a reader who cannot easily tell, such as a doc
 comment on an exported helper, are not reasons and stay.
@@ -89,6 +95,20 @@ and a body that moves between topics with "also", "and" or "finally".
 Propose the split instead of writing or approving one message. For each part, give
 what it contains, which parts must land before it, and the order in which every part
 still builds and passes its tests on its own.
+
+## Whole message
+
+- **Main points first.** Before drafting, list the two to four things a reviewer must
+  take away, such as what was replaced, what moved and what the change gained. Every
+  paragraph serves one of them. Detail that serves none is left out.
+- **Readable in one pass.** As a starting point, aim for a body of about 15 lines. A
+  longer body needs a reason a reviewer would accept, such as several behaviour
+  changes that each need describing.
+- **Revise by rewriting, not appending.** After applying any feedback, reread the
+  message from the title down as a reader who has not seen it before. Merge paragraphs
+  that cover the same point, check that no earlier sentence now contradicts a later
+  one, and cut whatever no longer serves the main points. A revision that only adds
+  lines usually leaves the message harder to follow.
 
 ## Wording
 
