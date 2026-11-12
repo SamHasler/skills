@@ -347,6 +347,16 @@ Tell it to reply with exactly the report specified at the end of `synthesis.md`.
    any judge `tokens` that arrived, `tokens.judges` and `tokens.total` once nothing is unknown, and
    `completed`, the time now.
 3. Check that `meta-review.md` (or the document holding the spend table) and the aggregate exist.
+4. Make sure every comment heading in the aggregate has its anchor, which `triage.md`, `remedies.md`
+   and `outcome.md` link to, by running, with `${CLAUDE_PLUGIN_ROOT}` replaced as above:
+
+   ```bash
+   node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-comments.mjs anchors <aggregate file>
+   node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-comments.mjs anchors <aggregate file> --check
+   ```
+
+   The first adds `<a id="C05"></a>` above any heading synthesis left without one; the second must
+   then exit 0. Run both for each `aggregate-by-*.md` written.
 
 ## Your reply
 
