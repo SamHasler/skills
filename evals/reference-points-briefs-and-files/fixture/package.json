@@ -1,0 +1,7 @@
+{
+  "name": "user-service",
+  "type": "module",
+  "scripts": {
+    "test": "DATA_DIR=test/fixtures node --test test/"
+  }
+}

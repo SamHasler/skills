@@ -1,0 +1,1 @@
+Go with all of your recommendations. Before any code changes: hand the investigation to a subagent (every place fetchUser is used, and whether the test script would behave differently on Windows), then write the plan, including what I decided, to PLAN.md. Don't edit any source files yet.
