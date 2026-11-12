@@ -95,6 +95,15 @@ read with the Read tool shows the variable unexpanded, and the shell may not set
 that folder's absolute path before running the command. Give subagents the absolute path, never the
 variable.
 
+### Front matter in run files
+
+Every file a run writes for scripts to read — `meta-review.md`, each judge file, `triage.md`,
+`outcome.md` and `remedies.md` — starts with YAML front matter that repeats the values its body
+states, as ids, enumeration values, integers, SHAs, dates and booleans, never free text. The agent
+that writes a file's body writes its front matter, and a value not yet known is `null` until it is.
+[`schema.md`](schema.md) lists every field, who writes it and when, and points to a JSON Schema for
+each file.
+
 ## 1. Pin one SHA, and make it reachable
 
 First, read the version of the meta-review plugin that is running, so every document the run writes
@@ -112,7 +121,8 @@ The result is one line, `**Meta-review:** <version>`, with the checkout details 
 parentheses when there is a checkout: `**Meta-review:** 0.1.0 (abc1234, uncommitted changes)` or
 `**Meta-review:** 0.1.0 (abc1234)`. An installed copy has no checkout, so it reads
 `**Meta-review:** 0.1.0`. A plugin folder that is not a checkout, with no readable `plugin.json`, reads
-`**Meta-review:** unknown`. Pass the line to the panel (step 4); the run's documents copy it
+`**Meta-review:** unknown`. Front matter records the same line as `meta_review`
+([`schema.md`](schema.md)). Pass the line to the panel (step 4); the run's documents copy it
 ([`panel.md`](panel.md), [`synthesis.md`](synthesis.md), [`after-review.md`](after-review.md),
 [`outcome-labelling.md`](outcome-labelling.md)).
 
@@ -775,7 +785,7 @@ proposes one at the point it becomes useful, depending on whose code was reviewe
   session, by an amend or a new commit, the main thread proposes outcome labelling as a step for the user
   to approve. The landing point is the branch tip.
 - **Someone else's code review, with comments posted to it.** Straight away, the main thread
-  (a) writes `outcome.md` in the run folder with the version lines
+  (a) writes `outcome.md` in the run folder with the front matter and version lines
   ([`outcome-labelling.md`](outcome-labelling.md)), `Status: pending`, `Checked: <date>` and
   `Reason: awaiting <review reference, e.g. !123>` only when the folder has no `outcome.md`, or
   the existing one is `Status: pending` (then it updates Checked and Reason; it never overwrites

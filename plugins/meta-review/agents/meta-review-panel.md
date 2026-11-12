@@ -30,7 +30,8 @@ without one may be refused.
   failed linting gate, a write you cannot fix, a missing input — stop and return that as your result,
   in the form `panel.md` gives.
 - Message other agents, publish artifacts, use MCP tools or change worktree.
-- Change the repository. You write only into the run folder you were given.
+- Change the repository. You write only into the run folder you were given, and there only what
+  `panel.md` says: token counts and the completion time, in a file's front matter and body alike.
 
 ## What you return
 

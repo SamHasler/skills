@@ -38,6 +38,15 @@ as your result (see "Your reply").
 
 If anything on that list is missing, return that as your result rather than guessing.
 
+**Record when you start**, as an ISO 8601 time in UTC (`date -u +%Y-%m-%dT%H:%M:%SZ`), for the
+`started` field of `meta-review.md`'s front matter.
+
+**Every run file starts with YAML front matter**, written by the agent that writes the file's body:
+each judge for its own file, synthesis for `meta-review.md`. The fields, their types and the null
+rules are in [`schema.md`](schema.md); the templates below and in `synthesis.md` show each block.
+When you fill in a value the body records — a token count — update the front matter in the same
+edit.
+
 **Every agent you start names its model**: the scoring subagent, each judge and synthesis, at the
 tier this file or your brief gives, mapped by the table in `SKILL.md` "Models". Claude Code: the
 Agent tool's `model`, which some configurations refuse to leave out.
@@ -59,11 +68,14 @@ as a decision made by judge scoring.
 
 ## Recording the model
 
-Wherever a file records a model — a judge's `**Model:**` frontmatter, `meta-review.md`'s model row,
-the `**Synthesis model:**` line and the spend table — write the name, then the full model ID in
+Wherever a file's body records a model — a judge's `**Model:**` header line, `meta-review.md`'s model
+row, the `**Synthesis model:**` line and the spend table — write the name, then the full model ID in
 backticks, then the tier that was asked for in brackets:
 
 > Sonnet 5 (`claude-sonnet-5`) [standard]
+
+Front matter splits the same record into `model: "claude-sonnet-5"` (the exact ID, or `null` when
+"not reported") and `tier: "standard"`.
 
 - The exact ID comes from the agent itself. Tell each judge, and the synthesis subagent, to write the
   exact model ID it is running on, as its own system information states it.
@@ -127,10 +139,30 @@ Give every agent:
   status or whether the range has been superseded — step 1 settled that
 - an instruction to write the exact model ID it is running on, as its own system information states
   it, into the `**Model:**` line, or "not reported" if it cannot state one
+- the front matter block below, with every value you know filled in, for the judge to complete with
+  its model ID and the diff it read, and put at the top of its file
 
-Head each file with the same frontmatter, so the files stay comparable months later:
+Head each file with YAML front matter ([`schema.md`](schema.md)) and the same header lines, so the
+files stay comparable months later. Every string is double-quoted; `tokens` stays `null` for you to
+fill in:
 
 ```markdown
+---
+schema: "meta-review-judge/1"
+j: <n>
+name: "<REVIEW_NAME>"
+kind: "<skill | prompt | built-in>"
+group: "<message | code | lint>"
+model: "<exact model ID>"
+tier: "<tier asked for>"
+tokens: null
+sha: "<sha>"
+diff:
+  files: <n>
+  insertions: <n>
+  deletions: <n>
+---
+
 # J<n> <REVIEW_NAME> — <RUN_NAME>
 
 - **Date:** <YYYY-MM-DD>
@@ -157,9 +189,15 @@ tell whether a judge's results changed because its brief did:
 - **Prompt judge:** you compute the hash and pass it in the judge's prompt, for the judge to copy:
   `printf '%s' "<exact prompt text>" | git hash-object --stdin`. The line reads `prompt @ <hash>`.
 
+`kind` is `skill` for a plain skill, a forked skill or a slash command. `model` is `null` when the
+judge cannot state its ID.
+
 **Check `Diff reviewed:` against step 1's `--stat` line as each judge comes back**, before that
-judge counts as finished. A mismatch means the judge reviewed something else; re-run it under the
-next J number and record the failed run for synthesis rather than synthesising it.
+judge counts as finished, and check the front matter's `diff` says the same. A mismatch means the
+judge reviewed something else; re-run it under the next J number and record the failed run for
+synthesis rather than synthesising it. Then write the judge's token count into its front matter's
+`tokens`; a judge whose file has no front matter, or one that does not parse, has not followed its
+prompt: add the block yourself from its header lines.
 
 **Then check the judge's transcript.** Claude Code: the Agent tool's result for a background agent
 gives the transcript as `output_file`; when the result gives only the agent's id, the file is
@@ -248,7 +286,7 @@ rest of the panel.
 
 The digest is for you; the file is the artefact — something to link, to re-read when a finding needs
 verifying, and to reuse in a second meta-review of the same commit. **The meta-review links to every
-review file it draws on**, in a `**Sources:**` line under the frontmatter and from any table row that
+review file it draws on**, in a `**Sources:**` line under the header lines and from any table row that
 needs the detail.
 
 If a skill expects a file the repository does not have and must not gain — a generated issue-tracker
@@ -267,6 +305,11 @@ finished. Pass the token counts you have, and mark any not yet known `pending`.
 Give it:
 
 - the run name, and in auto mode that the run was automatic and what invoked it
+- for the front matter: the ticket, the slug as the run folder writes it, the run's SHA and round
+  number (from the run name and folder), the time you started, the panel (`quick`, `message`,
+  `full` or `custom`), the pinned SHA, the fixed point, step 1's `--stat` line and, in a later round,
+  the branch `HEAD` the synthetic commit was built from; and each judge's status (`ok`, `rerun`,
+  `failed` or `killed`) and transcript check (`clean`, `breach`, `side_effect` or `unverified`)
 - the `**Meta-review:**` version line, to write as it stands
 - the decisions made so far, each with who made it, including judge scoring's additions, for the
   Decisions section of `meta-review.md`
@@ -300,6 +343,9 @@ Tell it to reply with exactly the report specified at the end of `synthesis.md`.
 2. Write synthesis's own token count into the `pending` synthesis row of the spend table — in
    `meta-review.md`, or at the end of whichever document holds it if `S1` was deselected — and
    update the model subtotal and combined total. Replace any other `pending` figure that has arrived.
+   In the same edit, update `meta-review.md`'s front matter: `synthesis.tokens`, `tokens.synthesis`,
+   any judge `tokens` that arrived, `tokens.judges` and `tokens.total` once nothing is unknown, and
+   `completed`, the time now.
 3. Check that `meta-review.md` (or the document holding the spend table) and the aggregate exist.
 
 ## Your reply

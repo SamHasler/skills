@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SamHasler/skills/plugins/meta-review/skills/meta-review/schemas/triage.schema.json",
+  "title": "triage.md front matter",
+  "type": "object",
+  "required": ["schema", "run", "round", "cap", "meta_review", "dispositions", "fix_commits", "next_round", "handed_over"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "meta-review-triage/1" },
+    "run": { "$ref": "common.schema.json#/$defs/folder" },
+    "round": { "type": ["integer", "null"], "minimum": 1 },
+    "cap": { "type": ["integer", "null"], "minimum": 1 },
+    "meta_review": { "$ref": "common.schema.json#/$defs/metaReviewOrNull" },
+    "dispositions": {
+      "type": "object",
+      "required": ["fixed", "partly_fixed", "separate", "passed", "for_user"],
+      "additionalProperties": false,
+      "properties": {
+        "fixed": { "$ref": "common.schema.json#/$defs/count" },
+        "partly_fixed": { "$ref": "common.schema.json#/$defs/count" },
+        "separate": { "$ref": "common.schema.json#/$defs/count" },
+        "passed": { "$ref": "common.schema.json#/$defs/count" },
+        "for_user": { "$ref": "common.schema.json#/$defs/count" }
+      }
+    },
+    "fix_commits": {
+      "type": ["array", "null"],
+      "items": { "$ref": "common.schema.json#/$defs/sha" }
+    },
+    "next_round": { "$ref": "common.schema.json#/$defs/folderOrNull" },
+    "handed_over": { "type": ["boolean", "null"] }
+  }
+}

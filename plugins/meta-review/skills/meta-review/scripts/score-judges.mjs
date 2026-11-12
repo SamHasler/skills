@@ -9,6 +9,9 @@
 //
 // rank and estimate print JSON on stdout. summary writes outcome-summary.md and prints what it wrote.
 //
+// Values that a run file's YAML front matter holds (../schema.md) are read from it first, and from the
+// body for a file without it. The per-judge and per-cluster tables are always read from the body.
+//
 // --root     the review-artefact root that holds the run folders.
 // --project  the project root; defaults to the git top level of --root. quick.md, blind-spots.md and
 //            outcome-summary.md are read from <project>/.claude/meta-review/.
@@ -22,6 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { tryFrontMatter } from './front-matter.mjs';
 
 const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SEED = path.join(SKILL_DIR, 'outcome-summary.seed.md');
@@ -139,8 +143,17 @@ const runIdOf = (dir) => path.basename(dir).replace(/^meta-review-/, '');
 // The diff a run reviewed: its id without the round number.
 const diffIdOf = (runId) => runId.replace(/-\d+$/, '');
 
-// The run's date: the first judge file's Date line, else the outcome's Checked line.
+// A run file's front matter (../schema.md), or null when the file, or its front matter, is absent.
+function frontMatter(dir, file) {
+  const p = path.join(dir, file);
+  return fs.existsSync(p) ? tryFrontMatter(fs.readFileSync(p, 'utf8')) : null;
+}
+
+// The run's date: meta-review.md's started, else the first judge file's Date line, else the
+// outcome's checked date.
 function runDate(dir, outcomeText) {
+  const started = frontMatter(dir, 'meta-review.md')?.started;
+  if (typeof started === 'string' && /^\d{4}-\d{2}-\d{2}/.test(started)) return started.slice(0, 10);
   try {
     for (const f of fs.readdirSync(dir).filter((x) => /^J\d+-.*\.md$/.test(x)).sort()) {
       const m = fs.readFileSync(path.join(dir, f), 'utf8').match(/\*\*Date:\*\*\s*(\d{4}-\d{2}-\d{2})/);
@@ -149,6 +162,8 @@ function runDate(dir, outcomeText) {
   } catch {
     // fall through to the outcome's date
   }
+  const checked = tryFrontMatter(outcomeText)?.checked;
+  if (typeof checked === 'string') return checked;
   return (outcomeText.match(/^Checked:\s*(\d{4}-\d{2}-\d{2})/m) || [])[1] ?? 'not recorded';
 }
 
@@ -179,6 +194,11 @@ function passedClusters(dir) {
 // The meta-review version a run recorded in the header of its meta-review.md: "0.1.0 (abc1234, uncommitted
 // changes)", "unversioned (before 0.1.0)", or an empty string when the file or the line is absent.
 function runVersion(dir) {
+  const v = frontMatter(dir, 'meta-review.md')?.meta_review;
+  if (v && typeof v.version === 'string') {
+    if (v.version === 'unversioned') return 'unversioned (before 0.1.0)';
+    return v.commit ? `${v.version} (${v.commit}${v.uncommitted ? ', uncommitted changes' : ''})` : v.version;
+  }
   const file = path.join(dir, 'meta-review.md');
   if (!fs.existsSync(file)) return '';
   const m = fs.readFileSync(file, 'utf8').match(/^\*\*Meta-review:\*\* *(.+?) *$/m);
@@ -193,7 +213,8 @@ function readRun(dir, root, notes) {
   if (!fs.existsSync(file)) return { run, settled: false, why: 'no outcome.md' };
   const text = fs.readFileSync(file, 'utf8');
   const lines = text.split(/\r?\n/);
-  const status = (text.match(/^Status:\s*(\S+)/m) || [])[1];
+  const fm = tryFrontMatter(text);
+  const status = fm?.status ?? (text.match(/^Status:\s*(\S+)/m) || [])[1];
   const judges = table(lines, (h) => h[0] === 'Judge' && h[1] === 'J');
   if (status !== 'settled') return { run, settled: false, why: `status ${status ?? 'missing'}` };
   if (!judges) return { run, settled: false, why: 'no per-judge table' };
@@ -263,7 +284,11 @@ function readRun(dir, root, notes) {
     fixed.push({ c: clusterId(c.C), kind, names, escaped: isEscaped, weight: isEscaped ? WEIGHTS.escaped : WEIGHTS[severity] ?? WEIGHTS.unrecorded });
   }
   const missedTable = table(lines, (h) => h[0] === 'File:line' && h[1] === 'Severity');
-  const missed = missedTable ? missedTable.filter((r) => !/^none$/i.test(r['File:line'])).length : null;
+  const missed = Number.isInteger(fm?.fixes_no_judge_raised)
+    ? fm.fixes_no_judge_raised
+    : missedTable
+      ? missedTable.filter((r) => !/^none$/i.test(r['File:line'])).length
+      : null;
 
   // One record per judge name: re-runs and fan-out parts are summed, support tokens added.
   const date = runDate(dir, text);
@@ -342,6 +367,8 @@ function raisedText(raised) {
 
 // The synthesis agent's tokens, from meta-review.md's "Total spend, by model" row, when recorded.
 function synthesisTokens(dir) {
+  const fromFm = frontMatter(dir, 'meta-review.md')?.synthesis?.tokens;
+  if (Number.isInteger(fromFm)) return fromFm;
   const file = path.join(dir, 'meta-review.md');
   if (!fs.existsSync(file)) return null;
   for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {

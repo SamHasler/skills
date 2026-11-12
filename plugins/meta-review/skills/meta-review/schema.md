@@ -1,0 +1,208 @@
+# Front matter of meta-review run files
+
+<!-- toc: none -->
+
+Every file a run writes in its run folder, except the aggregate and the other synthesis documents,
+starts with a YAML front matter block. The block repeats, as typed values, what the file's body
+already states, so a script can read a run without parsing prose and tables. The body stays the
+record for people; the front matter is a copy of some of its values.
+
+Each document has a JSON Schema in [`schemas/`](schemas/), and every schema draws its shared
+definitions from [`schemas/common.schema.json`](schemas/common.schema.json):
+
+| File             | `schema` value           | JSON Schema                                                  | Written by                                                    |
+| ---------------- | ------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------- |
+| `meta-review.md` | `meta-review/1`          | [`meta-review.schema.json`](schemas/meta-review.schema.json) | synthesis; the panel fills in tokens                          |
+| `J<n>-*.md`      | `meta-review-judge/1`    | [`judge.schema.json`](schemas/judge.schema.json)             | the judge; the panel fills in tokens                          |
+| `triage.md`      | `meta-review-triage/1`   | [`triage.schema.json`](schemas/triage.schema.json)           | the main session                                              |
+| `outcome.md`     | `meta-review-outcome/1`  | [`outcome.schema.json`](schemas/outcome.schema.json)         | the labelling agent, or the main session for a `pending` file |
+| `remedies.md`    | `meta-review-remedies/1` | [`remedies.schema.json`](schemas/remedies.schema.json)       | whoever adds or changes a row                                 |
+
+## Rules for every block
+
+- **The same agent writes the front matter and the body**, in the same write, and changes both
+  together whenever it changes a value that both state.
+- **Values are well formed, never free text**: ids, enumeration values, integers, SHAs, ISO 8601
+  dates and times, booleans, and lists of those. Reasons, descriptions, names of people and anything
+  else in prose stay in the body.
+- **Every string is double-quoted**, including SHAs, versions, dates and enumeration values. Integers,
+  `true`, `false` and `null` are not quoted. Quoting keeps every YAML parser reading a value the same
+  way: unquoted, `1234e56` is a number and `2026-01-15` a date to some parsers.
+- **A value not yet known is `null`**, and is filled in when it becomes known. A value the writer
+  cannot find out stays `null`; never guess one. Every field is present in every block, `null` or not.
+- **Block style only**: two-space indentation, one key per line, lists as `-` items, an empty list
+  as `[]`. No anchors, no multi-line strings, no comments after a value.
+- Integers are plain: `120000`, never `120,000`. A token count that the body annotates (for
+  example "understated, rerun") is `null`.
+- The block opens with `---` on the first line of the file and closes with `---`; the title heading
+  follows after one blank line.
+
+[`scripts/front-matter.mjs`](scripts/front-matter.mjs) reads and writes this form. A script that reads
+run files reads the front matter first and falls back to the body for a file without it, as
+[`scripts/score-judges.mjs`](scripts/score-judges.mjs) does.
+[`scripts/add-front-matter.mjs`](scripts/add-front-matter.mjs) adds front matter to the files of runs
+made before the skill wrote it (see "Older runs" below).
+
+## Shared values
+
+| Value       | Form                                                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| SHA         | lower-case hex, 7 to 40 characters, as the body writes it                                                                      |
+| date        | `YYYY-MM-DD`                                                                                                                   |
+| time        | `YYYY-MM-DDTHH:MM:SSZ`, or with an offset such as `+01:00`; a date alone when only the date is known                           |
+| folder      | a run folder's name without its path, `meta-review-…-<N>`                                                                      |
+| model       | the exact model ID the agent reported, such as `claude-sonnet-5`; `null` when it reported none                                 |
+| tier        | `frontier`, `strong`, `standard` or `light` (`SKILL.md` "Models")                                                              |
+| kind        | `skill` (a plain skill, a forked skill or a slash command), `prompt` or `built-in`                                             |
+| group       | `message`, `code` or `lint` (`SKILL.md` step 2)                                                                                |
+| count       | an integer, 0 or more                                                                                                          |
+| diff        | `{files, insertions, deletions}`, the `--stat` summary line as integers; git leaves out a part that is zero, which is `0` here |
+| meta_review | `{version, commit, uncommitted}`: the `**Meta-review:**` line of `SKILL.md` step 1                                             |
+
+`meta_review.version` is the plugin version (`0.1.0`), `unknown` when `plugin.json` could not be
+read, or `unversioned` for a run made before versions were recorded. `commit` is the short SHA of the
+last commit that touched the plugin and `uncommitted` whether it had uncommitted changes; both are
+`null` unless the plugin ran from a git checkout. `**Meta-review:** 0.1.0 (abc1234, uncommitted
+changes)` is:
+
+```yaml
+meta_review:
+  version: "0.1.0"
+  commit: "abc1234"
+  uncommitted: true
+```
+
+## `meta-review.md`
+
+Synthesis writes the block when it writes the file. The panel then fills in `synthesis.tokens`,
+`tokens.synthesis`, `tokens.total` and `completed` when it writes synthesis's token count into the
+spend table (`panel.md` step 5), and any judge token count that was `pending`.
+
+| Field                              | Type                 | Value                                                                                                                                                          |
+| ---------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema`                           | string               | `meta-review/1`                                                                                                                                                |
+| `meta_review`                      | meta_review          | the brief's `**Meta-review:**` line                                                                                                                            |
+| `run.ticket`                       | string or null       | the ticket in the run name, as its tracker writes it; `null` with no ticket                                                                                    |
+| `run.slug`                         | string or null       | the slug as the run folder writes it, lower case with hyphens; `null` with no slug                                                                             |
+| `run.sha`                          | SHA                  | the run name's SHA: the reviewed commit, or in a later round the branch `HEAD`                                                                                 |
+| `run.round`                        | integer              | the round number `<N>`                                                                                                                                         |
+| `run.folder`                       | folder               | this run folder                                                                                                                                                |
+| `mode`                             | `manual` or `auto`   | the Mode line                                                                                                                                                  |
+| `invoked_by`                       | string               | `user`, `instruction` (a standing instruction) or `skill:<name>`, as the Invoked by line says                                                                  |
+| `started`                          | time                 | when the panel started, which the panel passes to synthesis                                                                                                    |
+| `completed`                        | time or null         | `null` until the panel has filled in synthesis's tokens; then the time it did                                                                                  |
+| `reviewed.synthetic`               | boolean              | whether the judges reviewed a synthetic squash commit (a later round)                                                                                          |
+| `reviewed.sha`                     | SHA                  | the pinned SHA every judge reviewed                                                                                                                            |
+| `reviewed.tree`                    | SHA                  | that commit's tree: from the Reviewed as block, or `git rev-parse <sha>^{tree}` in a first round                                                               |
+| `reviewed.fixed_point`             | SHA                  | the fixed point the diff runs from                                                                                                                             |
+| `reviewed.head`                    | SHA                  | the branch `HEAD` the synthetic commit was built from; in a first round, the same as `reviewed.sha`                                                            |
+| `reviewed.diff`                    | diff                 | step 1's `--stat` summary line                                                                                                                                 |
+| `panel`                            | enumeration          | `quick` (the Quick set), `message` (the message group only), `full` (every ✅ row on "go") or `custom`                                                         |
+| `judges[]`                         | list                 | one item per J number, re-runs and killed attempts included, in J order                                                                                        |
+| `judges[].j`                       | integer              | the J number                                                                                                                                                   |
+| `judges[].name`                    | string               | the general name, kebab-case, as the spend table's Agent cell gives it                                                                                         |
+| `judges[].kind`, `.group`          | kind, group          | from the brief                                                                                                                                                 |
+| `judges[].model`, `.tier`          | model, tier          | the model the judge reported, and the tier requested                                                                                                           |
+| `judges[].tokens`                  | count or null        | the judge's tokens; `null` while `pending` or "not reported"                                                                                                   |
+| `judges[].status`                  | enumeration          | `ok`; `rerun` when a later J number replaced it; `failed` when it wrote no usable review; `killed`                                                             |
+| `judges[].transcript`              | enumeration          | the transcript check: `clean`, `breach`, `side_effect` or `unverified`                                                                                         |
+| `judges[].comments`                | count                | the clusters the judge raised (★, ✓ or ~ in the cluster table), praise included                                                                                |
+| `synthesis.model`, `.tier`         | model, tier          | the Synthesis model line                                                                                                                                       |
+| `synthesis.tokens`                 | count or null        | `null` until the panel fills it in                                                                                                                             |
+| `support[]`                        | list                 | one item per support agent in the spend table                                                                                                                  |
+| `support[].role`                   | string               | kebab-case id of what the agent did: `judge-scoring`, `ticket-fetch`                                                                                           |
+| `support[].model`, `.tokens`       | model, count or null | as the spend table records them                                                                                                                                |
+| `tokens.judges`                    | count or null        | the sum of the judge rows; `null` while any is unknown                                                                                                         |
+| `tokens.synthesis`                 | count or null        | the same as `synthesis.tokens`                                                                                                                                 |
+| `tokens.support`                   | count or null        | the sum of the support rows; `0` with none                                                                                                                     |
+| `tokens.total`                     | count or null        | the Combined row; `null` while any part is unknown                                                                                                             |
+| `comments.total`                   | count                | the `C` numbers                                                                                                                                                |
+| `comments.by_priority`             | counts               | `issue`, `suggestion`, `question` (question and note), `nitpick`, `praise`: every cluster by its conventional-comment prefix, commit-message clusters included |
+| `comments.recommended`             | count                | clusters marked 🙋‍♂️                                                                                                                                             |
+| `comments.passed`                  | count                | clusters marked 🙈, praise included                                                                                                                            |
+| `comments.passed_in_earlier_round` | count                | 🙈 clusters held as "passed in round N"                                                                                                                        |
+| `documents`                        | list of strings      | the files written this run, from the "Documents produced" table                                                                                                |
+
+## `J<n>-*.md`
+
+The judge writes the block when it writes its review, from the values its prompt gives it, and
+leaves `tokens` `null`. When the judge returns, the panel writes the judge's tokens into `tokens`.
+
+| Field           | Type          | Value                                                                     |
+| --------------- | ------------- | ------------------------------------------------------------------------- |
+| `schema`        | string        | `meta-review-judge/1`                                                     |
+| `j`             | integer       | the J number                                                              |
+| `name`          | string        | the `<REVIEW_NAME>` in the file name                                      |
+| `kind`, `group` | kind, group   | as the prompt gives them                                                  |
+| `model`         | model         | the exact model ID the judge is running on; `null` if it cannot state one |
+| `tier`          | tier          | the tier requested                                                        |
+| `tokens`        | count or null | `null` until the panel fills it in                                        |
+| `sha`           | SHA           | the SHA reviewed, as in the `**SHA:**` line                               |
+| `diff`          | diff          | the `**Diff reviewed:**` line                                             |
+
+## `triage.md`
+
+The main session writes the block when it creates the file and updates it with every row it adds or
+changes (`after-review.md` section 2).
+
+| Field          | Type           | Value                                                                                                             |
+| -------------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `schema`       | string         | `meta-review-triage/1`                                                                                            |
+| `run`          | folder         | this run folder                                                                                                   |
+| `round`        | integer        | the round number                                                                                                  |
+| `cap`          | integer        | the round cap in force                                                                                            |
+| `meta_review`  | meta_review    | as in `meta-review.md`                                                                                            |
+| `dispositions` | counts         | `fixed`, `partly_fixed`, `separate` (separate work), `passed`, `for_user`: one per comment, by its latest row     |
+| `fix_commits`  | list of SHAs   | the fix commits the Comments table names, oldest first; updated to the squashed SHA when the commits are squashed |
+| `next_round`   | folder or null | the next round's folder, once it exists                                                                           |
+| `handed_over`  | boolean        | whether the handover has been shown to the user                                                                   |
+
+## `outcome.md`
+
+The labelling agent writes the block with the file (`outcome-labelling.md`). The main session writes
+it when it writes a `pending` file itself (`SKILL.md` step 6).
+
+| Field                   | Type                | Value                                                                                                                                  |
+| ----------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema`                | string              | `meta-review-outcome/1`                                                                                                                |
+| `run`                   | folder              | the run folder labelled                                                                                                                |
+| `status`                | enumeration         | `settled`, `pending` or `abandoned`                                                                                                    |
+| `checked`               | date                | the Checked line                                                                                                                       |
+| `landed`                | SHA or null         | the Landed line; `null` unless settled                                                                                                 |
+| `verdicts`              | counts or null      | `fixed`, `not_fixed`, `unclear`, `excluded_praise`, `excluded_lint`: the Per cluster table's Verdict column; `null` unless settled     |
+| `escaped`               | count or null       | rows of the Escaped defects table, `0` when the table is left out; `null` unless settled                                               |
+| `fixes_no_judge_raised` | count or null       | rows of the Fixes no judge raised table other than `none`; `null` unless settled                                                       |
+| `meta_review`           | meta_review or null | the run's version, from its `meta-review.md`; `null` when it recorded none                                                             |
+| `labelled_with`         | meta_review or null | the labelling pass's own version when it differs from `meta_review`; `null` when the same                                              |
+| `tokens`                | count or null       | the Tokens column of the Per judge and Support tables, summed; `null` unless settled, or when any row's figure is missing or annotated |
+
+## `remedies.md`
+
+Whoever adds a row or records a decision updates the block in the same write: the main session for
+learning point 1 and for every decision, the labelling agent for learning point 2.
+
+| Field       | Type   | Value                                                                                    |
+| ----------- | ------ | ---------------------------------------------------------------------------------------- |
+| `schema`    | string | `meta-review-remedies/1`                                                                 |
+| `run`       | folder | this run folder                                                                          |
+| `decisions` | counts | `pending`, `applied`, `drafted`, `declined`, `deferred`: the rows by the Decision column |
+
+## Older runs
+
+`add-front-matter.mjs` builds the block for a file written before the skill wrote front matter. It
+reads only that run folder's files, puts in a value only when the body states it in a form the
+script parses exactly, and writes `null` everywhere else. It never changes a file that already has
+front matter.
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/add-front-matter.mjs --dry-run <run folder> ...
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/add-front-matter.mjs --min-age 10 <run folder> ...
+```
+
+`--dry-run` prints each block it would write and its `null` fields, and writes nothing. `--min-age`
+skips a file modified less than that many minutes ago, which another session may still be editing.
+Both print a JSON summary with the count of `null` fields by field name.
+
+Some fields have no source in an older run, and stay `null`: `completed`, `judges[].transcript`,
+`comments.passed_in_earlier_round`, `reviewed.tree` in a first round, and `invoked_by` where the run
+recorded no Invoked by. `started` is the date of the judge files' `**Date:**` lines.

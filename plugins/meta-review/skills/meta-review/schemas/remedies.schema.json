@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SamHasler/skills/plugins/meta-review/skills/meta-review/schemas/remedies.schema.json",
+  "title": "remedies.md front matter",
+  "type": "object",
+  "required": ["schema", "run", "decisions"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "meta-review-remedies/1" },
+    "run": { "$ref": "common.schema.json#/$defs/folder" },
+    "decisions": {
+      "type": "object",
+      "required": ["pending", "applied", "drafted", "declined", "deferred"],
+      "additionalProperties": false,
+      "properties": {
+        "pending": { "$ref": "common.schema.json#/$defs/count" },
+        "applied": { "$ref": "common.schema.json#/$defs/count" },
+        "drafted": { "$ref": "common.schema.json#/$defs/count" },
+        "declined": { "$ref": "common.schema.json#/$defs/count" },
+        "deferred": { "$ref": "common.schema.json#/$defs/count" }
+      }
+    }
+  }
+}

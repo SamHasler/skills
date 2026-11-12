@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SamHasler/skills/plugins/meta-review/skills/meta-review/schemas/outcome.schema.json",
+  "title": "outcome.md front matter",
+  "type": "object",
+  "required": [
+    "schema",
+    "run",
+    "status",
+    "checked",
+    "landed",
+    "verdicts",
+    "escaped",
+    "fixes_no_judge_raised",
+    "meta_review",
+    "labelled_with",
+    "tokens"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "meta-review-outcome/1" },
+    "run": { "$ref": "common.schema.json#/$defs/folder" },
+    "status": { "enum": ["settled", "pending", "abandoned", null] },
+    "checked": { "$ref": "common.schema.json#/$defs/dateOrNull" },
+    "landed": { "$ref": "common.schema.json#/$defs/shaOrNull" },
+    "verdicts": {
+      "type": ["object", "null"],
+      "required": ["fixed", "not_fixed", "unclear", "excluded_praise", "excluded_lint"],
+      "additionalProperties": false,
+      "properties": {
+        "fixed": { "$ref": "common.schema.json#/$defs/count" },
+        "not_fixed": { "$ref": "common.schema.json#/$defs/count" },
+        "unclear": { "$ref": "common.schema.json#/$defs/count" },
+        "excluded_praise": { "$ref": "common.schema.json#/$defs/count" },
+        "excluded_lint": { "$ref": "common.schema.json#/$defs/count" }
+      }
+    },
+    "escaped": { "$ref": "common.schema.json#/$defs/count" },
+    "fixes_no_judge_raised": { "$ref": "common.schema.json#/$defs/count" },
+    "meta_review": { "$ref": "common.schema.json#/$defs/metaReviewOrNull" },
+    "labelled_with": { "$ref": "common.schema.json#/$defs/metaReviewOrNull" },
+    "tokens": { "$ref": "common.schema.json#/$defs/count" }
+  }
+}

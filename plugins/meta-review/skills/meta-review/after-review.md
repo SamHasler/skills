@@ -82,7 +82,33 @@ and the file is the only record of which commit fixed which comment before `outc
 and update rows; never delete one. A re-review writes its own `triage.md` in the next round's folder;
 the earlier file keeps its rows, and its header gains the next round's folder.
 
+The file starts with YAML front matter ([`schema.md`](schema.md)), which the main session updates in
+the same edit as every row it adds or changes: the disposition counts, one per comment by its latest
+row, the fix commits, the next round's folder once it exists, and `handed_over: true` once the
+handover is shown. Every string is double-quoted.
+
 ```markdown
+---
+schema: "meta-review-triage/1"
+run: "meta-review-PROJ-123-mr1-abc1234def-1"
+round: 1
+cap: 5
+meta_review:
+  version: "0.1.0"
+  commit: "abc1234def"
+  uncommitted: false
+dispositions:
+  fixed: 1
+  partly_fixed: 1
+  separate: 1
+  passed: 2
+  for_user: 1
+fix_commits:
+  - "def5678abc"
+next_round: null
+handed_over: false
+---
+
 # Triage — <RUN_NAME>
 
 - **Reviewed:** `<sha the panel reviewed>` — in a later round, the synthetic commit; the Reviewed as
@@ -185,7 +211,8 @@ of the previous round a disposition, that is usually the next round. A handover 
 full-Quick round, with one exception: **when the tree has not changed since the last round that ran
 code judges** — the fixes since then changed only the commit message — the final round, like any
 other, runs the message group only. Compare the synthetic squash's tree with the tree that round
-reviewed; the code judges have already seen this exact code.
+reviewed, `reviewed.tree` in the front matter of its `meta-review.md`; the code judges have already
+seen this exact code.
 
 Invoke the `meta-review` skill again with `auto` for each round. Never run a round from this file or
 `SKILL.md` as loaded for an earlier round. Each round has its own run folder: the round number `<N>`
@@ -275,8 +302,21 @@ propose again anything already declined there.
 
 Write the proposals to `remedies.md` in the run folder, sorted by cost per future run, numbered `L01`,
 `L02`, … in that order. Effectiveness is its own column: how much of the case the remedy would catch.
+The YAML front matter ([`schema.md`](schema.md)) counts the rows by decision; update it in the same
+edit as any row's Decision.
 
 ```markdown
+---
+schema: "meta-review-remedies/1"
+run: "meta-review-PROJ-123-mr1-abc1234def-1"
+decisions:
+  pending: 1
+  applied: 0
+  drafted: 1
+  declined: 1
+  deferred: 0
+---
+
 # Remedies — <RUN_NAME>
 
 | #   | Point | Source                                     | Kind                      | Proposal                                                          | Cost per future run   | Effectiveness                      | Decision            | Where it went                       |
