@@ -145,17 +145,17 @@ leaves `tokens` `null`. When the judge returns, the panel writes the judge's tok
 The main session writes the block when it creates the file and updates it with every row it adds or
 changes (`after-review.md` section 2).
 
-| Field          | Type           | Value                                                                                                             |
-| -------------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `schema`       | string         | `meta-review-triage/1`                                                                                            |
-| `run`          | folder         | this run folder                                                                                                   |
-| `round`        | integer        | the round number                                                                                                  |
-| `cap`          | integer        | the round cap in force                                                                                            |
-| `meta_review`  | meta_review    | as in `meta-review.md`                                                                                            |
-| `dispositions` | counts         | `fixed`, `partly_fixed`, `separate` (separate work), `passed`, `for_user`: one per comment, by its latest row     |
-| `fix_commits`  | list of SHAs   | the fix commits the Comments table names, oldest first; updated to the squashed SHA when the commits are squashed |
-| `next_round`   | folder or null | the next round's folder, once it exists                                                                           |
-| `handed_over`  | boolean        | whether the handover has been shown to the user                                                                   |
+| Field          | Type           | Value                                                                                                                                 |
+| -------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema`       | string         | `meta-review-triage/1`                                                                                                                |
+| `run`          | folder         | this run folder                                                                                                                       |
+| `round`        | integer        | the round number                                                                                                                      |
+| `cap`          | integer        | the round cap in force                                                                                                                |
+| `meta_review`  | meta_review    | as in `meta-review.md`                                                                                                                |
+| `dispositions` | counts         | `fixed`, `partly_fixed`, `separate` (separate work), `passed`, `for_user`: one per comment, by its latest row                         |
+| `fix_commits`  | list of SHAs   | the fix commits the Comments table names, in the order it first names them; updated to the squashed SHA when the commits are squashed |
+| `next_round`   | folder or null | the next round's folder, once it exists                                                                                               |
+| `handed_over`  | boolean        | whether the handover has been shown to the user                                                                                       |
 
 ## `outcome.md`
 
