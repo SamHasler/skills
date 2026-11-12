@@ -197,6 +197,9 @@ following [`after-review.md`](after-review.md):
 
 Comment numbers in `triage.md`, `remedies.md` and `outcome.md` are links to the comment in the
 aggregate, through an anchor synthesis writes above each heading.
+[`scripts/link-comments.mjs`](scripts/link-comments.mjs) adds any anchor synthesis left out, turns
+plain numbers and references such as "round 1's C04" into those links, and with `--check` lists any
+it could not link.
 
 ## Skipping the back-and-forth
 

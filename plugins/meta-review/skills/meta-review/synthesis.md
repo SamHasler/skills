@@ -420,7 +420,8 @@ before the comment text. A disagreement flag, if this cluster carries one, goes 
 **Write a fixed anchor on the line directly above every cluster heading**: `<a id="C05"></a>`, the
 `C` number exactly as the heading writes it, upper case and zero-padded. `triage.md`, `remedies.md`
 and `outcome.md` link to `aggregate-by-<grouping>.md#C05`; a heading's own slug changes whenever its
-marker or wording does, and cannot be written by hand.
+marker or wording does, and cannot be written by hand. The panel runs `scripts/link-comments.mjs
+anchors` over the aggregate afterwards, which adds an anchor you left out, but write them all.
 
 ```markdown
 <a id="C05"></a>

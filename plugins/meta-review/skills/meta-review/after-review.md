@@ -19,7 +19,22 @@ round is proposed rather than started.
 **Every comment number in `triage.md` and `remedies.md` is a link** to the comment's anchor in the
 round's aggregate, which synthesis writes above each heading: `[C01](aggregate-by-priority.md#C01)`,
 or whichever aggregate file the run has. A comment from another round links into that round's
-folder: `[round 1's C04](../<other run folder>/aggregate-by-priority.md#C04)`.
+folder: `[round 1's C04](../<other run folder>/aggregate-by-priority.md#C04)`, and so does a plain
+number inside a round block copied from an earlier round.
+
+A script makes the links. Each time you write or change `triage.md` or `remedies.md`, run, with
+`${CLAUDE_PLUGIN_ROOT}` replaced as `SKILL.md` "Script paths" says:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-comments.mjs links <run folder>
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-comments.mjs links <run folder> --check
+```
+
+The first turns every plain comment number into its link, resolving `round N's` through the round
+blocks and Next round lines of the `triage.md` files. The second reports what is still not linked and
+any link to an anchor that does not exist, and exits 1 if there is any. A number whose anchor is
+missing stays plain: add the anchor to that round's aggregate with the script's `anchors` command,
+then run `links` again.
 
 ## 1. Triage every comment
 

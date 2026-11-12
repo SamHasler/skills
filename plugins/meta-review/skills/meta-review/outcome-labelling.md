@@ -32,6 +32,17 @@ ref change you may make. Compare code against the synthetic commit; its tree is 
 **Comment numbers are links** to the anchor synthesis writes above each cluster heading:
 `[C01](aggregate-by-priority.md#C01)`, or whichever aggregate file the run has. A comment from another
 round links into that round's folder: `[round 1's C04](../<other run folder>/aggregate-by-priority.md#C04)`.
+After writing `outcome.md` or `remedies.md`, let the script make the links, and check them, with
+`${CLAUDE_PLUGIN_ROOT}` replaced by the folder two levels above this skill's folder. `--only` keeps
+it to the two files you may write:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-comments.mjs links <run folder> --only outcome.md,remedies.md
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-comments.mjs links <run folder> --only outcome.md,remedies.md --check
+```
+
+A number the check still lists has no anchor in the aggregate: leave it plain and say so in your
+reply. Adding the anchor is not yours to do, because you may not edit the aggregate.
 
 **The version lines.** Every `outcome.md`, whatever its status, has these lines under the title, before
 `Status:`. The first is the version of the meta-review that made the run being labelled: copy the
