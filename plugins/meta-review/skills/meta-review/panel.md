@@ -51,6 +51,20 @@ edit.
 tier this file or your brief gives, mapped by the table in `SKILL.md` "Models". Claude Code: the
 Agent tool's `model`, which some configurations refuse to leave out.
 
+## The previous round's links (rounds after the first)
+
+Before anything else in a round after the first, check that the previous round's files were linked.
+The previous round's folder is the folder of the latest earlier `triage.md` you were handed. Run,
+with `${CLAUDE_PLUGIN_ROOT}` replaced by the folder two levels above this skill's folder:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-comments.mjs links <previous round's folder> --check
+```
+
+If it exits 1, run the same command without `--check`, then with it again, and name the folder and
+what the second check still reports under flags in your reply ("previous round's links repaired").
+These are the only writes you make outside your own run folder.
+
 ## Judge scoring (auto mode only)
 
 In manual mode the main session ran scoring in step 2 and the user confirmed the panel; skip this
@@ -370,7 +384,7 @@ When the run completes, reply with exactly these lines and nothing else:
 Run folder: <path>
 meta-review.md: <path>
 aggregate: <path to aggregate-by-priority.md, or the aggregate written>
-Counts: <n> judges (<n> re-run), <n> comments, <n> recommended, <n> passed; flags: <side effects, missing documents, or none>
+Counts: <n> judges (<n> re-run), <n> comments, <n> recommended, <n> passed; flags: <side effects, missing documents, previous round's links repaired, or none>
 ```
 
 Then a blank line, a line reading `Synthesis reply:`, and synthesis's reply verbatim. The main

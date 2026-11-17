@@ -15,7 +15,7 @@
 - [Creating your repo's blind spots file](#creating-your-repos-blind-spots-file)
 - [Recording settled comments](#recording-settled-comments)
 - [The commit-message judge](#the-commit-message-judge)
-- [Design decisions](#design-decisions) · [What runs in subagents](#what-runs-in-subagents) · [What stays in the main session](#what-stays-in-the-main-session) · [Why child sessions are optional](#why-child-sessions-are-optional) · [Why triage uses verifiers](#why-triage-uses-verifiers)
+- [Design decisions](#design-decisions) · [What runs in subagents](#what-runs-in-subagents) · [What stays in the main session](#what-stays-in-the-main-session) · [Why child sessions are optional](#why-child-sessions-are-optional) · [Why a recorder writes the run files](#why-a-recorder-writes-the-run-files) · [Why triage uses verifiers](#why-triage-uses-verifiers)
 - [Why these defaults](#why-these-defaults) · [Running a fan-out reviewer's parts separately](#running-a-fan-out-reviewers-parts-separately) · [What a judge can read](#what-a-judge-can-read)
 - [Why the pinning rules exist](#why-the-pinning-rules-exist) · [Why `git stash create`](#why-git-stash-create) · [Why check for a superseded commit](#why-check-for-a-superseded-commit)
 
@@ -179,7 +179,8 @@ following [`after-review.md`](after-review.md):
   Each comment's claim goes to its own `verifier` subagent, in parallel, which reads the cited lines
   and returns CONFIRMED or REFUTED; the main session decides from that verdict. A pass that rests on
   an agreement needs a written source; without one it becomes a question for you. Each round's
-  dispositions go in `triage.md` in the run folder, with who decided each.
+  dispositions go in `triage.md` in the run folder, with who decided each, written by a fresh
+  recorder subagent from the main session's decisions.
 - The main session makes fixes as `fixup!` or `amend!` commits and re-runs your gates after each.
 - The main session re-reviews until the last reviewed tree and message are what would be pushed. Each re-review
   reviews a synthetic squash commit (see
@@ -500,8 +501,8 @@ Without it, use your own commit-message-versus-diff skill in that row, or drop t
 
 ### What runs in subagents
 
-Judge scoring, every judge, synthesis, the triage verifiers and the panel that runs the judges are
-subagents. The reason is the main session's context: judge files, transcript checks, the scoring
+Judge scoring, every judge, synthesis, the triage verifiers, the recorder and the panel that runs the
+judges are subagents. The reason is the main session's context: judge files, transcript checks, the scoring
 rules, the synthesis method and the code each comment cites would otherwise fill it on every round.
 The main session sees only what it needs to act on — the run folder, two document paths, a line of
 counts, the report and each verifier's verdict. The panel is a fresh subagent each round for a second
@@ -523,6 +524,18 @@ the user questions, the handover asks for each item whether to start one; it nev
 automatically. A child session costs a full system prompt and set of instructions, so it is used only
 for separate work, which needs its own branch, its own review loop and possibly its own questions.
 The panel needs neither questions nor conversation, so it stays a subagent.
+
+### Why a recorder writes the run files
+
+The main session decides every disposition, fix, pass and remedy, then hands the decisions to a fresh
+recorder subagent, which writes `triage.md`, `remedies.md` and `outcome.md`, runs the link script and
+its check, and validates the front matter. Main sessions writing `triage.md` themselves skipped steps:
+they worked from `after-review.md` as read once, early in a long session, and left out the link
+script or wrote the table in an older form. The panel never had that problem, because it is a fresh
+subagent that reads `panel.md` from disk every round; the recorder does the same with the format
+sections of `after-review.md`. It also keeps the formats, the script output and the front matter out
+of the main session's context. As a backstop, each round's panel checks the previous round's links
+and repairs them when the check fails.
 
 ### Why triage uses verifiers
 

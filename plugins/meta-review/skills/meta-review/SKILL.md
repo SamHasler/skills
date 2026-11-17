@@ -26,6 +26,8 @@ triage.
 standing instruction, or another skill such as `auto-meta-review`. The main session asks no step 3
 question; it chooses the panel itself and says which and why. After the panel returns, it carries
 on through triage, fixes, further rounds and the handover in [`after-review.md`](after-review.md).
+The main session makes every triage decision; a fresh `meta-review:meta-review-recorder` subagent
+writes them into `triage.md`, `remedies.md` and `outcome.md` each time (`after-review.md` section 2).
 `meta-review.md` records that the run was automatic and what invoked it. Auto mode starts from an
 existing commit: the gates and the commit itself belong to the user's own instructions and
 commit-message skill. A round cap given in the arguments (for example `auto cap=8`) overrides the
@@ -76,7 +78,7 @@ the Claude Code column. Keep the tier next to each name in your own notes, becau
 (see "Recording the model" in [`panel.md`](panel.md)).
 
 **Every agent dispatch names its model**, including the support agents: the search, scoring, panel,
-judge, synthesis, verifier and labelling agents. Claude Code: pass the Claude Code column's value as
+judge, synthesis, verifier, recorder and labelling agents. Claude Code: pass the Claude Code column's value as
 the Agent tool's `model`; some configurations refuse a dispatch without one. Elsewhere, use the
 harness's own way of choosing a subagent's model, or note that it has none.
 
@@ -785,7 +787,8 @@ proposes one at the point it becomes useful, depending on whose code was reviewe
   session, by an amend or a new commit, the main thread proposes outcome labelling as a step for the user
   to approve. The landing point is the branch tip.
 - **Someone else's code review, with comments posted to it.** Straight away, the main thread
-  (a) writes `outcome.md` in the run folder with the front matter and version lines
+  (a) has a recorder (`after-review.md` section 2) write `outcome.md` in the run folder with the
+  front matter and version lines
   ([`outcome-labelling.md`](outcome-labelling.md)), `Status: pending`, `Checked: <date>` and
   `Reason: awaiting <review reference, e.g. !123>` only when the folder has no `outcome.md`, or
   the existing one is `Status: pending` (then it updates Checked and Reason; it never overwrites
@@ -804,8 +807,9 @@ runs may be named in one request. For each named run folder:
    (`glab`, `gh`) where one is available and authenticated. Make read-only calls only.
 2. Act on what the lookup finds:
    - **Open:** tell the user the review has not landed and stop. Leave `outcome.md` as it is, or
-     write it with `Status: pending` if the run has none. Update an existing `Status: pending`
-     file's Checked and Reason; never overwrite `settled` or `abandoned`.
+     have a recorder (`after-review.md` section 2) write it with `Status: pending` if the run has
+     none, or update an existing `Status: pending` file's Checked and Reason; never overwrite
+     `settled` or `abandoned`.
    - **Merged:** pass the merge or squash commit SHA to the labelling agent as the landing point.
    - **Closed without merging, none found, or the review and git disagree:** ask the user which
      reviews replaced it, and use those as landing points, or whether it was abandoned. If
@@ -820,8 +824,8 @@ runs may be named in one request. For each named run folder:
    run that fails only means that run is not counted.
 
 4. Relay each labelling agent's reply, ending with its Learning table, and put the table's rows to
-   the user one by one. Apply or draft each approved row, and record every decision in the run's
-   `remedies.md`, as [`after-review.md`](after-review.md) section 7 says.
+   the user one by one. Apply or draft each approved row, and have a recorder record every decision
+   in the run's `remedies.md`, as [`after-review.md`](after-review.md) section 7 says.
 
 5. **Update the outcome summary**, as the "Outcome summary" setting says. With `offer`, the default,
    offer once to run
