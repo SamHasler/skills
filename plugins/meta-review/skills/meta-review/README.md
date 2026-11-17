@@ -343,6 +343,9 @@ file. `score-judges.mjs` reads the front matter first and falls back to the body
 [`scripts/add-front-matter.mjs`](scripts/add-front-matter.mjs) adds front matter to runs made before
 the skill wrote it, putting in only what it can parse exactly from each body; run it with `--dry-run`
 first to see what it would write.
+[`scripts/validate-front-matter.mjs`](scripts/validate-front-matter.mjs) checks the front matter of run
+files against those schemas, for any run files or run folders it is given, and exits 1 when one is
+invalid.
 
 ## Settings
 
