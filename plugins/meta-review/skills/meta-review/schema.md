@@ -10,13 +10,13 @@ record for people; the front matter is a copy of some of its values.
 Each document has a JSON Schema in [`schemas/`](schemas/), and every schema draws its shared
 definitions from [`schemas/common.schema.json`](schemas/common.schema.json):
 
-| File             | `schema` value           | JSON Schema                                                  | Written by                                                    |
-| ---------------- | ------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------- |
-| `meta-review.md` | `meta-review/1`          | [`meta-review.schema.json`](schemas/meta-review.schema.json) | synthesis; the panel fills in tokens                          |
-| `J<n>-*.md`      | `meta-review-judge/1`    | [`judge.schema.json`](schemas/judge.schema.json)             | the judge; the panel fills in tokens                          |
-| `triage.md`      | `meta-review-triage/1`   | [`triage.schema.json`](schemas/triage.schema.json)           | the main session                                              |
-| `outcome.md`     | `meta-review-outcome/1`  | [`outcome.schema.json`](schemas/outcome.schema.json)         | the labelling agent, or the main session for a `pending` file |
-| `remedies.md`    | `meta-review-remedies/1` | [`remedies.schema.json`](schemas/remedies.schema.json)       | whoever adds or changes a row                                 |
+| File             | `schema` value           | JSON Schema                                                  | Written by                                                |
+| ---------------- | ------------------------ | ------------------------------------------------------------ | --------------------------------------------------------- |
+| `meta-review.md` | `meta-review/1`          | [`meta-review.schema.json`](schemas/meta-review.schema.json) | synthesis; the panel fills in tokens                      |
+| `J<n>-*.md`      | `meta-review-judge/1`    | [`judge.schema.json`](schemas/judge.schema.json)             | the judge; the panel fills in tokens                      |
+| `triage.md`      | `meta-review-triage/1`   | [`triage.schema.json`](schemas/triage.schema.json)           | the recorder, from the main session's decisions           |
+| `outcome.md`     | `meta-review-outcome/1`  | [`outcome.schema.json`](schemas/outcome.schema.json)         | the labelling agent, or the recorder for a `pending` file |
+| `remedies.md`    | `meta-review-remedies/1` | [`remedies.schema.json`](schemas/remedies.schema.json)       | the recorder, or the labelling agent for learning point 2 |
 
 ## Rules for every block
 
@@ -142,8 +142,8 @@ leaves `tokens` `null`. When the judge returns, the panel writes the judge's tok
 
 ## `triage.md`
 
-The main session writes the block when it creates the file and updates it with every row it adds or
-changes (`after-review.md` section 2).
+The recorder writes the block when it creates the file and updates it with every row it adds or
+changes, from the decisions the main session gives it (`after-review.md` section 2).
 
 | Field          | Type           | Value                                                                                                                                 |
 | -------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -159,8 +159,8 @@ changes (`after-review.md` section 2).
 
 ## `outcome.md`
 
-The labelling agent writes the block with the file (`outcome-labelling.md`). The main session writes
-it when it writes a `pending` file itself (`SKILL.md` step 6).
+The labelling agent writes the block with the file (`outcome-labelling.md`). The recorder writes it
+when the main session has it write a `pending` file (`SKILL.md` step 6).
 
 | Field                   | Type                | Value                                                                                                                                  |
 | ----------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -178,7 +178,7 @@ it when it writes a `pending` file itself (`SKILL.md` step 6).
 
 ## `remedies.md`
 
-Whoever adds a row or records a decision updates the block in the same write: the main session for
+Whoever adds a row or records a decision updates the block in the same write: the recorder for
 learning point 1 and for every decision, the labelling agent for learning point 2.
 
 | Field       | Type   | Value                                                                                    |

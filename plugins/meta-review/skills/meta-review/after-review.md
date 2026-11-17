@@ -7,6 +7,12 @@ and in manual mode when the user asks for triage. The work stays in the main ses
 reasons: a subagent cannot ask the user anything, and only the main session knows why the change was
 made, which decisions were taken and what the user said.
 
+**The main session decides; the recorder writes.** Every decision — dispositions, fixes, passes, who
+decided, remedies — is the main session's. A fresh `meta-review:meta-review-recorder` subagent then
+writes them into `triage.md`, `remedies.md` and `outcome.md` and runs the checks (section 2). The
+main session writes nothing to those files itself, apart from a hand edit of an earlier round's file.
+Read this file as the main session for the steps; the recorder reads the format sections from disk.
+
 The panel's result gives the run folder and the paths of `meta-review.md` and the aggregate. The
 comments to triage are the aggregate's `C` clusters; `report.md` in the run folder holds the comment
 table.
@@ -16,14 +22,16 @@ arises instead of being collected for the handover; triage writes `triage.md` an
 fix for each comment, but makes no fix commit until the user says which fixes to apply; and the next
 round is proposed rather than started.
 
+## Comment links
+
 **Every comment number in `triage.md` and `remedies.md` is a link** to the comment's anchor in the
 round's aggregate, which synthesis writes above each heading: `[C01](aggregate-by-priority.md#C01)`,
 or whichever aggregate file the run has. A comment from another round links into that round's
 folder: `[round 1's C04](../<other run folder>/aggregate-by-priority.md#C04)`, and so does a plain
 number inside a round block copied from an earlier round.
 
-A script makes the links. Each time you write or change `triage.md` or `remedies.md`, run, with
-`${CLAUDE_PLUGIN_ROOT}` replaced as `SKILL.md` "Script paths" says:
+A script makes the links. Each time the recorder writes or changes `triage.md` or `remedies.md`, it
+runs, with `${CLAUDE_PLUGIN_ROOT}` replaced as `SKILL.md` "Script paths" says:
 
 ```bash
 node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-comments.mjs links <run folder>
@@ -90,17 +98,49 @@ A pass that rests on the code (the verifier refuted the concern, or the comment 
 
 While triaging and fixing, run learning point 1 (section 7).
 
-## 2. Record it in `triage.md`
+## 2. Record it: dispatch the recorder
 
-Write `triage.md` in the run folder as triage proceeds, not at the end: chat is lost to compaction,
-and the file is the only record of which commit fixed which comment before `outcome.md` exists. Add
-and update rows; never delete one. A re-review writes its own `triage.md` in the next round's folder;
-the earlier file keeps its rows, and its header gains the next round's folder.
+Record decisions as triage proceeds, not at the end: chat is lost to compaction, and `triage.md` is
+the only record of which commit fixed which comment before `outcome.md` exists. Dispatch the recorder
+once the round's dispositions are decided, and again whenever a later decision changes a row: a fix
+commit made, an answer at the handover or an interruption, the next round's folder, the handover
+shown, the squashed or pushed SHA, a remedy proposed or decided.
 
-The file starts with YAML front matter ([`schema.md`](schema.md)), which the main session updates in
-the same edit as every row it adds or changes: the disposition counts, one per comment by its latest
-row, the fix commits, the next round's folder once it exists, and `handed_over: true` once the
-handover is shown. Every string is double-quoted.
+Start a fresh recorder each time, at the `standard` tier (model from `SKILL.md` "Models"). Claude
+Code: `subagent_type: meta-review:meta-review-recorder`, `model: "sonnet"`. Elsewhere, a general
+subagent told to read `agents/meta-review-recorder.md` in the plugin folder and follow it. The
+recorder reads this file's format sections itself, so its brief carries decisions, never format.
+Give it:
+
+- the absolute path of the `meta-review` skill's folder, and the run folder;
+- which files to write or update: `triage.md`, and `remedies.md` (section 7) or a pending
+  `outcome.md` (`SKILL.md` step 6) when they are due, and, when the round has one, the earlier
+  round's `triage.md` whose header gains this round's folder;
+- the header values: the Reviewed SHA, the Pushed SHA or "not pushed", the next round, Written by,
+  the `**Meta-review:**` line, and in a later round the Reviewed as block;
+- the round block, and the earlier rounds' blocks or the previous round's `triage.md` to copy them
+  from, with the round number and cap;
+- every comment's row in full: the comment number, the disposition, the commit (or branch and merge
+  request), the reason with its source — the verifier's verdict and the lines it read, or the written
+  source — and Decided by;
+- every answer the user gave, as its own row;
+- for `remedies.md`, each row's point, source, kind, proposal, cost, effectiveness, decision with its
+  date, and where it went.
+
+**When the recorder returns**, read its four lines. `Links` and `Front matter` must report exit 0 and
+valid; anything under `Not recorded` is a gap in the brief: fill it and dispatch a new recorder.
+
+A re-review's rows go in its own `triage.md`, in the next round's folder; the earlier file keeps its
+rows, and its header gains the next round's folder. A hand edit of an earlier round's file is the one
+write the main session makes itself; run `link-comments.mjs links` and `--check` on that folder
+afterwards.
+
+### The `triage.md` format
+
+The file starts with YAML front matter ([`schema.md`](schema.md)), updated in the same edit as every
+row added or changed: the disposition counts, one per comment by its latest row, the fix commits, the
+next round's folder once it exists, and `handed_over: true` once the handover is shown. Every string
+is double-quoted. Add and update rows; never delete one.
 
 ```markdown
 ---
@@ -171,7 +211,7 @@ from the aggregate's coverage table instead, linked to the judge file with no fr
 comment, and a comment no source gives judges for, has an empty cell.
 
 **`link-comments.mjs links` fills the Judge column**, adding it (header, separator and a cell in every
-row) when the table lacks it, so the session writing `triage.md` may leave the cells empty, or write
+row) when the table lacks it, so the recorder may leave the cells empty, or write
 the table without the column. The script corrects a cell that differs from what it would write, leaves
 the rest of each row as written, and reports a comment it found no judges for. `--check` exits 1 when a
 cell is missing or differs, and `--dry-run` prints the rows it would change. Never edit a judge file to
@@ -253,8 +293,8 @@ goes up by one and the SHA is the new `HEAD`.
 record the answer as a row in `triage.md`. The invocation's arguments (for example `auto cap=8`) or
 the user's standing instructions can set another cap; the cap shows in every round block.
 
-**After each round**, show this block in chat, in exactly this form, and add it to the Rounds section
-of the round's `triage.md`:
+**After each round**, show this block in chat, in exactly this form, and give it to the recorder for
+the Rounds section of the round's `triage.md`:
 
 ```text
 🔁 Round 2 of 5 — PROJ-123 — MR1 — def5678abc
@@ -331,10 +371,15 @@ Propose a remedy where one would work, of one of these kinds, in this order of c
 Before proposing, read the `remedies.md` files of earlier runs under the artefact root, and do not
 propose again anything already declined there.
 
-Write the proposals to `remedies.md` in the run folder, sorted by cost per future run, numbered `L01`,
-`L02`, … in that order. Effectiveness is its own column: how much of the case the remedy would catch.
-The YAML front matter ([`schema.md`](schema.md)) counts the rows by decision; update it in the same
-edit as any row's Decision.
+Give the proposals, and every later decision on them, to the recorder (section 2), which writes them
+to `remedies.md` in the run folder.
+
+### The `remedies.md` format
+
+Rows are sorted by cost per future run and numbered `L01`, `L02`, … in that order. Effectiveness is
+its own column: how much of the case the remedy would catch. The YAML front matter
+([`schema.md`](schema.md)) counts the rows by decision; update it in the same edit as any row's
+Decision.
 
 ```markdown
 ---
@@ -366,8 +411,8 @@ decisions:
 **Nothing is applied without approval, and rows are approved one by one.** A remedy inside the user's
 own configuration (an instruction, a skill rule, a `settled.md` or `blind-spots.md` entry) is applied
 when its row is approved. A lint rule that needs a merge request, and an issue on the meta-review
-repository, are only drafted: write the draft to `remedy-L<nn>.md` in the run folder and record its
-path. Declined rows stay in the file, so they are not proposed again.
+repository, are only drafted: write the draft to `remedy-L<nn>.md` in the run folder, and give its
+path to the recorder for the row. Declined rows stay in the file, so they are not proposed again.
 
 ## 8. The handover
 
@@ -401,6 +446,6 @@ interruption needs the user. The handover holds, in this order:
 
 7. **What is asked**: approval to squash and push, or the decision an interruption needs.
 
-Record each answer the user gives at the handover as a row in the round's `triage.md` (section 2).
-After the user approves, squash and push as section 3 says, update each `triage.md` header's Pushed
-SHA, and propose outcome labelling as `SKILL.md` step 6 does for the user's own commit.
+Each answer the user gives at the handover goes to the recorder as a row for the round's `triage.md`
+(section 2). After the user approves, squash and push as section 3 says, have the recorder update
+each `triage.md` header's Pushed SHA and commit cells, and propose outcome labelling as `SKILL.md` step 6 does for the user's own commit.

@@ -32,6 +32,8 @@ without one may be refused.
 - Message other agents, publish artifacts, use MCP tools or change worktree.
 - Change the repository. You write only into the run folder you were given, and there only what
   `panel.md` says: token counts and the completion time, in a file's front matter and body alike.
+  The one exception is the link script `panel.md` runs on the previous round's folder when its check
+  fails.
 
 ## What you return
 

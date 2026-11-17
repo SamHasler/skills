@@ -23,12 +23,13 @@ Both skills ship in one plugin because `auto-meta-review` does nothing without `
 
 ## Agents
 
-The skill dispatches two agents, which the plugin installs under its own namespace:
+The skill dispatches three agents, which the plugin installs under its own namespace:
 
 - `meta-review:meta-review-panel` runs one round: judge scoring in auto mode, the judges in parallel, the transcript checks and synthesis. It cannot ask the user anything or use MCP tools, so a decision that needs the user comes back to the main session.
+- `meta-review:meta-review-recorder` writes the main session's triage decisions into `triage.md`, and `remedies.md` or `outcome.md` when due, then links the comment numbers and validates the front matter. It makes no decisions.
 - `meta-review:meta-review-judge` is one judge. It reads its brief by path, writes its review to one file and replies with a digest. It cannot invoke skills, start agents or use MCP tools, so its review draws only on its brief and the repository.
 
-Neither agent is meant to be dispatched by anything except the skill.
+None of them is meant to be dispatched by anything except the skill.
 
 ## Requirements
 
