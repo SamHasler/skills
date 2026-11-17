@@ -118,6 +118,10 @@ agent — the Blind spots judge, and any prompt being trialled. So the unit here
 (`code-review`, `mattpocock-code-review`) and describes the prompt where there is not
 (`readability`, `coupling`).
 
+**Keep the name short**, because it is the judge's label in the triage `Judge` column
+([`after-review.md`](after-review.md)). A prompt judge's name is a hyphenated slug of at most three
+words (`blind-spots`, `test-coverage`). A skill judge's name is its skill's name.
+
 For a run that compares prompts rather than reviewers, read
 [`prompt-experiments.md`](prompt-experiments.md) before dispatching.
 

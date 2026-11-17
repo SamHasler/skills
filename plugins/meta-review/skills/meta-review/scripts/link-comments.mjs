@@ -16,8 +16,14 @@
 //          following the chain from folder to folder. Headings, code, existing links, HTML, YAML front
 //          matter and quoted text are left alone. A number whose anchor does not exist, or whose round
 //          cannot be resolved, stays plain and is reported.
-// --check   change nothing; report headings without an anchor (anchors), or numbers not linked and
-//           links to an anchor that does not exist (links); exit 1 if there are any.
+//          It also keeps the Judge column of triage.md's Comments table. When the table lacks the
+//          column it adds one directly after Comment, then fills every cell with the judges that raised
+//          the comment: the judge link lines under the comment's heading in its aggregate, markers
+//          kept, or, when the entry has none, the coverage table. A cell no source can fill is left
+//          empty and reported. The rest of each row is left byte-identical.
+// --check   change nothing; report headings without an anchor (anchors), or numbers not linked, links
+//           to an anchor that does not exist, and Judge cells that are missing, differ from what would
+//           be written or cannot be filled (links); exit 1 if there are any.
 // --dry-run change nothing; print each line that would change.
 //
 // Prints a JSON report. Exit 0, or 1 when --check finds something, or 2 on a usage error.
@@ -25,6 +31,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tryFrontMatter } from './front-matter.mjs';
 
 const HEADING = /^(#{2,6})\s+(?:\S+\s+)?(C\d{2,})\b/;
 const ANCHOR = (c) => `<a id="${c}"></a>`;
@@ -226,6 +233,184 @@ export function linkFile(text, ctx) {
   return { text: lines.join(nl), changes, unlinked, broken };
 }
 
+// ---- judges ----
+
+const MARK = '[★✓~]';
+const JUDGE_LINK = new RegExp(String.raw`\[(J\d+)(${MARK}?)\]\(([^)\s]+)\)(${MARK}?)`, 'g');
+const JUDGE_BULLET = new RegExp(String.raw`^\s*[-*]\s+\[J\d+${MARK}?\]\(`);
+const AGG_HREF = /^((?:\.\.\/[^/]+\/)?)(aggregate-by-[^#/]*\.md)#(C\d+)$/;
+
+// The offsets of a table row's unescaped pipes that sit outside code spans.
+export function pipesOf(line) {
+  const pipes = [];
+  let tick = 0;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '\\') i++;
+    else if (ch === '`') {
+      let n = 1;
+      while (line[i + n] === '`') n++;
+      if (tick === 0) tick = n;
+      else if (tick === n) tick = 0;
+      i += n - 1;
+    } else if (ch === '|' && tick === 0) pipes.push(i);
+  }
+  return pipes;
+}
+
+// A row's raw cells (the text between pipes) and the pipe offsets.
+function cellsOf(line) {
+  const pipes = pipesOf(line);
+  const cells = [];
+  for (let k = 0; k + 1 < pipes.length; k++) cells.push(line.slice(pipes[k] + 1, pipes[k + 1]));
+  return { pipes, cells };
+}
+
+// The lines of a comment's entry in an aggregate: from its heading to the next heading of the same or a
+// higher level.
+function entryOf(lines, c) {
+  const prose = proseLines(lines);
+  let from = -1;
+  let level = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const m = prose.has(i) && lines[i].match(HEADING);
+    if (!m) continue;
+    if (from >= 0 && m[1].length <= level) return lines.slice(from + 1, i);
+    if (from < 0 && m[2] === c) {
+      from = i;
+      level = m[1].length;
+    }
+  }
+  return from >= 0 ? lines.slice(from + 1) : null;
+}
+
+// The judge links of an entry: those on its first bullet that begins with a judge link, or on its
+// `**Sources:**` line. Links in the entry's prose do not count.
+function judgeLinks(entry) {
+  const line = entry.find((l) => JUDGE_BULLET.test(l) || /^\*\*Sources:\*\*/.test(l));
+  if (!line) return [];
+  return [...line.matchAll(JUDGE_LINK)]
+    .filter((m) => /^J\d+-[^#]*\.md(#|$)/.test(m[3]))
+    .map((m) => ({ j: m[1], marker: m[2] || m[4] || '', href: m[3] }));
+}
+
+// The judges for a comment from a coverage table: the table whose header cells link judge files and
+// which has a C column.
+function coverageJudges(text, c) {
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i + 1 < lines.length; i++) {
+    if (!lines[i].startsWith('|')) continue;
+    const { cells } = cellsOf(lines[i]);
+    const cCol = cells.findIndex((x) => x.trim() === 'C');
+    const cols = [];
+    cells.forEach((x, k) => {
+      const m = x.match(/\[(J\d+)\b[^\]]*\]\((J\d+-[^)\s#]*\.md)\)/);
+      if (m) cols.push({ k, j: m[1], href: m[2] });
+    });
+    if (cCol < 0 || !cols.length) continue;
+    for (let r = i + 2; r < lines.length && lines[r].startsWith('|'); r++) {
+      const row = cellsOf(lines[r]).cells;
+      if (row[cCol]?.trim() !== c) continue;
+      return cols.flatMap((col) => {
+        const marker = (row[col.k] ?? '').match(new RegExp(MARK));
+        return marker ? [{ j: col.j, marker: marker[0], href: col.href }] : [];
+      });
+    }
+  }
+  return [];
+}
+
+// A judge file's name: its front matter `name`, else the file name after `Jn-`.
+function judgeName(folder, href) {
+  const file = href.split('#')[0];
+  try {
+    const fm = tryFrontMatter(fs.readFileSync(path.join(folder, file), 'utf8'));
+    if (fm && typeof fm.name === 'string' && fm.name) return fm.name;
+  } catch {
+    // no such file: use the file name
+  }
+  return file.replace(/\.md$/, '').replace(/^J\d+-/, '');
+}
+
+// The Judge cell for one comment, and where its judges came from. `prefix` is '' or '../<folder>/'.
+export function judgesFor(folder, prefix, agg, c) {
+  const file = path.join(folder, agg);
+  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+  let source = 'links';
+  let found = judgeLinks(entryOf(lines, c) ?? []);
+  if (!found.length) {
+    source = 'coverage';
+    for (const f of [file, path.join(folder, 'meta-review.md')]) {
+      if (!found.length && fs.existsSync(f)) found = coverageJudges(fs.readFileSync(f, 'utf8'), c);
+    }
+    found = found.map((x) => ({ ...x, href: x.href.split('#')[0] }));
+  }
+  if (!found.length) return { cell: '', source: 'none', judges: [] };
+  const judges = found.map((x) => ({ j: x.j, name: judgeName(folder, x.href), href: prefix + x.href, marker: x.marker }));
+  const cell = judges.map((x) => `[${x.j} ${x.name}](${x.href.replace(/\|/g, '%7C')})${x.marker}`).join('<br>');
+  return { cell, source, judges };
+}
+
+// Adds the Judge column to the Comments table when it is missing, and fills or corrects every cell.
+// The rest of each row stays as written.
+export function fillJudges(text, ctx) {
+  const nl = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.split(/\r?\n/);
+  const prose = proseLines(lines);
+  const rows = [];
+  const changes = [];
+  const head = lines.findIndex((l, i) => prose.has(i) && l.startsWith('|') && cellsOf(l).cells[0]?.trim() === 'Comment');
+  if (head < 0) return { text, rows, changes, columnAdded: false };
+  const hasColumn = cellsOf(lines[head]).cells[1]?.trim() === 'Judge';
+  const edit = (i, cell) => {
+    const before = lines[i];
+    const { pipes } = cellsOf(before);
+    if (hasColumn) {
+      if (pipes.length < 3) return;
+      if (before.slice(pipes[1] + 1, pipes[2]).trim() === cell) return;
+      lines[i] = before.slice(0, pipes[1] + 1) + (cell ? ` ${cell} ` : ' ') + before.slice(pipes[2]);
+    } else {
+      if (pipes.length < 2) return;
+      lines[i] = before.slice(0, pipes[1] + 1) + (cell ? ` ${cell} |` : ' |') + before.slice(pipes[1] + 1);
+    }
+    changes.push({ line: i + 1, before, after: lines[i] });
+  };
+  const sep = head + 1;
+  if (!hasColumn) {
+    edit(head, 'Judge');
+    edit(sep, '---');
+  }
+  for (let i = sep + 1; i < lines.length && lines[i].startsWith('|'); i++) {
+    const first = (cellsOf(lines[i]).cells[0] ?? '').trim();
+    const link = first.match(/^\[[^\]]*\]\(([^)\s]+)\)$/);
+    const href = link && link[1].match(AGG_HREF);
+    let prefix = '';
+    let agg = null;
+    let c = null;
+    if (href) [, prefix, agg, c] = href;
+    else if (/^C\d{2,}$/.test(first)) {
+      agg = aggregateOf(ctx.dir);
+      c = first;
+    }
+    if (!c) {
+      edit(i, '');
+      continue;
+    }
+    const folder = path.resolve(ctx.dir, prefix || '.');
+    if (!agg || !fs.existsSync(path.join(folder, agg))) {
+      rows.push({ line: i + 1, comment: c, source: 'none', judges: [], why: `no aggregate in ${prefix || 'the run folder'}` });
+      edit(i, '');
+      continue;
+    }
+    const r = judgesFor(folder, prefix, agg, c);
+    const row = { line: i + 1, comment: c, source: r.source, judges: r.judges.map((x) => x.j + x.marker) };
+    if (r.source === 'none') row.why = `no judges for ${c} in ${prefix}${agg}`;
+    rows.push(row);
+    edit(i, r.cell);
+  }
+  return { text: lines.join(nl), rows, changes, columnAdded: !hasColumn };
+}
+
 function anchorCache() {
   const cache = new Map();
   return (file) => {
@@ -266,8 +451,28 @@ function main(argv) {
       const unlinked = check ? [...r.changes.flatMap((c) => refsIn(c)), ...r.unlinked] : r.unlinked;
       report.files[f] = { linked: check ? 0 : r.changes.length, unlinked, brokenLinks: r.broken };
       problems += (check ? unlinked.length : r.unlinked.length) + r.broken.length;
-      if (dry) for (const c of r.changes) console.log(`${p}:${c.line}:\n  - ${c.before}\n  + ${c.after}`);
-      if (!check && !dry && r.changes.length) fs.writeFileSync(p, r.text);
+      let out = r.text;
+      let judges = null;
+      if (f === 'triage.md') {
+        judges = fillJudges(out, ctx);
+        out = judges.text;
+        const empty = judges.rows.filter((x) => x.source === 'none');
+        report.files[f].judges = {
+          columnAdded: judges.columnAdded,
+          written: check ? 0 : judges.changes.length,
+          wouldChange: judges.changes.map((c) => c.line),
+          fromLinks: judges.rows.filter((x) => x.source === 'links').length,
+          fromCoverage: judges.rows.filter((x) => x.source === 'coverage').length,
+          empty: empty.map(({ line, comment, why }) => ({ line, comment, why })),
+          rows: judges.rows,
+        };
+        problems += empty.length + (check ? judges.changes.length : 0);
+      }
+      if (dry) {
+        for (const c of r.changes) console.log(`${p}:${c.line}:\n  - ${c.before}\n  + ${c.after}`);
+        for (const c of judges?.changes ?? []) console.log(`${p}:${c.line}: judges\n  - ${c.before}\n  + ${c.after}`);
+      }
+      if (!check && !dry && out !== text) fs.writeFileSync(p, out);
     }
   }
   console.log(JSON.stringify(report, null, 2));

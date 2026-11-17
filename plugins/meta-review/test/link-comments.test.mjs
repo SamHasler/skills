@@ -47,9 +47,9 @@ test('links links plain and cross-round numbers, and copied round blocks into th
   const text = read(dir, 'triage.md')
   assert.ok(text.includes(`- Next: fix [C01](${AGG_1}#C01), pass [C04](${AGG_1}#C04)`), text)
   assert.ok(text.includes(`- Why: the fix for [round 1's C01](${AGG_1}#C01)`), text)
-  assert.ok(text.includes(`| [C01](aggregate-by-priority.md#C01)           | fixed`), text)
+  assert.ok(text.includes(`| [C01](aggregate-by-priority.md#C01)           | | fixed`), text)
   assert.ok(text.includes(`Same as [Round 1's C04](${AGG_1}#C04), and see \`C01\` in code and "C01" in quotes.`), text)
-  assert.ok(text.includes('| [C03](aggregate-by-priority.md#C03)           | passed'), text)
+  assert.ok(text.includes('| [C03](aggregate-by-priority.md#C03)           | | passed'), text)
   assert.equal(read(dir, 'remedies.md').includes('An entry for [C01](aggregate-by-priority.md#C01).'), true)
 })
 
@@ -75,7 +75,7 @@ test('links leaves a number plain and reports it when its anchor or round is mis
   )
   assert.match(out.files['triage.md'].unlinked[0].why, /no anchor C02/)
   const text = read(dir, 'triage.md')
-  assert.ok(text.includes("| C02           | passed      | —      | Anchor missing; round 1's C09 has none either; round 7's C01 too."))
+  assert.ok(text.includes("| C02           | | passed      | —      | Anchor missing; round 1's C09 has none either; round 7's C01 too."))
 })
 
 test('--check reports unlinked numbers and links to missing anchors, and exits 1', async () => {
@@ -112,5 +112,5 @@ test('a number linked after its anchor is added', async () => {
   const dir = join(root, ROUND_2)
   run(['anchors', join(dir, 'aggregate-by-priority.md')])
   run(['links', dir])
-  assert.ok(read(dir, 'triage.md').includes('| [C02](aggregate-by-priority.md#C02)           | passed'))
+  assert.ok(read(dir, 'triage.md').includes('| [C02](aggregate-by-priority.md#C02)           | | passed'))
 })
