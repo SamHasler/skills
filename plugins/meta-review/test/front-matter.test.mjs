@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 
 import { bodyOf, parseYaml, readFrontMatter, replaceFrontMatter, toYaml } from '../skills/meta-review/scripts/front-matter.mjs'
-import { loadValidator } from './helpers/json-schema.mjs'
+import { loadValidator } from '../skills/meta-review/scripts/json-schema.mjs'
 
 const SCRIPTS = fileURLToPath(new URL('../skills/meta-review/scripts/', import.meta.url))
 const SCHEMAS = fileURLToPath(new URL('../skills/meta-review/schemas/', import.meta.url))

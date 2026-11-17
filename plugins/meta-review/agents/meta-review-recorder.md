@@ -37,16 +37,17 @@ decisions in full.
    names a number whose anchor is missing, run the script's `anchors` command on that round's
    aggregate, as `after-review.md` says, then both commands again.
 
-4. Validate the front matter of every file you wrote against its JSON Schema, with the skill's own
-   parser and the plugin's schema validator:
+4. Validate the front matter of every file you wrote, with the skill's validator, using the same
+   absolute plugin folder. It reads each file's `schema` field, checks the block against that
+   schema in `schemas/`, and prints one line per file:
 
    ```bash
-   node --input-type=module -e 'import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url"; const [root, ...files] = process.argv.slice(1); const url = (...p) => pathToFileURL(path.join(root, ...p)); const { readFrontMatter } = await import(url("skills/meta-review/scripts/front-matter.mjs")); const { loadValidator } = await import(url("test/helpers/json-schema.mjs")); let bad = 0; for (const f of files) { const schema = path.join(root, "skills/meta-review/schemas", path.basename(f, ".md") + ".schema.json"); const errors = loadValidator(schema)(readFrontMatter(fs.readFileSync(f, "utf8"))); if (errors.length) bad++; console.log(f + ": " + (errors.join("; ") || "valid")); } process.exit(bad ? 1 : 0);' ${CLAUDE_PLUGIN_ROOT} <run folder>/triage.md
+   node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/validate-front-matter.mjs <run folder>/triage.md
    ```
 
-   List each file you wrote after the plugin folder. Fix any error in a value you wrote, and run it
-   again. When the plugin has no `test/helpers/json-schema.mjs`, check instead that
-   `front-matter.mjs`'s `readFrontMatter` parses each block, and compare its fields with `schema.md`.
+   List each file you wrote, or pass the run folder to check every run file in it. Exit 0 means every
+   block is valid, 1 means one or more is invalid or has no front matter, and 2 means a usage error.
+   Fix any error in a value you wrote, and run it again.
 
 The done state: every file named in your prompt holds every decision given, `--check` exits 0 and
 every block validates — or what stops that is in your reply.

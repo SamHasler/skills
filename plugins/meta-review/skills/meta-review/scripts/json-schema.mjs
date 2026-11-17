@@ -1,5 +1,5 @@
-// A small JSON Schema validator for the meta-review front matter schemas, so the tests need no
-// dependency. It covers the keywords those schemas use and throws on any other, so a schema that
+// A small JSON Schema validator for the meta-review front matter schemas, so the scripts and tests need
+// no dependency. It covers the keywords those schemas use and throws on any other, so a schema that
 // starts using a new keyword cannot pass unchecked: type, const, enum, pattern, minimum, required,
 // properties, additionalProperties, items, anyOf, $ref (local, or to a sibling file), and the
 // annotations $schema, $id, $defs, title and description.

@@ -43,6 +43,17 @@ run files reads the front matter first and falls back to the body for a file wit
 [`scripts/add-front-matter.mjs`](scripts/add-front-matter.mjs) adds front matter to the files of runs
 made before the skill wrote it (see "Older runs" below).
 
+[`scripts/validate-front-matter.mjs`](scripts/validate-front-matter.mjs) checks the front matter of run
+files against these schemas. The command takes run files or run folders, picks each schema from the file's
+`schema` field, and prints one line per file, or JSON with `--json`. A run file with no front matter,
+an unreadable block or a `schema` value that does not belong to its file is invalid; any other file in
+a folder is skipped. The command exits 0 when every run file is valid, 1 when any is invalid, and 2 on a
+usage error:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/validate-front-matter.mjs [--json] <run folder or file> ...
+```
+
 ## Shared values
 
 | Value       | Form                                                                                                                           |
