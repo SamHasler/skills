@@ -70,7 +70,16 @@ Each verifier gets:
   `git log -1 --format=%B <sha>`) and the diff command;
 - the instruction: read the cited lines and as much of what calls them or what they call as the claim
   needs, change nothing, and reply `CONFIRMED` or `REFUTED`, the `file:line` ranges read, and one
-  sentence on what the code shows.
+  sentence on what the code shows;
+- when the comment describes a scenario (a missing test, an unhandled case, a defensive check), the
+  instruction to also confirm the scenario can happen: follow the data back to where it is produced
+  (for a frontend claim, the server code that builds the response) and reply `REFUTED` when it cannot.
+
+A claim can be true of the code read and still describe something that never happens. A comment
+asking for a frontend test of a first page that holds one item while reporting a total of two is right
+that no such test exists, so a verifier reading only the frontend confirms it. The server's default
+page size is far larger than two, so a first page holding one item means the total is one: the case
+cannot occur, and the test would cover nothing real. Only the server code shows that.
 
 The main session decides each disposition from the verdict. A synthesis document saying a comment is
 verified is a claim, not a check; only a verifier verdict counts as the check. A refuted comment is
