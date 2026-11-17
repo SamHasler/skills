@@ -147,7 +147,8 @@ model's name, its exact ID and the size class that was asked for, for example So
 token counts only. If an agent cannot say, the file reads "not reported", and if the model that ran
 differs from the one requested, the meta-review points it out. `meta-review.md` also has a
 **Decisions** section: the run name, the panel, each model, the documents and the settled decisions
-passed to judges, each with who decided it — you, the main session, judge scoring or synthesis.
+passed to judges, each with who decided it — you, the main session (named with its model, such as
+`main session (Opus 5.5)`), judge scoring or synthesis.
 
 **Why tables instead of a menu:** a multi-select prompt caps at four options per question, which a
 panel routinely exceeds, and it can't pre-tick a recommendation — so the recommended set would have to

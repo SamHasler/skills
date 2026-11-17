@@ -31,8 +31,8 @@ as your result (see "Your reply").
 - in a round after the first, the paths of the earlier rounds' `triage.md` files, for synthesis only:
   never pass them, or anything from them, to a judge;
 - the documents, the grouping and the synthesis model with its tier;
-- the decisions made so far, each with who made it (the user, the main session), for the Decisions
-  section of `meta-review.md`;
+- the decisions made so far, each with who made it (the user, or the main session with its model,
+  such as `main session (Opus 5.5)`), for the Decisions section of `meta-review.md`;
 - in auto mode, the artefact root, the project root and today's date, for judge scoring;
 - any J numbers already used in the run folder, when judges are being appended to an earlier run.
 
