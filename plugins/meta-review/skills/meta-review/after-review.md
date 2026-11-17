@@ -123,6 +123,8 @@ Give it:
 - every comment's row in full: the comment number, the disposition, the commit (or branch and merge
   request), the reason with its source — the verifier's verdict and the lines it read, or the written
   source — and Decided by;
+- the main session's own model and version, stated once, for the Decided by value of every row it
+  decided;
 - every answer the user gave, as its own row;
 - for `remedies.md`, each row's point, source, kind, proposal, cost, effectiveness, decision with its
   date, and where it went.
@@ -191,11 +193,11 @@ leave the line out in the first round>
 
 | Comment                                                                                | Judge | Disposition                   | Commit, or branch and merge request               | Reason and source                                                                 | Decided by   |
 | -------------------------------------------------------------------------------------- | --- | ----------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------- | ------------ |
-| [C01](aggregate-by-priority.md#C01)                                                    | [J2 review-commit-message](J2-review-commit-message.md#wording)★<br>[J1 commit-message](J1-commit-message.md) | fixed                         | `def5678abc` (`fixup!`)                           | Verifier: CONFIRMED, `src/a.ts:40-44`. The null case now returns early.           | main session |
-| [C02](aggregate-by-priority.md#C02)                                                    | [J1 commit-message](J1-commit-message.md#comments) | partly fixed                  | `def5678abc` (`fixup!`)                           | Renamed the type; the second file is generated and left. Generator config.        | main session |
-| [C03](aggregate-by-priority.md#C03)                                                    | [J3 code-review](J3-code-review.md#comments) | separate work                 | `user/proj-123-tidy-dates`, merge request not yet | Code the diff did not touch.                                                      | main session |
-| [C04](aggregate-by-priority.md#C04)                                                    | [J3 code-review](J3-code-review.md#comments)~ | passed                        | —                                                 | Verifier: REFUTED, `src/b.ts:12-18`: the list is already sorted before this call. | main session |
-| [C05](aggregate-by-priority.md#C05)                                                    | [J2 review-commit-message](J2-review-commit-message.md#additions) | for the user                  | —                                                 | Rests on agreement with no written source.                                        | main session |
+| [C01](aggregate-by-priority.md#C01)                                                    | [J2 review-commit-message](J2-review-commit-message.md#wording)★<br>[J1 commit-message](J1-commit-message.md) | fixed                         | `def5678abc` (`fixup!`)                           | Verifier: CONFIRMED, `src/a.ts:40-44`. The null case now returns early.           | main session (Opus 5.5) |
+| [C02](aggregate-by-priority.md#C02)                                                    | [J1 commit-message](J1-commit-message.md#comments) | partly fixed                  | `def5678abc` (`fixup!`)                           | Renamed the type; the second file is generated and left. Generator config.        | main session (Opus 5.5) |
+| [C03](aggregate-by-priority.md#C03)                                                    | [J3 code-review](J3-code-review.md#comments) | separate work                 | `user/proj-123-tidy-dates`, merge request not yet | Code the diff did not touch.                                                      | main session (Opus 5.5) |
+| [C04](aggregate-by-priority.md#C04)                                                    | [J3 code-review](J3-code-review.md#comments)~ | passed                        | —                                                 | Verifier: REFUTED, `src/b.ts:12-18`: the list is already sorted before this call. | main session (Opus 5.5) |
+| [C05](aggregate-by-priority.md#C05)                                                    | [J2 review-commit-message](J2-review-commit-message.md#additions) | for the user                  | —                                                 | Rests on agreement with no written source.                                        | main session (Opus 5.5) |
 | [round 1's C04](../meta-review-PROJ-123-mr1-abc1234def-1/aggregate-by-priority.md#C04) | [J3 code-review](../meta-review-PROJ-123-mr1-abc1234def-1/J3-code-review.md#comments) | passed                        | —                                                 | Raised again; the ticket asks for the old order: PROJ-123, "Acceptance" item 2.   | user         |
 | —                                                                                      |  | continue past the cap: 2 more | —                                                 | Asked at the round 5 cap; the user's answer in this session.                      | user         |
 | [C03](aggregate-by-priority.md#C03)                                                    | [J3 code-review](J3-code-review.md#comments) | separate work: child session  | `user/proj-123-tidy-dates`                        | Asked at handover; the user agreed to a child session for this item.              | user         |
@@ -217,7 +219,8 @@ the rest of each row as written, and reports a comment it found no judges for. `
 cell is missing or differs, and `--dry-run` prints the rows it would change. Never edit a judge file to
 make a cell fill.
 
-**Decided by** is the user, or the main session. The user's answers at a handover or an interruption
+**Decided by** is `user`, or `main session (<model> <version>)`: the main session's own model, as
+its system information names it, such as `main session (Opus 5.5)`. The user's answers at a handover or an interruption
 are rows too: continuing past the round cap, how many more rounds, and a child session per item of
 separate work. Each gets its own row, with the comment it concerns, or `—` when it concerns the run.
 

@@ -700,8 +700,9 @@ read [`panel.md`](panel.md) in this skill's folder and follow it, and give it:
 - **the decisions so far, each with who made it**, for the Decisions section of `meta-review.md`: the
   run name (proposed by the main session, or corrected by the user), the panel (confirmed by the user,
   or chosen by the main session in auto mode), each judge's model and tier, the synthesis model, the
-  documents, and each settled decision passed. "Who" is one of: the user, the main session, judge
-  scoring, synthesis;
+  documents, and each settled decision passed. "Who" is one of: the user, the main session with
+  your own model and version as your system information names them (`main session (Opus 5.5)`),
+  judge scoring, synthesis;
 - in auto mode, the artefact root, the project root and today's date, for judge scoring;
 - the J numbers already in the run folder, when judges are being appended to an earlier run.
 

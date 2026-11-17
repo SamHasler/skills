@@ -208,8 +208,8 @@ In a round after the first, put the brief's **Reviewed as** block next, unchange
 reviewed a synthetic squash commit, and the block says what it was built from and how to rebuild it.
 
 Then a **Decisions** section: every decision that shaped the run, what was decided, and who decided
-it, from the brief, plus your own. Who is one of `user`, `main session`, `judge scoring` and
-`synthesis`. Rows, in this order: the run name; the panel; each judge's model and tier, one row per
+it, from the brief, plus your own. Who is one of `user`, `main session (<model> <version>)`,
+`judge scoring` and `synthesis`; the brief gives the main session's model. Rows, in this order: the run name; the panel; each judge's model and tier, one row per
 judge; the synthesis model; the documents and grouping; each settled decision passed to the judges;
 and your own prefix mapping (below). A decision the brief gives without who made it is written
 "not recorded" in that column.
@@ -217,16 +217,16 @@ and your own prefix mapping (below). A decision the brief gives without who made
 ```markdown
 ## Decisions
 
-| Decision                | What                                                               | Decided by    |
-| ----------------------- | ------------------------------------------------------------------ | ------------- |
-| Run name                | `PROJ-123 — MR2 B — abc1234def`, as proposed                       | main session  |
-| Panel                   | quick: `code-review`, `cohesion`, `complexity`, `blind-spots`      | main session  |
-| Panel additions         | `coupling`, ranked by run history                                  | judge scoring |
-| J1 `code-review` model  | Haiku [light]                                                      | user          |
-| Synthesis model         | Sonnet [standard]                                                  | user          |
-| Documents               | `S1`, `S2` by priority                                             | user          |
-| Settled decision passed | The ticket defers the empty state to a later ticket: notes, item 3 | main session  |
-| Prefix mapping          | high → `issue`, medium → `suggestion`, low → `nitpick`             | synthesis     |
+| Decision                | What                                                               | Decided by              |
+| ----------------------- | ------------------------------------------------------------------ | ----------------------- |
+| Run name                | `PROJ-123 — MR2 B — abc1234def`, as proposed                       | main session (Opus 5.5) |
+| Panel                   | quick: `code-review`, `cohesion`, `complexity`, `blind-spots`      | main session (Opus 5.5) |
+| Panel additions         | `coupling`, ranked by run history                                  | judge scoring           |
+| J1 `code-review` model  | Haiku [light]                                                      | user                    |
+| Synthesis model         | Sonnet [standard]                                                  | user                    |
+| Documents               | `S1`, `S2` by priority                                             | user                    |
+| Settled decision passed | The ticket defers the empty state to a later ticket: notes, item 3 | main session (Opus 5.5) |
+| Prefix mapping          | high → `issue`, medium → `suggestion`, low → `nitpick`             | synthesis               |
 ```
 
 Compare each judge's reported model ID with the name and tier the brief says was requested. If they
