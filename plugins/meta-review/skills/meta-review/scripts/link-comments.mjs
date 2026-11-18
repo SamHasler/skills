@@ -32,6 +32,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tryFrontMatter } from './front-matter.mjs';
+import { pipesOf } from './table-cells.mjs';
+
+export { pipesOf };
 
 const HEADING = /^(#{2,6})\s+(?:\S+\s+)?(C\d{2,})\b/;
 const ANCHOR = (c) => `<a id="${c}"></a>`;
@@ -239,24 +242,6 @@ const MARK = '[★✓~]';
 const JUDGE_LINK = new RegExp(String.raw`\[(J\d+)(${MARK}?)\]\(([^)\s]+)\)(${MARK}?)`, 'g');
 const JUDGE_BULLET = new RegExp(String.raw`^\s*[-*]\s+\[J\d+${MARK}?\]\(`);
 const AGG_HREF = /^((?:\.\.\/[^/]+\/)?)(aggregate-by-[^#/]*\.md)#(C\d+)$/;
-
-// The offsets of a table row's unescaped pipes that sit outside code spans.
-export function pipesOf(line) {
-  const pipes = [];
-  let tick = 0;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '\\') i++;
-    else if (ch === '`') {
-      let n = 1;
-      while (line[i + n] === '`') n++;
-      if (tick === 0) tick = n;
-      else if (tick === n) tick = 0;
-      i += n - 1;
-    } else if (ch === '|' && tick === 0) pipes.push(i);
-  }
-  return pipes;
-}
 
 // A row's raw cells (the text between pipes) and the pipe offsets.
 function cellsOf(line) {
