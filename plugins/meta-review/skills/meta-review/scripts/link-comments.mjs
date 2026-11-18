@@ -21,9 +21,12 @@
 //          the comment: the judge link lines under the comment's heading in its aggregate, markers
 //          kept, or, when the entry has none, the coverage table. A cell no source can fill is left
 //          empty and reported. The rest of each row is left byte-identical.
+//          It also reports, as `badDispositions`, every Disposition cell of that table outside the
+//          values dispositions.mjs allows (after-review.md section 1), and never rewrites the cell.
 // --check   change nothing; report headings without an anchor (anchors), or numbers not linked, links
-//           to an anchor that does not exist, and Judge cells that are missing, differ from what would
-//           be written or cannot be filled (links); exit 1 if there are any.
+//           to an anchor that does not exist, Judge cells that are missing, differ from what would be
+//           written or cannot be filled, and Disposition cells outside the allowed values (links);
+//           exit 1 if there are any.
 // --dry-run change nothing; print each line that would change.
 //
 // Prints a JSON report. Exit 0, or 1 when --check finds something, or 2 on a usage error.
@@ -31,6 +34,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readDispositions } from './dispositions.mjs';
 import { tryFrontMatter } from './front-matter.mjs';
 import { pipesOf } from './table-cells.mjs';
 
@@ -452,6 +456,9 @@ function main(argv) {
           rows: judges.rows,
         };
         problems += empty.length + (check ? judges.changes.length : 0);
+        const badDispositions = readDispositions(out)?.bad ?? [];
+        report.files[f].badDispositions = badDispositions;
+        problems += badDispositions.length;
       }
       if (dry) {
         for (const c of r.changes) console.log(`${p}:${c.line}:\n  - ${c.before}\n  + ${c.after}`);

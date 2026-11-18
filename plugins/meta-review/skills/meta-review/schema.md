@@ -168,6 +168,11 @@ changes, from the decisions the main session gives it (`after-review.md` section
 | `next_round`   | folder or null | the next round's folder, once it exists                                                                                               |
 | `handed_over`  | boolean        | whether the handover has been shown to the user                                                                                       |
 
+`validate-front-matter.mjs` also reads the Comments table, found by its Disposition column header.
+It reports every Disposition value outside the five in `after-review.md` section 1, and every
+non-null `dispositions` count that differs from the number of comments whose latest row has that
+disposition. A null count, written by older runs, is not compared.
+
 ## `outcome.md`
 
 The labelling agent writes the block with the file (`outcome-labelling.md`). The recorder writes it

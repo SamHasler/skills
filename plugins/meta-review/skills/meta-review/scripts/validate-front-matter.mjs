@@ -9,6 +9,11 @@
 // matter, an unreadable block, an unknown `schema` value, or a `schema` value that belongs to another
 // kind of file is invalid. Any other file (report.md, aggregates, ...) has no schema and is skipped.
 //
+// A triage.md whose block passes its schema is also checked against its body, when the body has a
+// Comments table with a Disposition column: every Disposition value must be one dispositions.mjs
+// allows, and each dispositions count in the front matter must equal the count from the table. A
+// count that is null is not compared, since older runs wrote null when the table could not be counted.
+//
 // Prints one line per file, or with --json an object with `results` and `summary`.
 // Exit 0 when every run file is valid, 1 when any is invalid, 2 on a usage error.
 
@@ -16,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadValidator } from './json-schema.mjs';
+import { ALLOWED_DISPOSITIONS, COUNT_KEYS, readDispositions } from './dispositions.mjs';
 import { readFrontMatter } from './front-matter.mjs';
 
 const SCHEMAS = fileURLToPath(new URL('../schemas/', import.meta.url));
@@ -44,14 +50,33 @@ const validators = {};
 const validatorFor = (schemaValue) =>
   (validators[schemaValue] ??= loadValidator(path.join(SCHEMAS, SCHEMA_FILES[schemaValue])));
 
+// The problems in a triage.md body: Disposition values outside the allowed set, and front matter
+// counts that differ from the Comments table. None when the file has no such table.
+function triageBodyErrors(text, data) {
+  const read = readDispositions(text);
+  if (!read) return [];
+  const errors = read.bad.map(
+    (b) => `line ${b.line}: comment ${b.comment} has disposition "${b.value}", which is not one of ${ALLOWED_DISPOSITIONS.join(", ")}`,
+  );
+  for (const key of COUNT_KEYS) {
+    const stated = data.dispositions[key];
+    if (stated !== null && stated !== read.counts[key]) {
+      errors.push(`dispositions.${key} is ${stated} but the Comments table counts ${read.counts[key]}`);
+    }
+  }
+  return errors;
+}
+
 // The result for one file: { file, status: 'valid' | 'invalid' | 'skipped', schema, errors }.
 export function validateFile(file) {
   const expected = expectedSchema(file);
   if (!expected) return { file, status: 'skipped', schema: null, errors: [] };
   const invalid = (errors, schema = null) => ({ file, status: 'invalid', schema, errors });
   let data;
+  let text;
   try {
-    data = readFrontMatter(fs.readFileSync(file, 'utf8'));
+    text = fs.readFileSync(file, 'utf8');
+    data = readFrontMatter(text);
   } catch (e) {
     return invalid([`front matter cannot be read: ${e.message}`]);
   }
@@ -66,6 +91,7 @@ export function validateFile(file) {
     return invalid([`schema "${data.schema}" does not belong to ${path.basename(file)}; expected "${expected}"`], data.schema);
   }
   const errors = validatorFor(data.schema)(data);
+  if (!errors.length && data.schema === 'meta-review-triage/1') errors.push(...triageBodyErrors(text, data));
   return { file, status: errors.length ? 'invalid' : 'valid', schema: data.schema, errors };
 }
 

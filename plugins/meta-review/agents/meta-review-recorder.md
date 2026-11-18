@@ -39,7 +39,8 @@ decisions in full.
 
 4. Validate the front matter of every file you wrote, with the skill's validator, using the same
    absolute plugin folder. It reads each file's `schema` field, checks the block against that
-   schema in `schemas/`, and prints one line per file:
+   schema in `schemas/`, and, for `triage.md`, checks the Disposition values and the `dispositions`
+   counts against the Comments table. It prints one line per file:
 
    ```bash
    node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/validate-front-matter.mjs <run folder>/triage.md
