@@ -97,6 +97,9 @@ Give each comment one disposition:
 - **for the user** — a decision only the user can make, or a pass with no written source. Collected
   for the handover.
 
+No other value is allowed in the Disposition column; praise, for one, is not triaged and has no row.
+`link-comments.mjs links --check` reports every Disposition cell outside these values and exits 1.
+
 **A pass that rests on agreement needs a written source**: the ticket, the requirements, a merge
 request or pull request thread, a decision register or working notes, or the user's own words in this
 session. A synthesis document's say-so is not a source, and neither is the session's memory of an
