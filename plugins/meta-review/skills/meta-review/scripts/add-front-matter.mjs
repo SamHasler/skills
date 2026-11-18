@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readDispositions } from './dispositions.mjs';
 import { hasFrontMatter, nullPaths, toYaml, withFrontMatter } from './front-matter.mjs';
 
 const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
@@ -305,38 +306,20 @@ function judgeFm(dir, file, text) {
 }
 
 function triageFm(dir, text) {
-  const lines = text.split(/\r?\n/);
   const folder = path.basename(dir);
   const round = parseFolder(folder).round;
   const blocks = [...text.matchAll(/🔁 Round (\d+) of (\d+)/g)];
   const own = blocks.filter((b) => Number(b[1]) === round);
   const cap = own.length ? Number(own[own.length - 1][2]) : null;
-  const rows = table(lines, (h) => h[0] === 'Comment' && h[1] === 'Disposition') || null;
+  const read = readDispositions(text);
   let dispositions = { fixed: null, partly_fixed: null, separate: null, passed: null, for_user: null };
   let fixCommits = null;
-  if (rows) {
-    const last = new Map();
-    for (const r of rows) {
-      const c = (r.Comment.match(/\[([^\]]+)\]/) || [])[1] ?? r.Comment.trim();
-      if (!c || c === '—') continue;
-      last.set(c, r);
-    }
-    const count = { fixed: 0, partly_fixed: 0, separate: 0, passed: 0, for_user: 0 };
-    let exact = true;
-    for (const r of last.values()) {
-      const d = r.Disposition.trim().toLowerCase();
-      if (d === 'fixed') count.fixed++;
-      else if (d === 'partly fixed') count.partly_fixed++;
-      else if (/^separate work\b/.test(d)) count.separate++;
-      else if (d === 'passed' || /^passed in round \d+$/.test(d)) count.passed++;
-      else if (d === 'for the user') count.for_user++;
-      else exact = false;
-    }
-    if (exact) dispositions = count;
+  if (read) {
+    if (!read.bad.length) dispositions = read.counts;
     const shas = new Set();
-    for (const r of rows) {
-      if (!/^(fixed|partly fixed)$/i.test(r.Disposition.trim())) continue;
-      const cell = Object.entries(r).find(([h]) => /^Commit/.test(h))?.[1] ?? '';
+    for (const r of read.rows) {
+      if (!/^(fixed|partly fixed)$/i.test(r.value)) continue;
+      const cell = Object.entries(r.cells).find(([h]) => /^Commit/.test(h))?.[1] ?? '';
       for (const m of cell.matchAll(/`([0-9a-f]{7,40})`/g)) shas.add(m[1]);
     }
     fixCommits = [...shas];
