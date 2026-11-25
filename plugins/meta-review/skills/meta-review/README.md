@@ -15,7 +15,7 @@
 - [Creating your repo's blind spots file](#creating-your-repos-blind-spots-file)
 - [Recording settled comments](#recording-settled-comments)
 - [The commit-message judge](#the-commit-message-judge)
-- [Design decisions](#design-decisions) · [What runs in subagents](#what-runs-in-subagents) · [What stays in the main session](#what-stays-in-the-main-session) · [Why child sessions are optional](#why-child-sessions-are-optional) · [Why a recorder writes the run files](#why-a-recorder-writes-the-run-files) · [Why triage uses verifiers](#why-triage-uses-verifiers)
+- [Design decisions](#design-decisions) · [What runs in subagents](#what-runs-in-subagents) · [What stays in the main session](#what-stays-in-the-main-session) · [Why child sessions are optional](#why-child-sessions-are-optional) · [Why a recorder writes the run files](#why-a-recorder-writes-the-run-files) · [Why each `triage.md` holds only its own round block](#why-each-triagemd-holds-only-its-own-round-block) · [Why triage uses verifiers](#why-triage-uses-verifiers)
 - [Why these defaults](#why-these-defaults) · [Running a fan-out reviewer's parts separately](#running-a-fan-out-reviewers-parts-separately) · [What a judge can read](#what-a-judge-can-read)
 - [Why the pinning rules exist](#why-the-pinning-rules-exist) · [Why `git stash create`](#why-git-stash-create) · [Why check for a superseded commit](#why-check-for-a-superseded-commit)
 
@@ -540,6 +540,17 @@ subagent that reads `panel.md` from disk every round; the recorder does the same
 sections of `after-review.md`. It also keeps the formats, the script output and the front matter out
 of the main session's context. As a backstop, each round's panel checks the previous round's links
 and repairs them when the check fails.
+
+### Why each `triage.md` holds only its own round block
+
+Each round's `triage.md` once carried every earlier round's block, copied from the previous file. The
+copies made late-round files about a third longer, needed each copied Result link rewritten to resolve
+from the later folder, and drifted: recorders got the links wrong or left an old block out of date.
+Now a file's Rounds section holds only that round's block, and the header gains a
+`**Previous round:**` line beside `**Next round:**`. The two links chain every round in both
+directions, so the history stays reachable from any one file after the session ends, and
+`link-comments.mjs` follows them to resolve "round 1's C04" in a round-3 file. Older run files keep
+their copied blocks and still resolve; nothing was backfilled.
 
 ### Why triage uses verifiers
 

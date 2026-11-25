@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, cpSync, readFileSync } from 'node:fs'
+import { appendFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -113,4 +113,25 @@ test('a number linked after its anchor is added', async () => {
   run(['anchors', join(dir, 'aggregate-by-priority.md')])
   run(['links', dir])
   assert.ok(read(dir, 'triage.md').includes('| [C02](aggregate-by-priority.md#C02)           | | passed'))
+})
+
+test('a file holding only its own round block resolves an earlier round through Previous round lines', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'link-comments-prev-'))
+  const names = [1, 2, 3].map(n => `meta-review-DEMO-4-prev-${String(n).repeat(10)}-${n}`)
+  for (const name of names) mkdirSync(join(root, name))
+  writeFileSync(join(root, names[0], 'aggregate-by-priority.md'), '# Aggregate\n\n<a id="C01"></a>\n\n### C01 — First\n')
+  writeFileSync(join(root, names[0], 'triage.md'), `---\nschema: "meta-review-triage/1"\nround: 1\n---\n\n# Triage\n\n- **Previous round:** none\n- **Next round:** [\`${names[1]}\`](../${names[1]}/triage.md)\n`)
+  writeFileSync(join(root, names[1], 'triage.md'), `---\nschema: "meta-review-triage/1"\nround: 2\n---\n\n# Triage\n\n- **Previous round:** [\`${names[0]}\`](../${names[0]}/triage.md)\n- **Next round:** [\`${names[2]}\`](../${names[2]}/triage.md)\n`)
+  writeFileSync(join(root, names[2], 'aggregate-by-priority.md'), '# Aggregate\n\n<a id="C01"></a>\n\n### C01 — Third\n')
+  writeFileSync(
+    join(root, names[2], 'triage.md'),
+    `---\nschema: "meta-review-triage/1"\nround: 3\n---\n\n# Triage\n\n- **Previous round:** [\`${names[1]}\`](../${names[1]}/triage.md)\n- **Next round:** none\n\n## Rounds\n\n🔁 Round 3 of 5 — DEMO-4 — x\n\n- Result: 1 comment — [triage.md](triage.md)\n\n## Comments\n\n| Comment | Disposition | Reason |\n| ------- | ----------- | ------ |\n| C01 | passed | Same as round 1's C01. |\n`,
+  )
+  const dir = join(root, names[2])
+  const out = report(run(['links', dir]))
+  assert.deepEqual(out.rounds, { 1: names[0], 2: names[1], 3: names[2] })
+  assert.deepEqual(out.files['triage.md'].unlinked, [])
+  const text = read(dir, 'triage.md')
+  assert.ok(text.includes(`[round 1's C01](../${names[0]}/aggregate-by-priority.md#C01)`), text)
+  assert.ok(text.includes('| [C01](aggregate-by-priority.md#C01)'), text)
 })
