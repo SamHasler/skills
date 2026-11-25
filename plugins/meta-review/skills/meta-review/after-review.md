@@ -27,8 +27,7 @@ round is proposed rather than started.
 **Every comment number in `triage.md` and `remedies.md` is a link** to the comment's anchor in the
 round's aggregate, which synthesis writes above each heading: `[C01](aggregate-by-priority.md#C01)`,
 or whichever aggregate file the run has. A comment from another round links into that round's
-folder: `[round 1's C04](../<other run folder>/aggregate-by-priority.md#C04)`, and so does a plain
-number inside a round block copied from an earlier round.
+folder: `[round 1's C04](../<other run folder>/aggregate-by-priority.md#C04)`.
 
 A script makes the links. Each time the recorder writes or changes `triage.md` or `remedies.md`, it
 runs, with `${CLAUDE_PLUGIN_ROOT}` replaced as `SKILL.md` "Script paths" says:
@@ -38,8 +37,8 @@ node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-comments.mjs links <r
 node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-comments.mjs links <run folder> --check
 ```
 
-The first turns every plain comment number into its link, resolving `round N's` through the round
-blocks and Next round lines of the `triage.md` files. The second reports what is still not linked and
+The first turns every plain comment number into its link, resolving `round N's` through the Previous
+round and Next round lines of the `triage.md` files. The second reports what is still not linked and
 any link to an anchor that does not exist, and exits 1 if there is any. A number whose anchor is
 missing stays plain: add the anchor to that round's aggregate with the script's `anchors` command,
 then run `links` again.
@@ -130,8 +129,8 @@ Give it:
   round's `triage.md` whose header gains this round's folder;
 - the header values: the Reviewed SHA, the Pushed SHA or "not pushed", the next round, Written by,
   the `**Meta-review:**` line, and in a later round the Reviewed as block;
-- the round block, and the earlier rounds' blocks or the previous round's `triage.md` to copy them
-  from, with the round number and cap;
+- the round's own block, with the round number and cap, and the previous round's folder for the
+  header's Previous round line;
 - every comment's row in full: the comment number, the disposition, the commit (or branch and merge
   request), the reason with its source — the verifier's verdict and the lines it read, or the written
   source — and Decided by;
@@ -183,6 +182,8 @@ handed_over: false
 - **Reviewed:** `<sha the panel reviewed>` — in a later round, the synthetic commit; the Reviewed as
   block below gives the rest
 - **Pushed SHA:** `<sha>`, or "not pushed"
+- **Previous round:** [`<previous run folder>`](../<previous run folder>/triage.md), or "none" in
+  the first round
 - **Next round:** [`<next run folder>`](../<next run folder>/triage.md), or "none"
 - **Written by:** auto mode, invoked by <the user | a standing instruction | `<skill>`> — or "the
   main session, at the user's request"
@@ -236,9 +237,10 @@ its system information names it, such as `main session (Opus 5.5)`. The user's a
 are rows too: continuing past the round cap, how many more rounds, and a child session per item of
 separate work. Each gets its own row, with the comment it concerns, or `—` when it concerns the run.
 
-The **Rounds** section holds every round's block so far, oldest first: copy the earlier blocks from
-the previous round's `triage.md`, then add this round's. A row's commit cell holds the fix commit's
-SHA, and is updated to the squashed SHA when the commits are squashed.
+The **Rounds** section holds this round's own block only, never an earlier round's. The Previous round
+and Next round lines chain every round's `triage.md` in both directions, so the history stays reachable
+from any one of them after the session ends. A row's commit cell holds the fix commit's SHA, and is
+updated to the squashed SHA when the commits are squashed.
 
 ## 3. Fix commits
 

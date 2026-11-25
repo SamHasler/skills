@@ -12,9 +12,11 @@
 //          turns every comment number into a link to its anchor: `C01` becomes
 //          `[C01](aggregate-by-priority.md#C01)`, and `round 1's C04` becomes
 //          `[round 1's C04](../<round 1's folder>/aggregate-by-priority.md#C04)`. Round numbers are
-//          resolved to folders from the round blocks and Next round lines of the triage.md files,
-//          following the chain from folder to folder. Headings, code, existing links, HTML, YAML front
-//          matter and quoted text are left alone. A number whose anchor does not exist, or whose round
+//          resolved to folders from the round blocks, Previous round lines and Next round lines of the
+//          triage.md files, following the chain from folder to folder. A triage.md holds only its own
+//          round's block, so its Previous round line reaches the earlier rounds; older files that
+//          copied earlier blocks still resolve through those. Headings, code, existing links, HTML,
+//          YAML front matter and quoted text are left alone. A number whose anchor does not exist, or whose round
 //          cannot be resolved, stays plain and is reported.
 //          It also keeps the Judge column of triage.md's Comments table. When the table lacks the
 //          column it adds one directly after Comment, then fills every cell with the judges that raised
@@ -123,10 +125,11 @@ export function roundBlocks(lines) {
   return blocks;
 }
 
-const roundSuffix = (dir) => Number((path.basename(dir).match(/-(\d+)$/) || [])[1]) || null;
-
-// Round number -> folder, from the round blocks and Next round lines of every triage.md reachable
-// from the run folder.
+// Round number -> folder, from the round blocks, Previous round lines and Next round lines of every
+// triage.md reachable from the run folder. A file's own round is the round of the block whose Result
+// link points at the file, else its front matter `round`. The folder's `-<N>` suffix is not used: some
+// older chains restart it at 1 in every folder. A file that holds only its own block names an earlier
+// round through its Previous round line, whose folder is round own-1.
 export function resolveRounds(dir) {
   const rounds = new Map();
   const seen = new Set();
@@ -137,7 +140,8 @@ export function resolveRounds(dir) {
     seen.add(d);
     const file = path.join(d, 'triage.md');
     if (!fs.existsSync(file)) continue;
-    const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+    const text = fs.readFileSync(file, 'utf8');
+    const lines = text.split(/\r?\n/);
     let own = null;
     for (const block of roundBlocks(lines)) {
       for (let k = block.from; k < block.to; k++) {
@@ -149,12 +153,23 @@ export function resolveRounds(dir) {
         queue.push(target);
       }
     }
-    const next = lines.map((l) => l.match(/\*\*Next round:\*\*.*?\]\(([^)\s]*triage\.md)\)/)).find(Boolean);
+    const fmRound = tryFrontMatter(text)?.round;
+    const ownRound = own ?? (Number.isInteger(fmRound) ? fmRound : null);
+    if (ownRound !== null && !rounds.has(ownRound)) rounds.set(ownRound, d);
+    const folderOf = (label) => {
+      const re = new RegExp(String.raw`\*\*${label}:\*\*.*?\]\(([^)\s]*triage\.md)\)`);
+      const m = lines.map((l) => l.match(re)).find(Boolean);
+      return m ? path.resolve(d, path.dirname(m[1])) : null;
+    };
+    const previous = folderOf('Previous round');
+    if (previous) {
+      if (ownRound !== null && ownRound > 1 && !rounds.has(ownRound - 1)) rounds.set(ownRound - 1, previous);
+      queue.push(previous);
+    }
+    const next = folderOf('Next round');
     if (next) {
-      const target = path.resolve(d, path.dirname(next[1]));
-      const n = (own ?? roundSuffix(d)) + 1;
-      if (own !== null && !rounds.has(n)) rounds.set(n, target);
-      queue.push(target);
+      if (ownRound !== null && !rounds.has(ownRound + 1)) rounds.set(ownRound + 1, next);
+      queue.push(next);
     }
   }
   return rounds;
@@ -185,7 +200,8 @@ export function linkFile(text, ctx) {
   const changes = [];
   const unlinked = [];
   const broken = [];
-  // A plain number inside a round block copied from another round means that round's comment.
+  // In an older file that copied earlier rounds' blocks, a plain number inside a copied block means
+  // that round's comment.
   const blockRound = new Map();
   for (const b of roundBlocks(lines)) for (let k = b.from; k < b.to; k++) blockRound.set(k, b.round);
   const here = path.resolve(ctx.dir);
