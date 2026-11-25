@@ -15,7 +15,7 @@
 - [Creating your repo's blind spots file](#creating-your-repos-blind-spots-file)
 - [Recording settled comments](#recording-settled-comments)
 - [The commit-message judge](#the-commit-message-judge)
-- [Design decisions](#design-decisions) · [What runs in subagents](#what-runs-in-subagents) · [What stays in the main session](#what-stays-in-the-main-session) · [Why child sessions are optional](#why-child-sessions-are-optional) · [Why a recorder writes the run files](#why-a-recorder-writes-the-run-files) · [Why each `triage.md` holds only its own round block](#why-each-triagemd-holds-only-its-own-round-block) · [Why triage uses verifiers](#why-triage-uses-verifiers)
+- [Design decisions](#design-decisions) · [What runs in subagents](#what-runs-in-subagents) · [What stays in the main session](#what-stays-in-the-main-session) · [Why child sessions are optional](#why-child-sessions-are-optional) · [Why a recorder writes the run files](#why-a-recorder-writes-the-run-files) · [Why each `triage.md` holds only its own round block](#why-each-triagemd-holds-only-its-own-round-block) · [Why a second message-only round ends the loop](#why-a-second-message-only-round-ends-the-loop) · [Why triage uses verifiers](#why-triage-uses-verifiers)
 - [Why these defaults](#why-these-defaults) · [Running a fan-out reviewer's parts separately](#running-a-fan-out-reviewers-parts-separately) · [What a judge can read](#what-a-judge-can-read)
 - [Why the pinning rules exist](#why-the-pinning-rules-exist) · [Why `git stash create`](#why-git-stash-create) · [Why check for a superseded commit](#why-check-for-a-superseded-commit)
 
@@ -187,8 +187,10 @@ following [`after-review.md`](after-review.md):
   reviews a synthetic squash commit (see
   [Re-reviews and the synthetic squash commit](#re-reviews-and-the-synthetic-squash-commit)), with
   the commit-message judges, plus `code-review` when files changed; the final round runs the full
-  Quick panel, unless only the commit message has changed since code judges last ran. Each round
-  ends with a short round block in chat. Rounds stop at 5 unless you set another cap.
+  Quick panel, unless only the commit message has changed since code judges last ran. A second
+  message-only round is not followed by a third: its fixes are applied and the handover says the
+  last reword was not reviewed by a judge. Each round ends with a short round block in chat. Rounds
+  stop at 5 unless you set another cap.
 - The main session asks you nothing until the handover, except when the run folder cannot be written, the round cap
   is reached, a fix would change behaviour beyond what a comment asked for, or a gate still fails
   after a fix that cannot be reverted cleanly.
@@ -551,6 +553,15 @@ Now a file's Rounds section holds only that round's block, and the header gains 
 directions, so the history stays reachable from any one file after the session ends, and
 `link-comments.mjs` follows them to resolve "round 1's C04" in a round-3 file. Older run files keep
 their copied blocks and still resolve; nothing was backfilled.
+
+### Why a second message-only round ends the loop
+
+A round whose fixes changed only the commit message is followed by a message-group round, which found
+a real wording defect in 7 of 11 measured runs, some introduced by the reword itself. When a second
+message-only round followed, it fixed at most one small thing. So the loop runs one message-group
+round after a message-only fix, and when that round's fixes also change only the message, applies them
+and hands over without another. The handover says the last reword was not reviewed by a judge. The
+user approves every message before it is pushed, which is the check that remains.
 
 ### Why triage uses verifiers
 

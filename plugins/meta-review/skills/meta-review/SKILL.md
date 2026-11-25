@@ -658,7 +658,8 @@ dispatching it (in a later round, in the round block's Panel line; see
 - **Later rounds:** as `after-review.md` "Rounds" says. The final round — at the cap, or the round
   that would hand over — runs the full Quick panel on the synthetic squash of the whole branch,
   unless the tree is unchanged since the last round that ran code judges; then it runs the message
-  group only.
+  group only. A message-group round whose fixes also change only the commit message ends the loop:
+  the fixes are applied and the handover follows with no further round.
 - **Documents:** `S1` and `S2`, grouped by priority. **Synthesis model:** `standard`.
 - **Run name:** as step 1 proposes it. With no slug to use, name the run by ticket and SHA; the
   user corrects it at handover.
