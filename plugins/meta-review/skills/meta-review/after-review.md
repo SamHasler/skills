@@ -270,8 +270,9 @@ record the squashed SHA as the Pushed SHA once the user's push has happened.
 round's synthetic commit has `HEAD`'s tree (`git rev-parse HEAD^{tree}`), and its message is the
 message squashing would produce now. In the first round, with no fix commits, the reviewed commit is
 `HEAD` itself. Any change after a review means another round, including a change that only applies the
-review's own recommended wording. Before a re-review in which the message changed, redo the writing
-steps of the commit-message skill or process the user's instructions name.
+review's own recommended wording, with one exception: the fixes of a second message-only round
+(below). Before a re-review in which the message changed, redo the writing steps of the
+commit-message skill or process the user's instructions name.
 
 **Every round after the first reviews a synthetic squash commit**, built by `SKILL.md` step 1
 ("Rounds after the first"): the commit that squashing would push, with its message. Judges review it
@@ -301,6 +302,15 @@ code judges** — the fixes since then changed only the commit message — the f
 other, runs the message group only. Compare the synthetic squash's tree with the tree that round
 reviewed, `reviewed.tree` in the front matter of its `meta-review.md`; the code judges have already
 seen this exact code.
+
+**A second message-only round is not followed by a third.** A round whose fixes changed only the
+commit message is followed by one round running the message group only, as above. When that round's
+fixes also change only the commit message, apply them as an `amend!` commit, record them in the
+round's `triage.md`, and hand over without another round. The handover says the last reword was not
+reviewed by a judge; the user approves every message before it is pushed. The README's design
+decisions give the measurements behind the rule. The exception covers the message only: when any fix
+since the last round that ran code judges changed a file, the next round is a full Quick round, as
+the paragraph above says.
 
 Invoke the `meta-review` skill again with `auto` for each round. Never run a round from this file or
 `SKILL.md` as loaded for an earlier round. Each round has its own run folder: the round number `<N>`
@@ -461,7 +471,8 @@ interruption needs the user. The handover holds, in this order:
    Save the original message (`git log -1 --format=%B <original sha>`) to the run folder for the
    last command. With no message change, leave the last command out and say so.
 
-7. **What is asked**: approval to squash and push, or the decision an interruption needs.
+7. **What is asked**: approval to squash and push, or the decision an interruption needs. After a
+   second message-only round (section 4), say here that the last reword was not reviewed by a judge.
 
 Each answer the user gives at the handover goes to the recorder as a row for the round's `triage.md`
 (section 2). After the user approves, squash and push as section 3 says, have the recorder update
