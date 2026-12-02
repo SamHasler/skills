@@ -40,6 +40,13 @@
       "description": "Lint a bundle of related Markdown documents for broken links, heading anchors, path separators, source line references, table structure and stale tables of contents, and repair much of it with --fix.",
       "category": "development",
       "keywords": ["markdown", "lint", "links", "anchors", "table-of-contents"]
+    },
+    {
+      "name": "samhasler-all",
+      "source": "./plugins/samhasler-all",
+      "description": "Installs every plugin in this marketplace: commit-message-criteria, markdown-lint, meta-review, reference-points and review-commit-message.",
+      "category": "productivity",
+      "keywords": ["bundle", "plugins"]
     }
   ]
 }

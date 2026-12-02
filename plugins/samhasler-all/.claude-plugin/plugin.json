@@ -1,0 +1,20 @@
+{
+  "name": "samhasler-all",
+  "version": "0.0.0",
+  "description": "Installs every plugin in the samhasler marketplace: commit-message-criteria, markdown-lint, meta-review, reference-points and review-commit-message.",
+  "author": {
+    "name": "Sam Hasler",
+    "url": "https://github.com/SamHasler"
+  },
+  "homepage": "https://github.com/SamHasler/skills/tree/main/plugins/samhasler-all",
+  "repository": "https://github.com/SamHasler/skills",
+  "license": "MIT",
+  "keywords": ["bundle", "plugins", "commit-message", "markdown", "code-review"],
+  "dependencies": [
+    "commit-message-criteria",
+    "markdown-lint",
+    "meta-review",
+    "reference-points",
+    "review-commit-message"
+  ]
+}
