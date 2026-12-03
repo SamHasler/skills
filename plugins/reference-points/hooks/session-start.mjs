@@ -9,7 +9,7 @@
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { formatCounts, highestIssuedCodes } from './restore-reference-point-counters.mjs'
+import { formatCounts, formatOpenRows, highestIssuedCodes, lastOpenRows } from './restore-reference-point-counters.mjs'
 
 const SKILL_MD = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'reference-points', 'SKILL.md')
 
@@ -42,11 +42,13 @@ const parts = [
 if (source === 'compact') {
   try {
     if (!payload.transcript_path) throw new Error('the hook payload named no transcript')
-    const counts = formatCounts(highestIssuedCodes(await readFile(payload.transcript_path, 'utf8')))
+    const transcript = await readFile(payload.transcript_path, 'utf8')
+    const counts = formatCounts(highestIssuedCodes(transcript))
     if (counts) parts.push(counts)
+    parts.push(formatOpenRows(lastOpenRows(transcript)))
   } catch (error) {
     parts.push(
-      `Highest issued codes are unavailable after this compaction (${error.message}). Say so before issuing a code rather than guessing the next number.`,
+      `Highest issued codes and open items are unavailable after this compaction (${error.message}). Say so before issuing a code rather than guessing the next number.`,
     )
   }
 }

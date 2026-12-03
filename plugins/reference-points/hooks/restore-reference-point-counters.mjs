@@ -64,6 +64,38 @@ export function highestIssuedCodes(transcriptText) {
   return counts
 }
 
+// A status-update row: "- ❓ 3 Open: Q01, Q02", "- ⚠️ Unmitigated: R01". The count is
+// optional because risk rows carry none.
+const STATUS_ROW = /^\s*-\s*(❓|\u{1F463}|\u{1F3C3}|⚠️?)\s*(\d+\s+)?(Open|Todo|Unmitigated|Shut|Done|Mitigated|Superseded)\b[^:\n]*:/u
+const OPEN_ROW = /^(Open|Todo|Unmitigated)$/
+
+// The open rows of the last status update in the transcript: null when there was no
+// status update, [] when the last one listed nothing open. The compaction summary is
+// not a reliable record of which items are still open; the last status update is.
+export function lastOpenRows(transcriptText) {
+  let rows = null
+  for (const text of assistantTexts(transcriptText)) {
+    const update = []
+    for (const line of text.split('\n')) {
+      const match = line.match(STATUS_ROW)
+      if (match) update.push({ line: line.trim(), open: OPEN_ROW.test(match[3]) })
+    }
+    if (update.length) rows = update.filter(r => r.open).map(r => r.line)
+  }
+  return rows
+}
+
+// Keeps the injected text under Claude Code's additionalContext cap however many items are open.
+export const OPEN_ROWS_LIMIT = 300
+
+export function formatOpenRows(rows) {
+  if (rows === null) return 'No status update was found before this compaction.'
+  if (rows.length === 0) return 'The last status update before this compaction listed nothing open.'
+  let text = rows.join('\n')
+  if (text.length > OPEN_ROWS_LIMIT) text = `${text.slice(0, text.lastIndexOf(',', OPEN_ROWS_LIMIT))}, … (cut short)`
+  return `Open rows of the last status update before this compaction:\n${text}`
+}
+
 const code = (letter, n) => `${letter}${String(n).padStart(2, '0')}`
 
 // The text appended to the injected rules after a compaction; empty when nothing was issued.
@@ -72,6 +104,6 @@ export function formatCounts(counts) {
   if (marks.length === 0) return ''
   return [
     `Highest reference-point codes this session issued before this compaction, read from its transcript: ${marks.join(' ')}.`,
-    'Continue above these for every kind the session numbers itself, and never reissue a number. For a kind kept in a register, re-read the register before issuing the next number.',
+    'Continue above these, and never reissue a number.',
   ].join('\n')
 }

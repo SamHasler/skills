@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import { formatCounts, highestIssuedCodes } from '../hooks/restore-reference-point-counters.mjs'
+import { OPEN_ROWS_LIMIT, formatCounts, formatOpenRows, highestIssuedCodes, lastOpenRows } from '../hooks/restore-reference-point-counters.mjs'
 
 const fixture = await readFile(new URL('./fixtures/transcript.jsonl', import.meta.url), 'utf8')
 
@@ -46,4 +46,34 @@ test('formats counts with a leading zero, in code-table order', () => {
   const text = formatCounts({ R: 3, O: 41, Q: 14, S: 6 })
   assert.match(text, /: Q14 S06 O41 R03\./)
   assert.match(text, /never reissue/)
+})
+
+test('takes the open rows of the last status update, dropping closed rows', () => {
+  const update = text => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text }] } })
+  const lines = [
+    update('- \u{1F463} 2 Todo: S01, S02'),
+    update('Steps folded into prose: S03, S04\n\n- ⚠️ Mitigated: R02\n- ⚠️ Unmitigated: R01\n- ❓ 1 Shut: Q04\n- ❓ 2 Open: Q05, Q06\n- \u{1F463} 1 Done: S01\n- \u{1F463} 1 Todo: S02\n- \u{1F3C3} 1 Todo: A01'),
+    update('A progress note with no status update'),
+  ].join('\n')
+  assert.deepEqual(lastOpenRows(lines), [
+    '- ⚠️ Unmitigated: R01',
+    '- ❓ 2 Open: Q05, Q06',
+    '- \u{1F463} 1 Todo: S02',
+    '- \u{1F3C3} 1 Todo: A01',
+  ])
+})
+
+test('tells apart no status update and one that listed nothing open', () => {
+  assert.equal(lastOpenRows(''), null)
+  assert.match(formatOpenRows(null), /No status update was found/)
+  const closed = JSON.stringify({ type: 'assistant', message: { content: '- ❓ 1 Shut: Q04' } })
+  assert.deepEqual(lastOpenRows(closed), [])
+  assert.match(formatOpenRows([]), /listed nothing open/)
+})
+
+test('cuts long open rows short at a code boundary', () => {
+  const codes = Array.from({ length: 200 }, (_, i) => `Q${i + 1}`).join(', ')
+  const text = formatOpenRows([`- ❓ 200 Open: ${codes}`])
+  assert.ok(text.endsWith(', … (cut short)'))
+  assert.ok(text.length < OPEN_ROWS_LIMIT + 100)
 })
