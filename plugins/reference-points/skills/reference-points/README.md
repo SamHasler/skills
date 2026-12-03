@@ -79,7 +79,7 @@ Every number is listed individually rather than as a range, so each one can be c
 
 ## How it works
 
-A `SessionStart` hook runs on `startup`, `clear` and `compact`. It injects the body of `SKILL.md` into the main agent's context, so the rules are present from the first turn and come back after every compaction without the agent having to invoke anything. On `compact` it also reads the session transcript and appends the highest code issued so far for each kind, so the agent continues numbering instead of reissuing a number.
+A `SessionStart` hook runs on `startup`, `clear` and `compact`. It injects the body of `SKILL.md` into the main agent's context, so the rules are present from the first turn and come back after every compaction without the agent having to invoke anything. On `compact` it also reads the session transcript and appends the highest code issued so far for each kind, so the agent continues numbering instead of reissuing a number. It appends the open rows of the last status update too, because a compaction summary can leave out which questions, steps, actions and risks are still open.
 
 A register is a file where the agent records decisions, findings, risks or actions under their numbers. A session has one only when it already writes such a file, or when you or a brief name one; otherwise every code stays in chat and the agent numbers it from the session's own sequence. With a register, the agent writes each item there before using its number in chat.
 

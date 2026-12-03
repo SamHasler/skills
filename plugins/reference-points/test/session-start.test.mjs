@@ -40,20 +40,24 @@ test('compact appends the highest issued codes and sends shared kinds back to th
   const context = run({ source: 'compact', transcript_path: FIXTURE })
   assert.match(context, /: Q14 S02 D02 O07 F10 R01\./)
   assert.match(context, /re-read the register before issuing the next number/)
+  assert.match(context, /The last status update before this compaction listed nothing open\./)
 })
 
-
-test('compact with an unreadable transcript says the counts are unavailable', () => {
+test('compact with an unreadable transcript says the counts and open items are unavailable', () => {
   const context = run({ source: 'compact', transcript_path: `${FIXTURE}.missing` })
-  assert.match(context, /Highest issued codes are unavailable after this compaction/)
+  assert.match(context, /Highest issued codes and open items are unavailable after this compaction/)
 })
 
-test('the injected text stays under the additionalContext cap with every kind counted', async () => {
+test('the injected text stays under the additionalContext cap with every kind counted and many items open', async () => {
   const lines = CODES.map(c => JSON.stringify({ type: 'assistant', message: { content: `${c.emoji} ${c.letter}999` } }))
+  const many = letter => Array.from({ length: 100 }, (_, i) => `${letter}${i + 100}`).join(', ')
+  const update = `- ⚠️ Unmitigated: ${many('R')}\n- ❓ 100 Open: ${many('Q')}\n- \u{1F463} 100 Todo: ${many('S')}`
+  lines.push(JSON.stringify({ type: 'assistant', message: { content: update } }))
   const dir = await mkdtemp(join(tmpdir(), 'reference-points-'))
   const transcript = join(dir, 'transcript.jsonl')
   await writeFile(transcript, lines.join('\n'))
   const context = run({ source: 'compact', transcript_path: transcript })
+  assert.match(context, /Open rows of the last status update before this compaction:\n- ⚠️ Unmitigated: R100,/)
   assert.ok(context.length < CAP, `${context.length} characters is over the ${CAP} cap`)
 })
 
