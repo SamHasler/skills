@@ -51,6 +51,7 @@ const PUBLISHED_JUDGES = new Set([
   'complexity',
   'simplification',
   'refactoring',
+  'information-hiding',
 ]);
 const MIN_RUNS = 2;
 const MIN_QUALIFYING = 3;

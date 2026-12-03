@@ -431,7 +431,7 @@ comments prefixes."_:
 - **cohesion** — "Is there anything worth commenting on in this code review from a cohesion
   perspective? Categorise any feedback using conventional comments prefixes."
 
-Four more, added since, have not been compared the way the four above were (see
+Five more, added since, have not been compared the way the four above were (see
 [`evidence.md`](evidence.md)):
 
 - **commit-splitting** — "Could any part of this code review be split out into a separate, discrete
@@ -442,12 +442,14 @@ Four more, added since, have not been compared the way the four above were (see
   simplification perspective? Categorise any feedback using conventional comments prefixes."
 - **refactoring** — "Is there anything worth commenting on in this code review from a refactoring
   perspective? Categorise any feedback using conventional comments prefixes."
+- **information-hiding** — "Is there anything worth commenting on in this code review from an
+  information hiding perspective? Categorise any feedback using conventional comments prefixes."
 
 `maintenance`, `complexity`, `refactoring` and `simplification` probably overlap heavily; untested.
 
 List them in step 3's table, after the skills above and before any linter. Each one's default is the
 `Run` mark in step 3's judges table; naming a row in the reply overrides it. The exception: **if the search
-finds only one genuine review skill among the first four rows**, include all eight as part of "go",
+finds only one genuine review skill among the first four rows**, include all nine as part of "go",
 and say so.
 
 ## 3. Confirm the run before spending anything
@@ -466,7 +468,7 @@ anything bundled into one row cannot be declined later.
 
 Present the plan as one question in four headed sections, so the user can see what each table is and
 what they are approving. In the Judges table, rows are ordered by group: `message`, then `code`
-(skills that review the diff, code or ticket against something external, then the eight prompt
+(skills that review the diff, code or ticket against something external, then the nine prompt
 judges), then `lint`. `Run` is the default inclusion for "go" (✅/❌), `Quick` marks the Quick set with
 ⏩, `Group` is the search subagent's classification, and `Model` is the default model; the reply can
 override all four. Every row is one agent; do not annotate each row.
@@ -512,8 +514,9 @@ change any row's model.
 | 12  | ❌  |       | code    | standard | `commit-splitting`                                                        | one-concern prompt, commit splitting                      |
 | 13  | ❌  |       | code    | standard | `readability`                                                             | one-concern prompt, readability                           |
 | 14  | ❌  |       | code    | standard | `simplification`                                                          | one-concern prompt, simplification                        |
-| 15  | ❌  |       | lint    | light    | `markdown-lint`                                                           | link, anchor and table structure in the changed documents |
-| 16  | ❌  |       | lint    | light    | `<any other linter or formatter surfaced by the search>`                  | —                                                         |
+| 15  | ❌  |       | code    | standard | `information-hiding`                                                      | one-concern prompt, information hiding                    |
+| 16  | ❌  |       | lint    | light    | `markdown-lint`                                                           | link, anchor and table structure in the changed documents |
+| 17  | ❌  |       | lint    | light    | `<any other linter or formatter surfaced by the search>`                  | —                                                         |
 
 #### Estimated cost
 
