@@ -347,7 +347,8 @@ the skill wrote it, putting in only what it can parse exactly from each body; ru
 first to see what it would write.
 [`scripts/validate-front-matter.mjs`](scripts/validate-front-matter.mjs) checks the front matter of run
 files against those schemas, for any run files or run folders it is given, and exits 1 when one is
-invalid.
+invalid. A tool that reads runs should read the front matter, not the body: `schema.md` says which
+parts are versioned and which few body features stay fixed.
 
 ## Settings
 

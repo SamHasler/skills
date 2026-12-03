@@ -18,6 +18,23 @@ definitions from [`schemas/common.schema.json`](schemas/common.schema.json):
 | `outcome.md`     | `meta-review-outcome/1`  | [`outcome.schema.json`](schemas/outcome.schema.json)         | the labelling agent, or the recorder for a `pending` file |
 | `remedies.md`    | `meta-review-remedies/1` | [`remedies.schema.json`](schemas/remedies.schema.json)       | the recorder, or the labelling agent for learning point 2 |
 
+## Reading run files from another tool
+
+Read the front matter. It is the one stable interface a run offers: the number at the end of each
+`schema` value is the format's version, and a change that removes, renames or retypes a field takes
+the next number. The body is written for people, following the formats in
+[`after-review.md`](after-review.md) and [`synthesis.md`](synthesis.md), and those formats change
+between releases with no version.
+
+A few body features stay fixed, because the skill's own scripts depend on them:
+
+- An aggregate is named `aggregate-by-<grouping>.md`, and every comment heading in it has an anchor,
+  `<a id="C01"></a>`, so `aggregate-by-<grouping>.md#C01` links to the comment.
+- `triage.md` has one Comments table. Its first column is Comment, and its Disposition column, found
+  by the header name, holds one of the five values in `after-review.md` section 1.
+  `validate-front-matter.mjs` checks the values and checks the `dispositions` counts against them.
+- `triage.md`'s header has Previous round and Next round lines that link the rounds of a chain.
+
 ## Rules for every block
 
 - **The same agent writes the front matter and the body**, in the same write, and changes both
