@@ -1,6 +1,6 @@
 {
   "name": "samhasler-all",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Installs every plugin in the samhasler marketplace: commit-message-criteria, markdown-lint, meta-review, reference-points and review-commit-message.",
   "author": {
     "name": "Sam Hasler",

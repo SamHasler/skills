@@ -1,6 +1,6 @@
 {
   "name": "meta-review",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Run several reviewers over the same commit in parallel and compare them, to see which found problems worth the tokens it used. Auto mode also triages, fixes and re-reviews until the commit is ready to push.",
   "author": {
     "name": "Sam Hasler",

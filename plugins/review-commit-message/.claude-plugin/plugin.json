@@ -1,6 +1,6 @@
 {
   "name": "review-commit-message",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Review whether a commit message adequately and clearly describes its diff. Requires the commit-message-criteria plugin.",
   "author": {
     "name": "Sam Hasler",
