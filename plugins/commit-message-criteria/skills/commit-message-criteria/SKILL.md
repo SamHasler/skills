@@ -120,7 +120,9 @@ still builds and passes its tests on its own.
   the item count the list records on each next-page request".
 - **One idea per sentence.** Split a sentence that carries two separate ideas, which
   usually shows as clauses joined by "and", "which", "while" or "however". A short
-  sentence whose clauses make one point can keep them. Aim for 25 words or fewer.
+  sentence whose clauses make one point can keep them. A list of the steps or parts
+  of one operation is one idea: "The resolver filters, sorts and pages the results"
+  stays one sentence. Aim for 25 words or fewer.
 - **No mannered prose.** State what changed and why, with no metaphor or flourish:
   "move the retry logic into `useFetch`", not "give the retry logic a new home".
 - **Name things.** Never open a sentence with a bare "This", "It" or "That" standing
