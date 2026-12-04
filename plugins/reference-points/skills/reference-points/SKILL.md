@@ -100,7 +100,7 @@ End with a status update only when you hand back to the user with nothing of you
 - 👣 1 Done: S04
 - 👣 1 Todo: S05
 
-List every number individually, never as a range like `Q01-03`, which defeats search. `Shut` means closed by this message; `Open` is everything still outstanding. Superseded items get their own row, never folded into `Shut`. Already-closed items may be left out. An R, Q, S or A row appears in every update while any of its items is open; other kinds need no tally.
+Every listed item carries its code; give an uncoded step the next `S` number. List every number individually, never as a range like `Q01-03`, which defeats search. `Shut` means closed by this message; `Open` is everything still outstanding. Superseded items get their own row, never folded into `Shut`. Already-closed items may be left out. An R, Q, S or A row appears in every update while any of its items is open; other kinds need no tally.
 
 Give at most one update per turn, covering the state at the end of it. A change made after answering is folded into the closing update, not reported twice.
 

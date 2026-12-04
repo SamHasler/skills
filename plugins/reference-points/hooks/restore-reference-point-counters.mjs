@@ -88,6 +88,10 @@ export function lastOpenRows(transcriptText) {
 // Keeps the injected text under Claude Code's additionalContext cap however many items are open.
 export const OPEN_ROWS_LIMIT = 300
 
+// A row such as "- 👣 Todo: confirm CI passes" lists prose instead of codes. Restored as
+// it stands, it would be the only example of a status row in context after compaction.
+const uncoded = row => !/\b[A-Z]\d+\b/.test(row.slice(row.indexOf(':') + 1))
+
 export function formatOpenRows(rows) {
   if (rows === null) return 'No status update was found before this compaction.'
   if (rows.length === 0) return 'The last status update before this compaction listed nothing open.'
@@ -97,7 +101,10 @@ export function formatOpenRows(rows) {
     const space = text.lastIndexOf(' ', OPEN_ROWS_LIMIT)
     text = `${text.slice(0, comma > 0 ? comma : space > 0 ? space : OPEN_ROWS_LIMIT)}, … (cut short)`
   }
-  return `Open rows of the last status update before this compaction:\n${text}`
+  const warning = rows.some(uncoded)
+    ? '\nSome rows list items without a code; give each its next code.'
+    : ''
+  return `Open rows of the last status update before this compaction:\n${text}${warning}`
 }
 
 const code = (letter, n) => `${letter}${String(n).padStart(2, '0')}`

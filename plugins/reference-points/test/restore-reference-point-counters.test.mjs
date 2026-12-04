@@ -83,3 +83,8 @@ test('cuts a long row with no comma short at a space', () => {
   assert.ok(text.includes('word, … (cut short)'))
   assert.ok(text.length < OPEN_ROWS_LIMIT + 250)
 })
+
+test('says when an open row lists items without a code', () => {
+  assert.match(formatOpenRows(['- \u{1F463} Todo: confirm CI passes, then merge']), /without a code/)
+  assert.doesNotMatch(formatOpenRows(['- \u{1F463} 1 Todo: S05', '- ⚠️ Unmitigated: R01']), /without a code/)
+})
