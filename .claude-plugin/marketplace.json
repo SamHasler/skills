@@ -30,7 +30,7 @@
     {
       "name": "meta-review",
       "source": "./plugins/meta-review",
-      "description": "Run several reviewers over the same commit in parallel and compare them, to see which found problems worth the tokens it used. Auto mode also triages, fixes and re-reviews until the commit is ready to push.",
+      "description": "Review a commit with several reviewers at once and get their comments in one list ordered by priority, or compare the reviewers to see which found problems worth the tokens it used. Auto mode also triages, fixes and re-reviews until the commit is ready to push.",
       "category": "development",
       "keywords": ["code-review", "review", "subagents", "git", "evaluation"]
     },
