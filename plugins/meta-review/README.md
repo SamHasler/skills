@@ -1,6 +1,6 @@
 # meta-review
 
-Runs several reviewers ("judges") over the same commit in parallel, stores each review verbatim, and compares them in a meta-review that shows which judge was worth its tokens. In auto mode it also triages every comment, makes fix commits and re-reviews until the reviewed tree and message are what would be pushed. Every document a run writes records the plugin version that made it, so runs made by different versions can be told apart. How it works, the settings and the design decisions: [`skills/meta-review/README.md`](skills/meta-review/README.md).
+Runs several reviewers ("judges") over the same commit in parallel and stores each review verbatim. Use it to review the change, with every judge's comments merged into one list ordered by priority. Use it also to compare the judges, in a meta-review that shows which was worth its tokens. In auto mode it also triages every comment, makes fix commits and re-reviews until the reviewed tree and message are what would be pushed. Every document a run writes records the plugin version that made it, so runs made by different versions can be told apart. How it works, the settings and the design decisions: [`skills/meta-review/README.md`](skills/meta-review/README.md).
 
 <!-- toc-depth: 2 -->
 
