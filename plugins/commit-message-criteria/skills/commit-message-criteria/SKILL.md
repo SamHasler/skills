@@ -101,6 +101,13 @@ still builds and passes its tests on its own.
 - **Main points first.** Before drafting, list the two to four things a reviewer must
   take away, such as what was replaced, what moved and what the change gained. Every
   paragraph serves one of them. Detail that serves none is left out.
+- **Open with the gap.** The body's first sentence says what was missing or wrong, in
+  the terms of someone who uses or reviews the feature, before it describes any code.
+- **Leave out what the diff shows.** Which files changed, the names of fixtures and
+  constants, and statements such as "adds a constant" are all visible in the diff.
+  Keep a sentence only when a reviewer reading the diff would ask for it, or when the
+  "Classification" section requires it. Do keep one sentence on behaviour that the
+  diff does not make obvious, such as a value carried from one request to the next.
 - **Readable in one pass.** As a starting point, aim for a body of about 15 lines. A
   longer body needs a reason a reviewer would accept, such as several behaviour
   changes that each need describing.
