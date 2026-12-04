@@ -1,6 +1,6 @@
 {
   "name": "reference-points",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Short codes for questions, decisions, options, findings, risks, steps and actions, an end-of-turn status update, and numbering that survives compaction.",
   "license": "MIT"

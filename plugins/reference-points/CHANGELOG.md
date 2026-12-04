@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1
+
+### Patch Changes
+
+- ccf6634: Every item in a status update carries its code:
+
+  - The status-update rules now say every listed item carries its code, and an outstanding step without one takes the next `S` number. Nothing had said so, and a session listed its steps as uncoded prose ("Todo: confirm CI passes") all day.
+  - After a compaction, when a restored open row lists items without a code, the plugin says so and asks for each to be given its next code. The restored row had been the only example of a status row in context, so the session copied the uncoded form for the rest of the day.
+
+- 0020ff3: After a compaction, a long restored open row with no comma in it is now cut short at a space. Before, such a row was not cut at all, so the injected text could pass Claude Code's 10,000-character limit.
+
 ## 0.3.0
 
 ### Minor Changes
