@@ -74,7 +74,7 @@ npm install
 npm run changeset      # choose the plugin and the bump, and write the CHANGELOG entry
 ```
 
-Commit the generated `.changeset/*.md` file with the change. To release, run `npm run version`: it applies the pending changesets to each plugin's `package.json` and `CHANGELOG.md`, then copies the new version into its `.claude-plugin/plugin.json` and refreshes `package-lock.json` with the new versions. CI fails if a `plugin.json` version differs from its `package.json`.
+Commit the generated `.changeset/*.md` file with the change. To release, run `npm run version`: it applies the pending changesets to each plugin's `package.json` and `CHANGELOG.md`, then copies the new version into its `.claude-plugin/plugin.json` and refreshes `package-lock.json` with the new versions. CI fails if a `plugin.json` version differs from its `package.json`. Commit those changes on `main`, then run `npm run release`: it tags each plugin whose version has no tag yet, pushes `main` and the new tags, and creates a GitHub release for each new tag from that version's section of the plugin's `CHANGELOG.md`. It needs the GitHub CLI, `gh`, signed in.
 
 A new plugin needs a `package.json` with `"private": true`, the plugin's name as `name`, and the same `version` as its `plugin.json`. It starts at version `0.0.0` in both files, with a `CHANGELOG.md` that holds only the `# Changelog` title. Its first release is a `minor` changeset, written like any other: `npm run version` raises the plugin to `0.1.0` and writes the changelog entry from the changeset.
 
