@@ -1,6 +1,20 @@
 # reference-points
 
-Short codes for questions, decisions, options, findings, risks, steps and actions, an end-of-turn status update, and numbering that survives context compaction. What it does, how it works, design notes and credits: [`skills/reference-points/README.md`](skills/reference-points/README.md).
+Short codes for questions, decisions, options, findings, risks, steps and actions, an end-of-turn status update, and numbering that survives context compaction.
+
+## What it does
+
+In Claude Code, the plugin's hook gives the agent the skill's rules at the start of every session and again after each context compaction. The rules tell the agent to:
+
+- give each item a code such as `Q01`, `D01` or `F01` when it presents three or more questions, decisions, options, findings, risks, steps or actions, or two or more items the user might approve separately
+- present each choice as options under a question, mark the recommended option ➡️ and say why it is recommended
+- keep question, option and step codes in chat, and write only decisions, findings, risks and actions into documents
+- end each hand-back with a status update that lists the items still open and those the reply closed, and keep listing an open item until it is closed
+- after a compaction, continue each sequence from the highest code already issued, and list again every item that was open before it; the hook reads both from the session transcript
+
+Because open items survive compaction, you can leave a question unanswered until you are ready to decide. It stays in every status update, so it is neither forgotten nor settled without you.
+
+An example reply, how the plugin works, setting up a register, design notes and credits: [`skills/reference-points/README.md`](skills/reference-points/README.md).
 
 ## Install
 
