@@ -48,16 +48,17 @@ test('compact with an unreadable transcript says the counts and open items are u
   assert.match(context, /Highest issued codes and open items are unavailable after this compaction/)
 })
 
-test('the injected text stays under the additionalContext cap with every kind counted and many items open', async () => {
+test('the injected text stays under the additionalContext cap with every kind counted, many items open and an uncoded row', async () => {
   const lines = CODES.map(c => JSON.stringify({ type: 'assistant', message: { content: `${c.emoji} ${c.letter}999` } }))
   const many = letter => Array.from({ length: 100 }, (_, i) => `${letter}${i + 100}`).join(', ')
-  const update = `- ⚠️ Unmitigated: ${many('R')}\n- ❓ 100 Open: ${many('Q')}\n- \u{1F463} 100 Todo: ${many('S')}`
+  const update = `- ⚠️ Unmitigated: ${many('R')}\n- ❓ 100 Open: ${many('Q')}\n- \u{1F463} 100 Todo: ${many('S')}\n- \u{1F3C3} Todo: install the CLI`
   lines.push(JSON.stringify({ type: 'assistant', message: { content: update } }))
   const dir = await mkdtemp(join(tmpdir(), 'reference-points-'))
   const transcript = join(dir, 'transcript.jsonl')
   await writeFile(transcript, lines.join('\n'))
   const context = run({ source: 'compact', transcript_path: transcript })
   assert.match(context, /Open rows of the last status update before this compaction:\n- ⚠️ Unmitigated: R100,/)
+  assert.match(context, /without a code/)
   assert.ok(context.length < CAP, `${context.length} characters is over the ${CAP} cap`)
 })
 
