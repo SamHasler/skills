@@ -13,6 +13,7 @@
   "scripts": {
     "changeset": "changeset",
     "version": "changeset version && node scripts/sync-plugin-version.mjs && npm install --package-lock-only",
+    "release": "node scripts/release.mjs",
     "check-plugin-version": "node scripts/sync-plugin-version.mjs --check",
     "test": "node --test \"plugins/*/test/*.test.mjs\" \"scripts/*.test.mjs\""
   },

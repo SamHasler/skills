@@ -18,6 +18,7 @@ Rules for any agent working in this repository. The files show what the reposito
 - Never edit `version` in `package.json` or `plugin.json` by hand, and never hand-write a `CHANGELOG.md` entry.
 - `npm run version` raises the versions, syncs them into each `plugin.json` and refreshes `package-lock.json`. CI runs `npm run check-plugin-version` and fails if the two differ.
 - A new plugin starts at `0.0.0` in both `package.json` and `plugin.json`, with a `CHANGELOG.md` that holds only the `# Changelog` title. Its first release is a `minor` changeset: `npm run version` raises it to `0.1.0` and writes the changelog entry.
+- A release is three steps on `main`: `npm run version`, a commit of what it changed, then `npm run release`. `npm run release` tags each plugin whose version has no tag yet, pushes `main` and the new tags, and creates a GitHub release for each new tag. The release notes are that version's section of the plugin's `CHANGELOG.md`. Running it again creates only what is missing.
 - Releases run locally. There is no release workflow, because bot commits would bypass approval of commit messages.
 
 ## Commits and branches
