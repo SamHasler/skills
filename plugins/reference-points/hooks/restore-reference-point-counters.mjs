@@ -92,7 +92,11 @@ export function formatOpenRows(rows) {
   if (rows === null) return 'No status update was found before this compaction.'
   if (rows.length === 0) return 'The last status update before this compaction listed nothing open.'
   let text = rows.join('\n')
-  if (text.length > OPEN_ROWS_LIMIT) text = `${text.slice(0, text.lastIndexOf(',', OPEN_ROWS_LIMIT))}, … (cut short)`
+  if (text.length > OPEN_ROWS_LIMIT) {
+    const comma = text.lastIndexOf(',', OPEN_ROWS_LIMIT)
+    const space = text.lastIndexOf(' ', OPEN_ROWS_LIMIT)
+    text = `${text.slice(0, comma > 0 ? comma : space > 0 ? space : OPEN_ROWS_LIMIT)}, … (cut short)`
+  }
   return `Open rows of the last status update before this compaction:\n${text}`
 }
 
