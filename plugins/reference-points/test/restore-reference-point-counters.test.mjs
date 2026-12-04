@@ -77,3 +77,9 @@ test('cuts long open rows short at a code boundary', () => {
   assert.ok(text.endsWith(', … (cut short)'))
   assert.ok(text.length < OPEN_ROWS_LIMIT + 100)
 })
+
+test('cuts a long row with no comma short at a space', () => {
+  const text = formatOpenRows([`- \u{1F463} Todo: ${'word '.repeat(100)}`])
+  assert.ok(text.includes('word, … (cut short)'))
+  assert.ok(text.length < OPEN_ROWS_LIMIT + 250)
+})
