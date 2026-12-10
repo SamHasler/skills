@@ -31,7 +31,9 @@ writes them into `triage.md`, `remedies.md` and `outcome.md` each time (`after-r
 `meta-review.md` records that the run was automatic and what invoked it. Auto mode starts from an
 existing commit: the gates and the commit itself belong to the user's own instructions and
 commit-message skill. A round cap given in the arguments (for example `auto cap=8`) overrides the
-default in `after-review.md`.
+default in `after-review.md`. `no throttling` or `with throttling` in the arguments turns throttling
+against the plan's usage limits off or on for the run, overriding the user's standing instructions
+(`after-review.md` "Throttling against usage limits").
 
 Every round is a fresh invocation of this skill and a fresh panel subagent. Never run a round from
 this file's text as it was loaded for an earlier round: re-invoke the skill, so the current files are
@@ -662,7 +664,9 @@ dispatching it (in a later round, in the round block's Panel line; see
   that would hand over — runs the full Quick panel on the synthetic squash of the whole branch,
   unless the tree is unchanged since the last round that ran code judges; then it runs the message
   group only. A message-group round whose fixes also change only the commit message ends the loop:
-  the fixes are applied and the handover follows with no further round.
+  the fixes are applied and the handover follows with no further round. With throttling on, and
+  where a tool reports the account's usage limits, a later round can wait first, until its cost fits
+  the pace of the limits: `after-review.md` "Throttling against usage limits".
 - **Documents:** `S1` and `S2`, grouped by priority. **Synthesis model:** `standard`.
 - **Run name:** as step 1 proposes it. With no slug to use, name the run by ticket and SHA; the
   user corrects it at handover.

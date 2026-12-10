@@ -15,7 +15,7 @@
 - [Creating your repo's blind spots file](#creating-your-repos-blind-spots-file)
 - [Recording settled comments](#recording-settled-comments)
 - [The commit-message judge](#the-commit-message-judge)
-- [Design decisions](#design-decisions) · [What runs in subagents](#what-runs-in-subagents) · [What stays in the main session](#what-stays-in-the-main-session) · [Why child sessions are optional](#why-child-sessions-are-optional) · [Why a recorder writes the run files](#why-a-recorder-writes-the-run-files) · [Why each `triage.md` holds only its own round block](#why-each-triagemd-holds-only-its-own-round-block) · [Why a second message-only round ends the loop](#why-a-second-message-only-round-ends-the-loop) · [Why triage uses verifiers](#why-triage-uses-verifiers)
+- [Design decisions](#design-decisions) · [What runs in subagents](#what-runs-in-subagents) · [What stays in the main session](#what-stays-in-the-main-session) · [Why child sessions are optional](#why-child-sessions-are-optional) · [Why a recorder writes the run files](#why-a-recorder-writes-the-run-files) · [Why each `triage.md` holds only its own round block](#why-each-triagemd-holds-only-its-own-round-block) · [Why a second message-only round ends the loop](#why-a-second-message-only-round-ends-the-loop) · [Why auto mode throttles itself](#why-auto-mode-throttles-itself) · [Why triage uses verifiers](#why-triage-uses-verifiers)
 - [Why these defaults](#why-these-defaults) · [Running a fan-out reviewer's parts separately](#running-a-fan-out-reviewers-parts-separately) · [What a judge can read](#what-a-judge-can-read)
 - [Why the pinning rules exist](#why-the-pinning-rules-exist) · [Why `git stash create`](#why-git-stash-create) · [Why check for a superseded commit](#why-check-for-a-superseded-commit)
 
@@ -191,9 +191,17 @@ following [`after-review.md`](after-review.md):
   message-only round is not followed by a third: its fixes are applied and the handover says the
   last reword was not reviewed by a judge. Each round ends with a short round block in chat. Rounds
   stop at 5 unless you set another cap.
+- Where a tool reports your plan's usage limits, auto mode throttles itself against them (see
+  [Why auto mode throttles itself](#why-auto-mode-throttles-itself)). Before each round after the
+  first, it adds the round's estimated cost to each limit's usage. Past 50%, if that total is more
+  than the share of the limit's window that has passed, it posts a message starting
+  `⏸️ Pausing meta-review` with the time it will resume, and waits. If you write to the session
+  while it waits, it stays paused until you ask it to resume. Start a run with `no throttling` to
+  turn throttling off. If your standing instructions turn it off, `with throttling` turns it back on
+  for one run.
 - The main session asks you nothing until the handover, except when the run folder cannot be written, the round cap
-  is reached, a fix would change behaviour beyond what a comment asked for, or a gate still fails
-  after a fix that cannot be reverted cleanly.
+  is reached, a fix would change behaviour beyond what a comment asked for, a gate still fails
+  after a fix that cannot be reverted cleanly, or a pause would last more than 5 hours.
 - The handover shows the comment table, your questions, any separate work, proposals for cheaper
   checks (the Learning table, from `remedies.md`), and four commands to view the original commit, the
   fix commits, both together as they would be pushed, and the change to the message. Squashing and
@@ -563,6 +571,22 @@ message-only round followed, it fixed at most one small thing. So the loop runs 
 round after a message-only fix, and when that round's fixes also change only the message, applies them
 and hands over without another. The handover says the last reword was not reviewed by a judge. The
 user approves every message before it is pushed, which is the check that remains.
+
+### Why auto mode throttles itself
+
+A long auto-mode run can use most of a plan's 5-hour or weekly limit, which leaves the user nothing
+for their own work until the limit resets. Stopping at a fixed percentage would leave tokens unused
+while the user is away. The throttling rule instead lets auto mode use the plan freely up to 50%, then only
+as fast as the window passes, so the share left for the user is never smaller than the share of the
+window left. The check adds the next round's estimated cost, because one round can take several per
+cent of the 5-hour limit, and a round that starts just inside the pace could otherwise finish well
+outside it. A round is the smallest unit auto mode can stop: once a panel has started, its judges run
+to the end.
+
+Waiting in a background command ends the turn, so the session uses nothing while paused. A message
+from the user during the pause keeps it paused, because the user is then using the plan. A wait of
+more than 5 hours can only come from a weekly limit, and a review that resumes the next day without
+warning is harder to follow than a question, so auto mode asks instead.
 
 ### Why triage uses verifiers
 

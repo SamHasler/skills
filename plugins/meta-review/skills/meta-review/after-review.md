@@ -320,6 +320,58 @@ goes up by one and the SHA is the new `HEAD`.
 record the answer as a row in `triage.md`. The invocation's arguments (for example `auto cap=8`) or
 the user's standing instructions can set another cap; the cap shows in every round block.
 
+### Throttling against usage limits
+
+Throttling lets auto mode keep using the user's plan while the user is not, and always leaves some of
+it for them. The check below runs before every round after the first, and only where a tool reports
+the account's usage limits with each limit's percentage used and reset time. Claude Code: the desktop
+app's usage tool, which reports the 5-hour limit and the weekly limits. With no such tool, skip this
+section. Read the limits before the first round as well, without applying the rule, so that the
+first round's block has a Usage line.
+
+**Throttling is on unless turned off.** The user's standing instructions can turn it off. The
+invocation's arguments override them: `no throttling` turns it off for the run, and
+`with throttling` turns it on again where standing instructions turned it off. Pass the argument on
+to every later round's invocation, as with the cap. With throttling off, still read the limits for
+the Usage line, but never pause.
+
+**The rule.** For each limit, add the next round's estimated cost to the percentage already used.
+
+- At 50% or below, carry on.
+- Above 50%, carry on only while that total is no more than the share of the limit's window that has
+  passed. For a 5-hour limit that resets in 2 hours, 60% of the window has passed, so a total of 60%
+  or less carries on.
+
+Every limit the tool reports is checked, and any one of them can cause a pause.
+
+**The estimate** is what the last round of the same kind cost each limit: a message-only round (the
+message group alone) or a round with code judges. Before there has been a round of that kind, use the
+last round of any kind. A round's cost is the difference between the readings taken before and after
+it, which the round block's Usage line records (below). The readings include anything else the
+account used in that time, so an estimate can be high; that errs towards pausing.
+
+**Pausing.** When any limit is over its pace:
+
+1. Work out the resume time: for each limit over its pace, the time at which the share of its window
+   that has passed will equal its total; take the latest.
+2. If the resume time is more than 5 hours away, hand over instead (section 5).
+3. Otherwise post one message that starts `⏸️ Pausing meta-review`, and give in it the round about to
+   run, each limit over its pace with its percentage used and the share of its window left, the
+   estimate, and the resume time in the user's local time. For example:
+   `⏸️ Pausing meta-review before round 3: the 5-hour limit is 70% used with 36% of its window left,
+   and the next round should take about 4%. Resuming at 17:22.`
+4. Start a background command that sleeps until the resume time, and end the turn. Claude Code: the
+   Bash tool with `run_in_background: true` running `sleep <seconds>`; the session is notified when it
+   exits. A foreground sleep is blocked and would hold the turn open.
+
+**Waking.** When the background command exits:
+
+- If the user has written to the session since the pause message, stay paused. Post one line saying
+  that the review is still paused and that asking for it to resume will start the next round. The
+  user is using the session, and the point of pausing is to leave the plan to them.
+- Otherwise read the limits again and apply the rule. Start the round if every limit is within its
+  pace; if not, pause again with a new resume time.
+
 **After each round**, show this block in chat, in exactly this form, and give it to the recorder for
 the Rounds section of the round's `triage.md`:
 
@@ -328,16 +380,19 @@ the Rounds section of the round's `triage.md`:
 - Why: what changed since the last reviewed tree and message
 - Panel: which judges, and why any were re-run
 - Result: counts of comments, recommended and passed, with a link to triage.md
+- Usage: 5-hour 62% → 66%, weekly 40% → 41%
 - Next: what happens now (at the cap, a question)
 ```
 
 The first line is the round number, the cap and the run name. The Result link is a chat link to the
-round's `triage.md`. 🔁 marks a round block wherever it appears; the marker is this skill's own
-convention.
+round's `triage.md`. The Usage line gives each limit's percentage used before and after the round,
+and appears only where a tool reports the account's usage limits ("Throttling against usage
+limits", above); a pause between rounds does not change it. 🔁 marks a round block wherever it
+appears; the marker is this skill's own convention.
 
 ## 5. When auto mode interrupts
 
-Auto mode avoids questions. Collect every question for the handover, except these four, which stop
+Auto mode avoids questions. Collect every question for the handover, except these five, which stop
 the loop and ask at once:
 
 1. **The run folder cannot be written.** Nothing can be recorded, so stop (`SKILL.md` step 4).
@@ -346,6 +401,9 @@ the loop and ask at once:
    feature flag. Ask before making it.
 4. **A gate still fails after a fix, and the fix cannot be reverted cleanly.** Report the gate, the
    failure and the fix commit.
+5. **A pause would last more than 5 hours** ("Throttling against usage limits", section 4). Only a
+   weekly limit makes a wait that long. Name the limit over its pace, its percentage used and the time it
+   resets, and ask whether to run the next round anyway or stop.
 
 A panel that stops for a gap the main session can fill — a missing input, a built-in's brief to
 capture — is not an interruption: fill the gap and dispatch a new panel.
