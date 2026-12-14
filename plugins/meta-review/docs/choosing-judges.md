@@ -4,6 +4,7 @@
 - [Adding a judge for one run](#adding-a-judge-for-one-run)
 - [Making a custom judge a standing option](#making-a-custom-judge-a-standing-option)
 - [Appending judges to a run you already did](#appending-judges-to-a-run-you-already-did)
+- [Comparing a judge under different models](#comparing-a-judge-under-different-models)
 - [Finding more reviewers](#finding-more-reviewers)
 - [The commit-message judge](#the-commit-message-judge)
 - [Why these defaults](#why-these-defaults) · [Running a fan-out reviewer's parts separately](#running-a-fan-out-reviewers-parts-separately) · [What a judge can read](#what-a-judge-can-read)
@@ -75,6 +76,20 @@ judge files are touched or re-run.
 If instead you want to compare a genuinely different panel, or the same panel at a different model,
 that's a new run number, not an addition — it's a separate comparison, not more judges added to this
 one.
+
+## Comparing a judge under different models
+
+Each judge's model is a default you can change in your reply to the confirmation question, for
+example "go but opus for row 3" (see
+[2. Pick your judges, documents and model](how-it-works.md#2-pick-your-judges-documents-and-model)).
+Every judge's file and the spend table record the model that actually ran.
+
+To compare one judge under two models, review the same commit again as a new run, with only that
+judge's model changed. Both runs saw the same commit and range, so their results can be compared
+directly. Once outcome labelling has settled both runs, the
+[outcome summary](learning-from-runs.md#the-outcome-summary) records the comparison: its Judges
+table has one row per judge and model, and its Head to head table has one row for each judge run on
+one diff under two models.
 
 ## Finding more reviewers
 

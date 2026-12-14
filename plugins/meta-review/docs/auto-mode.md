@@ -60,6 +60,12 @@ The companion skill `auto-meta-review` sets a standing trigger for the rest of a
 `meta-review auto`, and with what round cap. The trigger skill reviews nothing itself and costs almost no context
 until a review is due. Invoke it at the start of a session, or have a standing instruction do so.
 
+Auto mode throttles itself against your plan's usage limits, where a tool reports them (see
+[4. Triage, fixes and handover](#4-triage-fixes-and-handover)). Add `no throttling` to the arguments
+to turn throttling off for a run, for example `meta-review auto no throttling`. If your standing
+instructions turn throttling off, `with throttling` turns it back on for one run. Both work the same
+way through `auto-meta-review`.
+
 Auto mode starts from a commit that already exists. Auto mode assumes nothing about your gates, your
 branch names, your worktrees or which commit-message skill you use; those come from your own
 instructions. The examples below are standing instructions you can copy into your instructions file

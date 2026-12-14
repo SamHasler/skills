@@ -1,23 +1,26 @@
 # How it works
 
-- [What it does](#what-it-does)
+- [What a run produces](#what-a-run-produces)
 - [Markers](#markers)
 - [The flow](#the-flow) · [1. Pin a commit](#1-pin-a-commit) · [2. Pick your judges, documents and model](#2-pick-your-judges-documents-and-model) · [3. The panel runs](#3-the-panel-runs)
 - [Skipping the back-and-forth](#skipping-the-back-and-forth)
 - [Why the pinning rules exist](#why-the-pinning-rules-exist) · [Why `git stash create`](#why-git-stash-create) · [Why check for a superseded commit](#why-check-for-a-superseded-commit)
 
-This skill runs several reviewers — "judges" — over the same commit in parallel, then compares what
-each one actually found. The point isn't the review itself; it's finding out which reviewers are
-worth their tokens and which ones you could drop.
+## What a run produces
 
-## What it does
+You point the skill at a commit. It runs a handful of reviewers, the judges, over that exact diff in
+parallel: the review skills you have installed, plus a few bare prompts. Each judge writes its full
+review to disk. Once they are all back, a synthesis step clusters their comments, so a comment that
+several judges raised appears once.
 
-You point it at a commit. The skill fans a handful of reviewers out over that exact same diff — real review
-skills, if you have any installed, plus a few bare prompts — and has each one write its full review to
-disk. Once they're all back, a synthesis step clusters their findings, flags where they disagreed, and
-produces a `meta-review.md` that shows cost per judge, what overlapped, and what each judge uniquely
-caught. From there you can also get a posting-ready set of comments, everything unabridged, just the
-disagreements, or a one-line index — whichever you actually need.
+The main result is the review: an aggregate of every comment in priority order, each reworded ready
+to post or act on. In auto mode the skill goes on to triage that list, fix what needs fixing and
+review again.
+
+The same run also writes `meta-review.md`, which compares the judges: what each one cost, what they
+had in common, what each caught alone and where they disagreed. Over several runs that comparison
+shows which judges are worth their tokens. You can also ask for every judge's text unabridged, only
+the disagreements, or a one-line index.
 
 Two runs are never comparable unless every judge saw the same commit and range, so a lot of the
 skill's care goes into pinning that down before anything is spent.
