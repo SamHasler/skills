@@ -1,16 +1,46 @@
 # meta-review
 
-Runs several reviewers ("judges") over the same commit in parallel and stores each review verbatim. Use it to review the change, with every judge's comments merged into one list ordered by priority. Use it also to compare the judges, in a meta-review that shows which was worth its tokens. In auto mode it also triages every comment, makes fix commits and re-reviews until the reviewed tree and message are what would be pushed. Every document a run writes records the plugin version that made it, so runs made by different versions can be told apart. How it works, the settings and the design decisions: [`skills/meta-review/README.md`](skills/meta-review/README.md).
+Runs several reviewers ("judges") over the same commit in parallel and stores each review verbatim. Use it to review the change, with every judge's comments merged into one list ordered by priority. Use it also to compare the judges, in a meta-review that shows which was worth its tokens. In auto mode it also triages every comment, makes fix commits and re-reviews until the reviewed tree and message are what would be pushed. Every document a run writes records the plugin version that made it, so runs made by different versions can be told apart. How it works, the settings and the design decisions: [`docs/how-it-works.md`](docs/how-it-works.md).
 
 <!-- toc-depth: 2 -->
 
+- [Install](#install)
+- [Requirements](#requirements)
 - [Skills](#skills)
 - [Agents](#agents)
-- [Requirements](#requirements)
 - [Optional judges](#optional-judges)
 - [Project files](#project-files)
-- [Install](#install)
+- [Documentation](#documentation)
 - [Development](#development)
+
+## Install
+
+### Claude Code
+
+```
+/plugin marketplace add SamHasler/skills
+/plugin install meta-review@samhasler
+```
+
+or from a shell:
+
+```bash
+claude plugin marketplace add SamHasler/skills
+claude plugin install meta-review@samhasler
+```
+
+Then ask for a meta-review of a commit, or run `/meta-review:meta-review <sha>`. Run `/meta-review:auto-meta-review` at the start of a session to review every commit automatically.
+
+### Other agents
+
+Copy `skills/meta-review/` and `skills/auto-meta-review/` into your agent's skills folder. The agent definitions in `agents/` are Claude Code's; elsewhere the skill uses general subagents given the same instructions, as its "Claude Code:" labels describe. Replace `${CLAUDE_PLUGIN_ROOT}/skills/meta-review` in its script commands with the folder you copied the skill into.
+
+## Requirements
+
+- **Node.js 18 or later** on `PATH`, for the scripts in [`skills/meta-review/scripts/`](skills/meta-review/scripts/).
+- **git**, run from a POSIX shell: bash or zsh, or Git Bash on Windows. The skill's commands use `cut`, `tail` and pipes.
+- **ripgrep** (`rg`), for the searches the skill and its subagents run.
+- A harness that can start subagents. The skill was built in Claude Code; parts that rely on it are labelled "Claude Code:" in the skill's files, each with what to do elsewhere.
 
 ## Skills
 
@@ -30,13 +60,6 @@ The skill dispatches three agents, which the plugin installs under its own names
 - `meta-review:meta-review-judge` is one judge. It reads its brief by path, writes its review to one file and replies with a digest. It cannot invoke skills, start agents or use MCP tools, so its review draws only on its brief and the repository.
 
 None of them is meant to be dispatched by anything except the skill.
-
-## Requirements
-
-- **Node.js 18 or later** on `PATH`, for the scripts in [`skills/meta-review/scripts/`](skills/meta-review/scripts/).
-- **git**, run from a POSIX shell: bash or zsh, or Git Bash on Windows. The skill's commands use `cut`, `tail` and pipes.
-- **ripgrep** (`rg`), for the searches the skill and its subagents run.
-- A harness that can start subagents. The skill was built in Claude Code; parts that rely on it are labelled "Claude Code:" in the skill's files, each with what to do elsewhere.
 
 ## Optional judges
 
@@ -66,27 +89,27 @@ A project can keep these files under `<project-root>/.claude/meta-review/`. All 
 
 `blind-spots.md`, `settled.md`, `quick.md` and `outcome-summary.md` are meant to be committed. Run folders go under the artefact root, which is usually not committed.
 
-## Install
+### Settings
 
-### Claude Code
+Three files under `<project-root>/.claude/meta-review/` change the skill's defaults for one project.
+Your own instructions win where the two differ.
 
-```
-/plugin marketplace add SamHasler/skills
-/plugin install meta-review@samhasler
-```
+- **`config.md`** — `# Meta-review settings`, then bullets:
+  - `- Artefact root: <path>` — where run folders go. Default: `working/` under the main worktree
+    root, so run folders outlive any linked worktree.
+  - `- Outcome summary: <offer | always | never>` — when the skill writes `outcome-summary.md`.
+    Default `offer`: offered after outcome labelling.
+- **`quick.md`** — the project's Quick panel (see [Quick selection and run history](docs/choosing-judges.md#quick-selection-and-run-history)).
+- **`blind-spots.md`** and **`settled.md`** — content, not settings; see [Creating your repo's blind spots file](docs/learning-from-runs.md#creating-your-repos-blind-spots-file) and [Recording settled comments](docs/learning-from-runs.md#recording-settled-comments).
 
-or from a shell:
+## Documentation
 
-```bash
-claude plugin marketplace add SamHasler/skills
-claude plugin install meta-review@samhasler
-```
-
-Then ask for a meta-review of a commit, or run `/meta-review:meta-review <sha>`. Run `/meta-review:auto-meta-review` at the start of a session to review every commit automatically.
-
-### Other agents
-
-Copy `skills/meta-review/` and `skills/auto-meta-review/` into your agent's skills folder. The agent definitions in `agents/` are Claude Code's; elsewhere the skill uses general subagents given the same instructions, as its "Claude Code:" labels describe. Replace `${CLAUDE_PLUGIN_ROOT}/skills/meta-review` in its script commands with the folder you copied the skill into.
+- [How it works](docs/how-it-works.md): what a run does, the markers it uses, the steps from pinning a commit to the panel, and why the pinning rules exist.
+- [Auto mode](docs/auto-mode.md): triage, fixes and handover, standing instructions to copy, and re-reviews of the synthetic squash commit.
+- [Choosing judges](docs/choosing-judges.md): the Quick panel and run history, adding or appending judges, finding more reviewers, and why the defaults are what they are.
+- [Learning from runs](docs/learning-from-runs.md): outcome labelling, the outcome summary, the blind spots and settled files, and front matter in run files.
+- [Design decisions](docs/design-decisions.md): why work runs in subagents or the main session, and the files in the plugin and who reads each.
+- [Evidence](docs/evidence.md): the measured figures and runs behind the defaults.
 
 ## Development
 

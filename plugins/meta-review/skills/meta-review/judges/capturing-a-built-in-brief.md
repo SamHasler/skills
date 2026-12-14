@@ -43,4 +43,4 @@ The variable is checked first because `$HOME/.cache` can differ from the real ca
 
 Claude Code: built-ins and the capture step above are Claude Code's. A harness without built-in
 review skills has nothing to capture. The run that showed why a judge must read a brief by path
-rather than invoke it is in [`evidence.md`](../evidence.md), "Judges that invoked a skill".
+rather than invoke it is in the plugin's `docs/evidence.md`, "Judges that invoked a skill".

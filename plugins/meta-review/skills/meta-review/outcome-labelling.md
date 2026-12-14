@@ -61,7 +61,7 @@ Leave the second line out when the two values are the same. When the labelling p
 existing `Status: pending` file, it keeps these lines current in the same way.
 
 **The front matter.** Every `outcome.md` starts with a YAML front matter block that repeats the body's
-values ([`schema.md`](schema.md)); write it in the same write as the body, and replace it whenever you
+values ([`run-files.md`](run-files.md)); write it in the same write as the body, and replace it whenever you
 update the file. Every string is double-quoted. A `pending` or `abandoned` file has `null` for
 `landed`, `verdicts`, `escaped`, `fixes_no_judge_raised` and `tokens`:
 

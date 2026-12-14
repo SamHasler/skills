@@ -43,7 +43,7 @@ If anything on that list is missing, return that as your result rather than gues
 
 **Every run file starts with YAML front matter**, written by the agent that writes the file's body:
 each judge for its own file, synthesis for `meta-review.md`. The fields, their types and the null
-rules are in [`schema.md`](schema.md); the templates below and in `synthesis.md` show each block.
+rules are in [`run-files.md`](run-files.md); the templates below and in `synthesis.md` show each block.
 When you fill in a value the body records — a token count — update the front matter in the same
 edit.
 
@@ -137,7 +137,7 @@ agent — the Blind spots judge, and any prompt being trialled. So the unit here
 words (`blind-spots`, `test-coverage`). A skill judge's name is its skill's name.
 
 For a run that compares prompts rather than reviewers, read
-[`prompt-experiments.md`](prompt-experiments.md) before dispatching.
+[`comparing-prompts.md`](judges/comparing-prompts.md) before dispatching.
 
 Give every agent:
 
@@ -160,7 +160,7 @@ Give every agent:
 - the front matter block below, with every value you know filled in, for the judge to complete with
   its model ID and the diff it read, and put at the top of its file
 
-Head each file with YAML front matter ([`schema.md`](schema.md)) and the same header lines, so the
+Head each file with YAML front matter ([`run-files.md`](run-files.md)) and the same header lines, so the
 files stay comparable months later. Every string is double-quoted; `tokens` stays `null` for you to
 fill in:
 
@@ -202,7 +202,7 @@ tell whether a judge's results changed because its brief did:
 - **Skill, forked skill or slash command:** the judge runs `git hash-object <brief-path>` and writes
   `<brief-path> @ <hash>`.
 - **Built-in:** the judge writes `<cached-brief-path> @ <hash of that file>, claude <version>`, taking
-  the version from the header of the cached brief (see [`briefs/CAPTURE.md`](briefs/CAPTURE.md)) and
+  the version from the header of the cached brief (see [`judges/capturing-a-built-in-brief.md`](judges/capturing-a-built-in-brief.md)) and
   not from running `claude --version` itself.
 - **Prompt judge:** you compute the hash and pass it in the judge's prompt, for the judge to copy:
   `printf '%s' "<exact prompt text>" | git hash-object --stdin`. The line reads `prompt @ <hash>`.
@@ -264,7 +264,7 @@ references still resolve:
 
 - for a plain or forked skill, the skill's `SKILL.md`;
 - for a slash command, the command file;
-- for a built-in, the cached brief (see [`briefs/CAPTURE.md`](briefs/CAPTURE.md)).
+- for a built-in, the cached brief (see [`judges/capturing-a-built-in-brief.md`](judges/capturing-a-built-in-brief.md)).
 
 Give it also the path of every **Depends on** folder from step 2. When a brief says to invoke or load
 another skill, the judge reads that skill's `SKILL.md` from those folders instead.
@@ -287,7 +287,7 @@ so the judge is still a measurement of that reviewer.
 
 **A built-in skill has no file to read in the skill directories.** Give the judge its cached brief.
 If none is saved for the arguments this run uses, stop and return that: capturing a brief
-([`briefs/CAPTURE.md`](briefs/CAPTURE.md)) is done from the main session.
+([`judges/capturing-a-built-in-brief.md`](judges/capturing-a-built-in-brief.md)) is done from the main session.
 
 **A prompt judge has no file.** Blind spots and the one-concern prompts get their prompt as text.
 

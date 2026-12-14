@@ -98,7 +98,7 @@ plain backticked text. Repository `file:line` cells are code, not documents, and
 ### `meta-review.md` — which judge found problems worth the tokens it used
 
 **Start the file with YAML front matter**, above the title, holding the values the body states as
-typed values. Field types, the allowed values and the null rules are in [`schema.md`](schema.md);
+typed values. Field types, the allowed values and the null rules are in [`run-files.md`](run-files.md);
 every string is double-quoted. Fill it in from your brief and from what you write below, and write
 `null` for what is not known yet: your own tokens, any judge's `pending` tokens, the totals that
 depend on them, and `completed`. The panel fills those in afterwards, in the front matter and the

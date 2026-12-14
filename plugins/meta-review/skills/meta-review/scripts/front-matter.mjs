@@ -1,7 +1,7 @@
 // YAML front matter for meta-review run files: split it from the body, parse it, and write it. See
-// ../schema.md for the fields.
+// ../run-files.md for the fields.
 //
-// The parser reads the subset of YAML that schema.md allows, which is what toYaml writes: block
+// The parser reads the subset of YAML that run-files.md allows, which is what toYaml writes: block
 // mappings and block sequences indented by two spaces, sequences of mappings, `[]` and `{}`, flow
 // sequences of scalars, full-line comments, and scalars that are double- or single-quoted strings,
 // integers, booleans or null. A plain scalar that is none of those is read as a string. Anything else

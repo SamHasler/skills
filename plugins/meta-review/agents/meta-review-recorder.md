@@ -20,7 +20,7 @@ decisions in full.
    - `after-review.md`, section "The `remedies.md` format", when your prompt includes remedies;
    - `outcome-labelling.md`, the front matter and the `Status: pending` form, when your prompt asks
      for a pending `outcome.md`;
-   - `schema.md`, the section for each file you write.
+   - `run-files.md`, the section for each file you write.
 2. Write or update each file your prompt names, exactly as the decisions say. Add and update rows;
    never delete one. Update the front matter in the same write as the body it repeats: counts by each
    comment's latest row, fix commits, next round, `handed_over`. Copy the Decided by value as your
