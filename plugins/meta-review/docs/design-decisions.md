@@ -1,0 +1,126 @@
+# Design decisions
+
+- [What runs in subagents](#what-runs-in-subagents)
+- [What stays in the main session](#what-stays-in-the-main-session)
+- [Why child sessions are optional](#why-child-sessions-are-optional)
+- [Why a recorder writes the run files](#why-a-recorder-writes-the-run-files)
+- [Why each `triage.md` holds only its own round block](#why-each-triagemd-holds-only-its-own-round-block)
+- [Why a second message-only round ends the loop](#why-a-second-message-only-round-ends-the-loop)
+- [Why auto mode throttles itself](#why-auto-mode-throttles-itself)
+- [Why triage uses verifiers](#why-triage-uses-verifiers)
+- [Files in the plugin](#files-in-the-plugin)
+
+## What runs in subagents
+
+Judge scoring, every judge, synthesis, the triage verifiers, the recorder and the panel that runs the
+judges are subagents. The reason is the main session's context: judge files, transcript checks, the scoring
+rules, the synthesis method and the code each comment cites would otherwise fill it on every round.
+The main session sees only what it needs to act on — the run folder, two document paths, a line of
+counts, the report and each verifier's verdict. The panel is a fresh subagent each round for a second
+reason: it reads the skill's files from disk every time, so a later round cannot run from an
+out-of-date copy of the instructions loaded for an earlier one.
+
+## What stays in the main session
+
+Triage decisions, fixes, the handover and the learning points stay in the main session, in
+[`after-review.md`](../skills/meta-review/after-review.md), which is loaded only when the panel returns. A subagent cannot
+ask the user anything, and triage sometimes has to. Only the main session knows why the change was
+made, which decisions were taken earlier, and what the user said — the sources a pass needs, and what
+tells a real concern from a settled one.
+
+## Why child sessions are optional
+
+Separate work is listed in the handover by default. Where the harness can start sessions that can ask
+the user questions, the handover asks for each item whether to start one; it never happens
+automatically. A child session costs a full system prompt and set of instructions, so it is used only
+for separate work, which needs its own branch, its own review loop and possibly its own questions.
+The panel needs neither questions nor conversation, so it stays a subagent.
+
+## Why a recorder writes the run files
+
+The main session decides every disposition, fix, pass and remedy, then hands the decisions to a fresh
+recorder subagent, which writes `triage.md`, `remedies.md` and `outcome.md`, runs the link script and
+its check, and validates the front matter. Main sessions writing `triage.md` themselves skipped steps:
+they worked from `after-review.md` as read once, early in a long session, and left out the link
+script or wrote the table in an older form. The panel never had that problem, because it is a fresh
+subagent that reads `panel.md` from disk every round; the recorder does the same with the format
+sections of `after-review.md`. It also keeps the formats, the script output and the front matter out
+of the main session's context. As a backstop, each round's panel checks the previous round's links
+and repairs them when the check fails.
+
+## Why each `triage.md` holds only its own round block
+
+Each round's `triage.md` once carried every earlier round's block, copied from the previous file. The
+copies made late-round files about a third longer, needed each copied Result link rewritten to resolve
+from the later folder, and drifted: recorders got the links wrong or left an old block out of date.
+Now a file's Rounds section holds only that round's block, and the header gains a
+`**Previous round:**` line beside `**Next round:**`. The two links chain every round in both
+directions, so the history stays reachable from any one file after the session ends, and
+`link-comments.mjs` follows them to resolve "round 1's C04" in a round-3 file. Older run files keep
+their copied blocks and still resolve; nothing was backfilled.
+
+## Why a second message-only round ends the loop
+
+A round whose fixes changed only the commit message is followed by a message-group round, which found
+a real wording defect in 7 of 11 measured runs, some introduced by the reword itself. When a second
+message-only round followed, it fixed at most one small thing. So the loop runs one message-group
+round after a message-only fix, and when that round's fixes also change only the message, applies them
+and hands over without another. The handover says the last reword was not reviewed by a judge. The
+user approves every message before it is pushed, which is the check that remains.
+
+## Why auto mode throttles itself
+
+A long auto-mode run can use most of a plan's 5-hour or weekly limit, which leaves the user nothing
+for their own work until the limit resets. Stopping at a fixed percentage would leave tokens unused
+while the user is away. The throttling rule instead lets auto mode use the plan freely up to 50%, then only
+as fast as the window passes, so the share left for the user is never smaller than the share of the
+window left. The check adds the next round's estimated cost, because one round can take several per
+cent of the 5-hour limit, and a round that starts just inside the pace could otherwise finish well
+outside it. A round is the smallest unit auto mode can stop: once a panel has started, its judges run
+to the end.
+
+Waiting in a background command ends the turn, so the session uses nothing while paused. A message
+from the user during the pause keeps it paused, because the user is then using the plan. A wait of
+more than 5 hours can only come from a weekly limit, and a review that resumes the next day without
+warning is harder to follow than a question, so auto mode asks instead.
+
+## Why triage uses verifiers
+
+Checking a comment means reading the code it cites and what calls it. Done in the main session, that
+reading accumulates over every comment of every round. One verifier per comment, in parallel, returns
+only CONFIRMED or REFUTED and the lines it read, which is all the main session needs to decide. A
+synthesis document calling a comment "verified" is not the check; a verifier verdict is.
+
+## Files in the plugin
+
+| File                                                                                        | Read by                        | What it holds                                                                                          |
+| ------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| [`.claude-plugin/plugin.json`](../.claude-plugin/plugin.json)                               | people                         | The plugin's name and version.                                                                         |
+| [`package.json`](../package.json)                                                           | people                         | The workspace entry, with the same version as `plugin.json`.                                           |
+| [`CHANGELOG.md`](../CHANGELOG.md)                                                           | people                         | Release history.                                                                                       |
+| [`README.md`](../README.md)                                                                 | people                         | Install, requirements, the skills and agents, the project files, and links to these pages.             |
+| [`docs/how-it-works.md`](how-it-works.md)                                                   | people                         | What a run does and the first three steps of the flow.                                                 |
+| [`docs/auto-mode.md`](auto-mode.md)                                                         | people                         | Triage, fixes and handover, standing instructions and re-reviews.                                      |
+| [`docs/choosing-judges.md`](choosing-judges.md)                                             | people                         | The Quick panel, adding and appending judges, and why the defaults are what they are.                  |
+| [`docs/learning-from-runs.md`](learning-from-runs.md)                                       | people                         | Outcome labelling, the outcome summary, the blind spots and settled files, and front matter.           |
+| [`docs/design-decisions.md`](design-decisions.md)                                           | people                         | Why the skill works as it does, and this table.                                                        |
+| [`docs/evidence.md`](evidence.md)                                                           | people                         | The measured figures and runs behind the defaults.                                                     |
+| [`agents/meta-review-panel.md`](../agents/meta-review-panel.md)                             | the panel subagent             | The panel agent's definition: it follows `panel.md` for one round.                                     |
+| [`agents/meta-review-judge.md`](../agents/meta-review-judge.md)                             | a judge                        | The judge agent's definition: what it may read and write.                                              |
+| [`agents/meta-review-recorder.md`](../agents/meta-review-recorder.md)                       | the recorder                   | The recorder agent's definition: which formats to read, and what it writes.                            |
+| [`skills/meta-review/SKILL.md`](../skills/meta-review/SKILL.md)                             | the main session               | The skill's steps from pinning a commit to the report, the models table and the judge lists.           |
+| [`skills/auto-meta-review/SKILL.md`](../skills/auto-meta-review/SKILL.md)                   | the main session               | The standing trigger that runs `meta-review` in auto mode.                                             |
+| [`skills/meta-review/after-review.md`](../skills/meta-review/after-review.md)               | the main session, the recorder | Triage, fixes, re-reviews and the handover, and the formats of `triage.md` and `remedies.md`.          |
+| [`skills/meta-review/panel.md`](../skills/meta-review/panel.md)                             | the panel subagent             | How one round runs: scoring, the judges, the transcript checks and synthesis.                          |
+| [`skills/meta-review/synthesis.md`](../skills/meta-review/synthesis.md)                     | synthesis                      | How to cluster the findings and write the summary documents.                                           |
+| [`skills/meta-review/judge-scoring.md`](../skills/meta-review/judge-scoring.md)             | judge scoring                  | The rules for ranking judges from earlier runs, which `score-judges.mjs` implements.                   |
+| [`skills/meta-review/outcome-labelling.md`](../skills/meta-review/outcome-labelling.md)     | outcome labelling              | How to find where a reviewed change ended up and label each comment.                                   |
+| [`skills/meta-review/run-files.md`](../skills/meta-review/run-files.md)                     | the recorder, synthesis        | Every field of the front matter of the files a run writes.                                             |
+| [`skills/meta-review/judges/known-review-skills.md`](../skills/meta-review/judges/known-review-skills.md) | the main session | Installable review skills and plugins beyond the ones on the machine.                                  |
+| [`skills/meta-review/judges/capturing-a-built-in-brief.md`](../skills/meta-review/judges/capturing-a-built-in-brief.md) | the main session | How to save a built-in review skill's brief to the brief cache.                                        |
+| [`skills/meta-review/judges/comparing-prompts.md`](../skills/meta-review/judges/comparing-prompts.md) | the panel subagent | The rules for a run that compares prompts rather than reviewers.                                       |
+| [`skills/meta-review/templates/blind-spots.md`](../skills/meta-review/templates/blind-spots.md) | the main session | The template for a repository's blind spots file.                                                      |
+| [`skills/meta-review/templates/settled.md`](../skills/meta-review/templates/settled.md)     | the main session               | The template for a repository's settled comments file.                                                 |
+| [`skills/meta-review/data/outcome-summary.seed.md`](../skills/meta-review/data/outcome-summary.seed.md) | a script | The anonymised per-run figures that judge scoring falls back to.                                       |
+| [`skills/meta-review/scripts/`](../skills/meta-review/scripts/)                             | a script                       | The scripts that score judges, link comments, check transcripts and references, and read and write front matter. |
+| [`skills/meta-review/schemas/`](../skills/meta-review/schemas/)                             | a script                       | A JSON Schema for each run file, checked by `validate-front-matter.mjs`.                               |

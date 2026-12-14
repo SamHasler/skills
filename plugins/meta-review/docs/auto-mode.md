@@ -1,0 +1,167 @@
+# Auto mode
+
+- [4. Triage, fixes and handover](#4-triage-fixes-and-handover)
+- [Auto mode](#auto-mode-1) · [A minimal standing instruction](#a-minimal-standing-instruction) · [A fuller standing instruction](#a-fuller-standing-instruction) · [Variants](#variants)
+- [Re-reviews and the synthetic squash commit](#re-reviews-and-the-synthetic-squash-commit)
+
+## 4. Triage, fixes and handover
+
+In manual mode the run ends with the report, unless you ask for triage. Triage then writes
+`triage.md` and lists the fix it proposes for each comment, and makes no fix commit until you say
+which to apply; the next round is proposed, not started. In auto mode the main session carries on,
+following [`after-review.md`](../skills/meta-review/after-review.md):
+
+- The main session triages every comment except praise as fixed, partly fixed, separate work, passed, or for you.
+  Each comment's claim goes to its own `verifier` subagent, in parallel, which reads the cited lines
+  and returns CONFIRMED or REFUTED; the main session decides from that verdict. A pass that rests on
+  an agreement needs a written source; without one it becomes a question for you. Each round's
+  dispositions go in `triage.md` in the run folder, with who decided each, written by a fresh
+  recorder subagent from the main session's decisions.
+- The main session makes fixes as `fixup!` or `amend!` commits and re-runs your gates after each.
+- The main session re-reviews until the last reviewed tree and message are what would be pushed. Each re-review
+  reviews a synthetic squash commit (see
+  [Re-reviews and the synthetic squash commit](#re-reviews-and-the-synthetic-squash-commit)), with
+  the commit-message judges, plus `code-review` when files changed; the final round runs the full
+  Quick panel, unless only the commit message has changed since code judges last ran. A second
+  message-only round is not followed by a third: its fixes are applied and the handover says the
+  last reword was not reviewed by a judge. Each round ends with a short round block in chat. Rounds
+  stop at 5 unless you set another cap.
+- Where a tool reports your plan's usage limits, auto mode throttles itself against them (see
+  [Why auto mode throttles itself](design-decisions.md#why-auto-mode-throttles-itself)). Before each round after the
+  first, it adds the round's estimated cost to each limit's usage. Past 50%, if that total is more
+  than the share of the limit's window that has passed, it posts a message starting
+  `⏸️ Pausing meta-review` with the time it will resume, and waits. If you write to the session
+  while it waits, it stays paused until you ask it to resume. Start a run with `no throttling` to
+  turn throttling off. If your standing instructions turn it off, `with throttling` turns it back on
+  for one run.
+- The main session asks you nothing until the handover, except when the run folder cannot be written, the round cap
+  is reached, a fix would change behaviour beyond what a comment asked for, a gate still fails
+  after a fix that cannot be reverted cleanly, or a pause would last more than 5 hours.
+- The handover shows the comment table, your questions, any separate work, proposals for cheaper
+  checks (the Learning table, from `remedies.md`), and four commands to view the original commit, the
+  fix commits, both together as they would be pushed, and the change to the message. Squashing and
+  pushing wait for your approval. Your answers at the handover are recorded in `triage.md`.
+
+Comment numbers in `triage.md`, `remedies.md` and `outcome.md` are links to the comment in the
+aggregate, through an anchor synthesis writes above each heading.
+[`scripts/link-comments.mjs`](../skills/meta-review/scripts/link-comments.mjs) adds any anchor synthesis left out, turns
+plain numbers and references such as "round 1's C04" into those links, fills the Judge column of the
+Comments table in `triage.md` with the judges that raised each comment, and with `--check` lists any
+it could not link or fill.
+
+## Auto mode
+
+`meta-review auto` runs the whole loop from choosing the panel to the handover with no questions
+along the way (see [4. Triage, fixes and handover](#4-triage-fixes-and-handover)). Anything can
+invoke it: you, a standing instruction, or another skill. `meta-review.md` records that the run was
+automatic and what invoked it.
+
+The companion skill `auto-meta-review` sets a standing trigger for the rest of a session: when to run
+`meta-review auto`, and with what round cap. The trigger skill reviews nothing itself and costs almost no context
+until a review is due. Invoke it at the start of a session, or have a standing instruction do so.
+
+Auto mode starts from a commit that already exists. Auto mode assumes nothing about your gates, your
+branch names, your worktrees or which commit-message skill you use; those come from your own
+instructions. The examples below are standing instructions you can copy into your instructions file
+(a `CLAUDE.md`, or your harness's equivalent) and adapt. Replace the names in angle brackets with your
+own.
+
+### A minimal standing instruction
+
+For someone with only `meta-review` and a commit-message skill installed:
+
+```markdown
+## Reviewing commits
+
+At the start of every session, invoke the `auto-meta-review` skill.
+
+Write every commit message with the `<commit-message skill>` skill. Commit locally, and never push
+without my approval.
+```
+
+### A fuller standing instruction
+
+The practice the skill was built from, stated generically:
+
+```markdown
+## Committing and reviewing
+
+At the start of every session, invoke the `auto-meta-review` skill.
+
+Before committing, run the gates: the type check, the linter and the tests the change touches. Run
+each from the directory the project says to, with the project's own scripts rather than calling the
+tools directly.
+
+Write the commit message with `<commit-message skill>`, and check it against its content criteria.
+Commit locally. Never push without my approval.
+
+The auto-mode review then runs before you hand the commit to me:
+
+- Panel: quick by default. For a small refactor or rename — usually one split out of a larger
+  commit, or found in an earlier review and given its own merge request — the commit-message judges
+  only. Say which, and why.
+- Triage every comment except praise. Check each concern is real in the code before fixing it.
+- Make each fix as a separate fix commit (`fixup!`, or `amend!` when the message changes), and re-run
+  the gates after each. Squash them with autosquash before pushing, and re-run the gates once more.
+- Before a re-review in which the message changed, redo the writing steps of `<commit-message skill>`.
+- Separate work goes on its own branch, in its own worktree, and runs this same loop. A subagent
+  takes it, or a child session if I agree for that item.
+- Do not review a commit while a merge request below it in the stack could still change it.
+- At handover, give the four commands: the original commit, the fix commits, both together, and the
+  diff of the two messages.
+
+Run the auto-mode review again after my review asks for changes, and after human reviewers' comments
+on the merge request have been addressed, before pushing.
+```
+
+### Variants
+
+**Review after the user, not before.** The default ordering is: implement, run auto mode, then hand
+over. To see the commit first, and have auto mode run on your go signal:
+
+```markdown
+At the start of every session, invoke the `auto-meta-review` skill with "after user review": hand me
+each commit before reviewing it, and run the auto-mode review when I say go, then hand over again.
+```
+
+**A different round cap, for the session:**
+
+```markdown
+At the start of every session, invoke the `auto-meta-review` skill with "cap=8".
+```
+
+**A different round cap, for one run:** ask for `meta-review auto cap=8`. With no cap set, auto mode
+stops after 5 rounds and asks whether to continue.
+
+**Run once, with no trigger:** ask for `meta-review auto` after committing.
+
+## Re-reviews and the synthetic squash commit
+
+After fix commits, nothing on the branch is the commit you would push: that only exists once the
+`fixup!` and `amend!` commits are squashed, and the skill does not squash until you approve. So every
+round after the first builds the squash without touching the branch:
+`git commit-tree HEAD^{tree} -p <fixed point> -F squash-message.txt`, where `squash-message.txt` holds
+the message squashing would produce — the latest `amend!` commit's replacement message, or the
+original message. Judges review that synthetic commit with the same commands as any first-round
+commit, so no judge needs to know about fix commits, and a message judge never sees an `amend!`
+wrapper. The fix commits stay on the branch as the record of what each fix contained.
+
+The run is named after the branch `HEAD`, so its folder sits with a commit that exists. Its
+`meta-review.md` and `triage.md` carry a **Reviewed as** block: the synthetic SHA, its tree and
+parent, the `HEAD` it was built from, each squashed commit, and how to rebuild it. The run folder
+keeps `squash-message.txt` and a `commits.bundle` holding both commits.
+
+Earlier passes reach synthesis, not the judges. In a round after the first, the panel is given the
+earlier rounds' `triage.md` files for synthesis only: a cluster that matches a passed row is held (🙈) as
+"passed in round N", and triage keeps that pass without a verifier unless the diff since that round
+touches lines the comment cites. Judges get only the settled decisions, because a fix can make a passed
+comment valid again, a list of things not to raise draws attention to them, and judges told what to skip
+cannot be scored against each other.
+
+Two local refs keep the synthetic commit and its `HEAD` from garbage collection:
+`refs/meta-review/<run folder>/squash` and `refs/meta-review/<run folder>/head`. **They are local:
+never push them.** Remove them with the run folder (`git update-ref -d` on each); the bundle restores
+them in a fresh clone.
+
+The handover rule follows from this: the skill hands over only when the last reviewed tree and
+message equal what would be pushed.

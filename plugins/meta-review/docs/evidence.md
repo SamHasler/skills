@@ -25,7 +25,7 @@ review command and a commit-message skill that the published skill cannot offer.
 - `blind-spots` is the one judge whose brief grows from run to run, so it was kept on although its
   measured detection rate was the lowest of the code judges.
 
-`outcome-summary.seed.md` in this folder holds the anonymised per-run figures, restricted to the
+[`outcome-summary.seed.md`](../skills/meta-review/data/outcome-summary.seed.md) in the skill's `data/` folder holds the anonymised per-run figures, restricted to the
 judges the published skill can offer.
 
 ## The prompt-judge comparison

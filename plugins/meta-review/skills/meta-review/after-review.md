@@ -150,7 +150,7 @@ afterwards.
 
 ### The `triage.md` format
 
-The file starts with YAML front matter ([`schema.md`](schema.md)), updated in the same edit as every
+The file starts with YAML front matter ([`run-files.md`](run-files.md)), updated in the same edit as every
 row added or changed: the disposition counts, one per comment by its latest row, the fix commits, the
 next round's folder once it exists, and `handed_over: true` once the handover is shown. Every string
 is double-quoted. Add and update rows; never delete one.
@@ -307,8 +307,8 @@ seen this exact code.
 commit message is followed by one round running the message group only, as above. When that round's
 fixes also change only the commit message, apply them as an `amend!` commit, record them in the
 round's `triage.md`, and hand over without another round. The handover says the last reword was not
-reviewed by a judge; the user approves every message before it is pushed. The README's design
-decisions give the measurements behind the rule. The exception covers the message only: when any fix
+reviewed by a judge; the user approves every message before it is pushed. The plugin's `docs/design-decisions.md`
+gives the measurements behind the rule. The exception covers the message only: when any fix
 since the last round that ran code judges changed a file, the next round is a full Quick round, as
 the paragraph above says.
 
@@ -463,7 +463,7 @@ to `remedies.md` in the run folder.
 
 Rows are sorted by cost per future run and numbered `L01`, `L02`, … in that order. Effectiveness is
 its own column: how much of the case the remedy would catch. The YAML front matter
-([`schema.md`](schema.md)) counts the rows by decision; update it in the same edit as any row's
+([`run-files.md`](run-files.md)) counts the rows by decision; update it in the same edit as any row's
 Decision.
 
 ```markdown

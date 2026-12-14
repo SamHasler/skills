@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Adds YAML front matter (../schema.md) to the files of meta-review runs written before the skill
+// Adds YAML front matter (../run-files.md) to the files of meta-review runs written before the skill
 // wrote it, built from each file's body. A value goes in only when the body states it in a form this
 // script parses exactly; every other field is null. A file that already has front matter is never
 // changed.

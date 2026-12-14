@@ -9,7 +9,7 @@
 //
 // rank and estimate print JSON on stdout. summary writes outcome-summary.md and prints what it wrote.
 //
-// Values that a run file's YAML front matter holds (../schema.md) are read from it first, and from the
+// Values that a run file's YAML front matter holds (../run-files.md) are read from it first, and from the
 // body for a file without it. The per-judge and per-cluster tables are always read from the body.
 //
 // --root     the review-artefact root that holds the run folders.
@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { tryFrontMatter } from './front-matter.mjs';
 
 const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SEED = path.join(SKILL_DIR, 'outcome-summary.seed.md');
+const SEED = path.join(SKILL_DIR, 'data', 'outcome-summary.seed.md');
 
 // Former names of judges, mapped to the current name. Figures are combined under the current name,
 // and the output counts the runs under a former name, since those were an earlier version.
@@ -144,7 +144,7 @@ const runIdOf = (dir) => path.basename(dir).replace(/^meta-review-/, '');
 // The diff a run reviewed: its id without the round number.
 const diffIdOf = (runId) => runId.replace(/-\d+$/, '');
 
-// A run file's front matter (../schema.md), or null when the file, or its front matter, is absent.
+// A run file's front matter (../run-files.md), or null when the file, or its front matter, is absent.
 function frontMatter(dir, file) {
   const p = path.join(dir, file);
   return fs.existsSync(p) ? tryFrontMatter(fs.readFileSync(p, 'utf8')) : null;

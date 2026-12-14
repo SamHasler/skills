@@ -105,7 +105,7 @@ Every file a run writes for scripts to read — `meta-review.md`, each judge fil
 `outcome.md` and `remedies.md` — starts with YAML front matter that repeats the values its body
 states, as ids, enumeration values, integers, SHAs, dates and booleans, never free text. The agent
 that writes a file's body writes its front matter, and a value not yet known is `null` until it is.
-[`schema.md`](schema.md) lists every field, who writes it and when, and points to a JSON Schema for
+[`run-files.md`](run-files.md) lists every field, who writes it and when, and points to a JSON Schema for
 each file.
 
 ## 1. Pin one SHA, and make it reachable
@@ -126,7 +126,7 @@ parentheses when there is a checkout: `**Meta-review:** 0.1.0 (abc1234, uncommit
 `**Meta-review:** 0.1.0 (abc1234)`. An installed copy has no checkout, so it reads
 `**Meta-review:** 0.1.0`. A plugin folder that is not a checkout, with no readable `plugin.json`, reads
 `**Meta-review:** unknown`. Front matter records the same line as `meta_review`
-([`schema.md`](schema.md)). Pass the line to the panel (step 4); the run's documents copy it
+([`run-files.md`](run-files.md)). Pass the line to the panel (step 4); the run's documents copy it
 ([`panel.md`](panel.md), [`synthesis.md`](synthesis.md), [`after-review.md`](after-review.md),
 [`outcome-labelling.md`](outcome-labelling.md)).
 
@@ -368,7 +368,7 @@ Classify each reviewer by reading its frontmatter, not by guessing from the name
 | Built-in      | listed as available, but no file in any directory above      | the cached brief, or a capture — see step 4 |
 | Prompt        | no skill at all — Blind spots, the one-concern prompts below | the prompt itself                           |
 
-For a built-in, look in the brief cache (see [`briefs/CAPTURE.md`](briefs/CAPTURE.md)) and report the
+For a built-in, look in the brief cache (see [`judges/capturing-a-built-in-brief.md`](judges/capturing-a-built-in-brief.md)) and report the
 cached path if a brief exists for the arguments the run uses.
 
 Name the kind in each row's Description in step 3, so the run list shows which judges need a
@@ -376,7 +376,7 @@ captured brief before they can run.
 
 A skill that reviews something _adjacent_ — a skill file, security — still counts: different
 yardstick, different findings. Add one as an extra row in step 3 when it applies, never as a standing
-part of the default panel. Examples are in [`known-review-skills.md`](known-review-skills.md).
+part of the default panel. Examples are in [`known-review-skills.md`](judges/known-review-skills.md).
 
 Reviewers to start from:
 
@@ -391,7 +391,7 @@ Two or more is a meta-review; one is just a review. Include `review-commit-messa
 exists — it cannot duplicate the others, so it is close to free signal.
 
 **If a listed skill is not installed**, say so once, offer its link from
-[`known-review-skills.md`](known-review-skills.md), and run the panel without it. Do not install it
+[`known-review-skills.md`](judges/known-review-skills.md), and run the panel without it. Do not install it
 unprompted, and do not block on the answer. Note its absence in the meta-review, so a thin panel is not
 later mistaken for a clean one.
 
@@ -406,7 +406,7 @@ The file is **content, not part of the skill**: its entries are specific to one 
 team's history, so it does not travel with the skill.
 
 - **If present**, spawn the Blind spots judge against it.
-- **If absent**, offer to copy this skill's template `blind-spots.md` to
+- **If absent**, offer to copy this skill's template `templates/blind-spots.md` to
   `<project-root>/.claude/meta-review/blind-spots.md`, then run this round without that judge — a fresh
   template has no entries to check. Never use another project's blind spots: entries that do not match
   the code produce confident all-clears.
@@ -414,7 +414,7 @@ team's history, so it does not travel with the skill.
 **Settled comments.** Look for `<project-root>/.claude/meta-review/settled.md` in the same way, or
 wherever the project keeps it. The file lists comment patterns that judges should stop raising: each
 entry gives the pattern, the repository's norm or reason, and the runs that passed it. Like
-`blind-spots.md` it is content for one repository, not part of the skill; the template `settled.md`
+`blind-spots.md` it is content for one repository, not part of the skill; the template `templates/settled.md`
 in this skill's folder shows the shape. Pass its path to every judge (step 4) and to synthesis
 (step 5). **If it is absent, carry on without it** and do not offer to create it: entries come only
 from the learning points of a settled run, with the user's approval.
@@ -434,7 +434,7 @@ comments prefixes."_:
   perspective? Categorise any feedback using conventional comments prefixes."
 
 Five more, added since, have not been compared the way the four above were (see
-[`evidence.md`](evidence.md)):
+the plugin's `docs/evidence.md`):
 
 - **commit-splitting** — "Could any part of this code review be split out into a separate, discrete
   commit? Categorise any feedback using conventional comments prefixes."
@@ -571,7 +571,7 @@ question still to come. Override any part of it in the same reply:
 - Upgrading the synthesis subagent specifically: "go but opus for synthesis"
 - ⏩ A reduced panel, the ⏩ rows: "quick". With no `quick.md` in the project, that is `code-review`,
   `cohesion` and `complexity`, plus `blind-spots` when the project has a `blind-spots.md`: a starting
-  point, not a measurement (see `evidence.md`). `blind-spots` checks the diff against what earlier
+  point, not a measurement (see the plugin's `docs/evidence.md`). `blind-spots` checks the diff against what earlier
   panels missed, so it is the one judge whose brief improves from run to run.
 
 Based on <N> outcome reports from <M> previous meta-reviews.

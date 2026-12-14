@@ -19,7 +19,7 @@ default bullet, and today's date.
 **The Quick default set** is the project's own, listed in `<project-root>/.claude/meta-review/quick.md`
 when the file exists. Otherwise it is the published default: `code-review`, `cohesion` and
 `complexity`, plus `blind-spots` when the project has `<project-root>/.claude/meta-review/blind-spots.md`.
-The published default is a starting point, not a measurement; [`evidence.md`](evidence.md) says where
+The published default is a starting point, not a measurement; the plugin's `docs/evidence.md` says where
 it came from. The script reads `quick.md` itself; `--default` overrides both.
 
 ## Run the script
@@ -41,7 +41,7 @@ working the ranking out by hand.
 1. **The local `outcome.md` files** under the artefact root, always.
 2. **The project's outcome summary**, `<project-root>/.claude/meta-review/outcome-summary.md`, when
    fewer than 3 local runs qualify (rule 5): its runs that are not also local are added.
-3. **The skill's seed**, [`outcome-summary.seed.md`](outcome-summary.seed.md), when the two together
+3. **The skill's seed**, [`data/outcome-summary.seed.md`](data/outcome-summary.seed.md), when the two together
    still give fewer than 3 qualifying runs: its runs are added too. The seed is anonymised and lists
    only the judges this skill can offer without another skill installed.
 
@@ -92,7 +92,7 @@ together.
    `J<n>-*.md` counts even if named differently (for example `blind-review-<SHA>-<N>`). A run is
    settled when its `outcome.md` reads `Status: settled` and has a per-judge table. Missing,
    `pending` and `abandoned` outcomes never count. The script reads a value from a file's front
-   matter ([`schema.md`](schema.md)) when it has one — the status, the date, the meta-review version,
+   matter ([`run-files.md`](run-files.md)) when it has one — the status, the date, the meta-review version,
    synthesis's tokens and the count of fixes no judge raised — and from the body otherwise. The tables
    are always read from the body.
 2. **Names.** Judges are grouped by general name. `check-commit-message` is the former name of
