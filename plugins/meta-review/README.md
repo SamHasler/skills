@@ -1,6 +1,16 @@
 # meta-review
 
-Runs several reviewers ("judges") over the same commit in parallel and stores each review verbatim. Use it to review the change, with every judge's comments merged into one list ordered by priority. Use it also to compare the judges, in a meta-review that shows which was worth its tokens. In auto mode it also triages every comment, makes fix commits and re-reviews until the reviewed tree and message are what would be pushed. Every document a run writes records the plugin version that made it, so runs made by different versions can be told apart. How it works, the settings and the design decisions: [`docs/how-it-works.md`](docs/how-it-works.md).
+Reviews a commit with several reviewers ("judges") at once, and gives you one list of their comments. It:
+
+- finds the review skills you have installed, and runs them beside built-in or custom prompts ([choosing the judges](docs/how-it-works.md#2-pick-your-judges-documents-and-model));
+- runs every judge concurrently, on the same pinned commit ([the panel](docs/how-it-works.md#3-the-panel-runs));
+- merges their comments into one deduplicated list, in priority order ([what a run produces](docs/how-it-works.md#what-a-run-produces));
+- lets you change each judge's model, and compare one judge under different models ([comparing models](docs/choosing-judges.md#comparing-a-judge-under-different-models));
+- tracks which comments were acted on, to score each judge's value for its tokens and guide which judges are recommended, or chosen in auto mode ([outcome labelling](docs/learning-from-runs.md#outcome-labelling), [run history](docs/choosing-judges.md#quick-selection-and-run-history));
+- keeps project files, so that trade-offs already settled are not raised again and the project's repeated blind spots are checked ([blind spots](docs/learning-from-runs.md#creating-your-repos-blind-spots-file), [settled comments](docs/learning-from-runs.md#recording-settled-comments));
+- offers an auto mode that triages the comments, makes fixes and re-reviews until the branch is ready to push ([auto mode](docs/auto-mode.md)).
+
+Every document a run writes records the plugin version that made it, so runs made by different versions can be told apart.
 
 <!-- toc-depth: 2 -->
 
