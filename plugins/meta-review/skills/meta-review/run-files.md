@@ -174,6 +174,11 @@ adds the `support[]` entries for the panel, search and recorder subagents, and u
 | `comments.passed_in_earlier_round` | count                | 🙈 clusters held as "passed in round N"                                                                                                                        |
 | `documents`                        | list of strings      | the files written this run, from the "Documents produced" table                                                                                                |
 
+The `run.*` fields are the run name's parts, not the run name itself: none of them holds the
+`— round <N>` suffix that a run in auto mode adds to its run name (`SKILL.md` step 1). `run.round`
+holds the round number, and `run.folder` never carries the suffix. Read the fields from the run
+folder's name, which has no suffix, and accept an older run name without one.
+
 ## `J<n>-*.md`
 
 The judge writes the block when it writes its review, from the values its prompt gives it, and

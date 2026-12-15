@@ -31,7 +31,7 @@
       "minimum": 0
     },
     "folder": {
-      "description": "A run folder's name, without its path.",
+      "description": "A run folder's name, without its path. The name never includes the run name's auto-mode round suffix; the round number is the final segment.",
       "type": "string",
       "pattern": "^meta-review-[A-Za-z0-9._-]+-\\d+$"
     },
