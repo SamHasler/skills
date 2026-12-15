@@ -174,15 +174,26 @@ built from. Take `<SLUG>` from the branch the commit is on (the branch the reque
 4. With no branch, or several branches that give different slugs, leave the slug for the user to give
    in step 3.
 
-The **run folder** is the run name made safe for a path, prefixed `meta-review-` and suffixed with
-the round number `<N>`: `meta-review-<TICKET>-<slug>-<SHA>-<N>`, for example
-`meta-review-PROJ-123-mr2-b-abc1234def-1`. The ticket keeps its case; the slug is lower case with
-hyphens. With no ticket: `meta-review-<slug>-<SHA>-<N>`. Earlier runs may still be in the older form
-`meta-review-<SHA>-<N>`. Run folders go under the artefact root ("Settings").
+In auto mode, the run name ends with a space, an em dash, another space and `round <N>`, where
+`<N>` is the round number from 1 up to the round cap: `<TICKET> — <SLUG> — <SHA> — round <N>`, for
+example `PROJ-123 — MR2 B — abc1234def — round 1`, and `PROJ-123 — MR2 B — def5678abc — round 2` in
+the next round. A multi-round run's handover shows one comment table per round, each under a
+`# Meta Review Summary — <RUN_NAME>` heading, and the SHA alone does not tell the rounds apart.
+The suffix goes on the form without a slug or without a ticket too: `<TICKET> — <SHA> — round <N>`,
+`<SLUG> — <SHA> — round <N>`. A run not in auto mode keeps the forms above, with no suffix. Earlier
+runs, named before the suffix existed, have none either, so anything that reads a run name back
+accepts both.
+
+The **run folder** is the run name, without any `round` suffix, made safe for a path, prefixed
+`meta-review-` and suffixed with the round number `<N>`: `meta-review-<TICKET>-<slug>-<SHA>-<N>`,
+for example `meta-review-PROJ-123-mr2-b-abc1234def-1`. The ticket keeps its case; the slug is lower
+case with hyphens. With no ticket: `meta-review-<slug>-<SHA>-<N>`. Earlier runs may still be in the
+older form `meta-review-<SHA>-<N>`. Run folders go under the artefact root ("Settings").
 
 Step 3's confirmation question shows the run name on its first line, above the Judges table, so the
 user can correct it before any judge runs. In auto mode the name appears in the round block (see
-[`after-review.md`](after-review.md)) and the user corrects it at handover. The name then goes into
+[`after-review.md`](after-review.md); its first line leaves the `round` suffix off, because the line
+already starts with the round number) and the user corrects it at handover. The name then goes into
 every judge file's title, the synthesis brief and outcome labelling.
 
 **If the branch has moved on since the commit was reviewed** — a later amend, a rebase — do not
@@ -502,7 +513,8 @@ With no figures from any source, leave the section out. When the user's reply ch
 run `estimate` again for the confirmed run and give the figure in the read-back.
 
 ```markdown
-**Run:** <RUN_NAME>, from step 1, for example `PROJ-123 — MR2 B — abc1234def` (folder
+**Run:** <RUN_NAME>, from step 1, for example `PROJ-123 — MR2 B — abc1234def` (a run in auto mode
+ends with a space and `— round <N>` as well; folder
 `meta-review-PROJ-123-mr2-b-abc1234def-<N>`) — or "<TICKET> — ? — <SHA>: what should this run be
 called?" when step 1 found no slug to use
 
@@ -685,8 +697,8 @@ dispatching it (in a later round, in the round block's Panel line; see
   where a tool reports the account's usage limits, a later round can wait first, until its cost fits
   the pace of the limits: `after-review.md` "Throttling against usage limits".
 - **Documents:** `S1` and `S2`, grouped by priority. **Synthesis model:** `standard`.
-- **Run name:** as step 1 proposes it. With no slug to use, name the run by ticket and SHA; the
-  user corrects it at handover.
+- **Run name:** as step 1 proposes it, ending with `— round <N>` for the round. With no slug to use,
+  name the run by ticket and SHA; the user corrects it at handover.
 - Optional and linting judges are never chosen in auto mode unless the user's instructions name them.
 
 ## 4. Check the run folder, then dispatch the panel
@@ -878,8 +890,8 @@ runs may be named in one request. For each named run folder:
    - **No host CLI:** the labelling agent uses the git search in [`outcome-labelling.md`](outcome-labelling.md).
 3. Dispatch one `standard`-tier labelling agent per approved run (model from "Models"), all in one
    message, each given its folder path, the `**Meta-review:**` line for the plugin running now (read as
-   step 1 describes), its run name (from its `meta-review.md` title, or worked out
-   as step 1 does), today's date, any landing point, and any defect the user says was found after the
+   step 1 describes), its run name (from its `meta-review.md` title, with any `— round <N>` suffix, or worked out
+   as step 1 does; a run from before the suffix has none), today's date, any landing point, and any defect the user says was found after the
    change landed, and told to read [`outcome-labelling.md`](outcome-labelling.md) itself. A labelling
    run that fails only means that run is not counted.
 

@@ -406,9 +406,10 @@ position is the round's, word for word, and the first-crossing line when it was 
 changes the line names the judges only. A judge that exploration brought back, or a floor kept, is
 named as such. The recorder writes the line into the Rounds section of `triage.md` like the others.
 
-The first line is the round number, the cap and the run name. The Result link is a chat link to the
-round's `triage.md`. 🔁 marks a round block wherever it appears; the marker is this skill's own
-convention.
+The first line is the round number, the cap and the run name, without the `— round <N>` suffix that
+auto mode adds to the run name elsewhere: the line already starts with the round number, so do not
+add the suffix here. The Result link is a chat link to the round's `triage.md`. 🔁 marks a round
+block wherever it appears; the marker is this skill's own convention.
 
 ### What the round block records
 

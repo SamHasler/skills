@@ -48,9 +48,11 @@ the branch name, without your user prefix and the ticket prefix. If your branche
 request slug such as `mr2-b`, it is shown as `MR2 B`; the convention is optional. A branch with no
 such slug adds its short description only when the ticket already has more than one branch, or an
 earlier run was made from a different branch; otherwise the name is the ticket and SHA. With no
-ticket, the slug is the short description. The run folder is the name made safe for a path, with the
-round number added: `meta-review-PROJ-123-mr2-b-abc1234def-1`. The first line of the confirmation
-question shows the proposed name for you to correct. Folders from before this scheme, named
+ticket, the slug is the short description. The run folder is the name made safe for a path, with the round number added:
+`meta-review-PROJ-123-mr2-b-abc1234def-1`. The first line of the confirmation question shows the
+proposed name for you to correct. In auto mode the name ends with a space, an em dash and `round
+<N>` (`PROJ-123 — MR2 B — abc1234def — round 1`), so the comment tables of a multi-round run have
+different headings; the folder name is unchanged. Folders from before this scheme, named
 `meta-review-<SHA>-<N>`, still count as runs.
 
 Before any judge is dispatched, the skill writes a probe file into the run folder with the Write

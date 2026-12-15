@@ -10,7 +10,8 @@ contents unless it opens it directly; that separation is the point of having spl
 
 The brief you were given should carry: the `**Meta-review:**` version line, the run name (`<TICKET> — <SLUG> — <SHA>`, for example
 `PROJ-123 — MR2 B — abc1234def`; `<TICKET> — <SHA>` when the run has no slug; or `<SLUG> — <SHA>` with
-no ticket), the run's folder
+no ticket; in auto mode each form ends with a space and `— round <N>`, for example
+`PROJ-123 — MR2 B — abc1234def — round 1`), the run's folder
 (`<artefact root>/…/meta-review-<TICKET>-<slug>-<SHA>-<N>/`, the run name made safe for a path), every
 judge file in it, the decisions made before synthesis with who made each (panel changes among them),
 the panel changes as entries for `panel_changes`, in a round after the first
@@ -86,7 +87,7 @@ other document you write: outcome labelling reads the cluster and spend tables f
 **Title every document with the run name**: its first line is `# <Document> — <RUN_NAME>`, for
 example `# Aggregate by priority — PROJ-123 — MR2 B — abc1234def`. One ticket is often several
 commits and merge requests, so the ticket and SHA alone do not say which piece of work a document
-is about.
+is about. Use the run name exactly as the brief gives it, including any `— round <N>` suffix.
 
 **Every name of another document is a link**, in every document you write: the other summary
 documents, judge files, `outcome.md`, `blind-spots.md`, `settled.md`, a judge's brief or a skill's `SKILL.md`. The
