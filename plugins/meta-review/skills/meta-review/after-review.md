@@ -257,12 +257,14 @@ instructions or the project name, run the way they say. A gate that fails becaus
 before anything else; if it still fails and the fix cannot be reverted cleanly, that is an
 interruption (section 5).
 
-**Squash only after the handover is approved**, immediately before pushing:
+**The user squashes and pushes by default.** The session leaves the fix commits on the branch and
+hands over. When the user's standing instructions ask the session to squash and push, for example
+once the user approves the handover, do it immediately before pushing:
 `git rebase --autosquash <fixed point>` (git 2.44 or later; on an older git,
 `git -c sequence.editor=: rebase -i --autosquash <fixed point>`). Then confirm the squashed commit is
 what the last round reviewed: `git diff <last synthetic sha> HEAD` prints nothing, and
-`git log -1 --format=%B HEAD` matches the last round's `squash-message.txt`. Re-run the gates, and
-record the squashed SHA as the Pushed SHA once the user's push has happened.
+`git log -1 --format=%B HEAD` matches the last round's `squash-message.txt`. Re-run the gates. Record
+the squashed SHA as the Pushed SHA once the push has happened, whoever made it.
 
 ## 4. Rounds
 
@@ -517,21 +519,17 @@ interruption needs the user. The handover holds, in this order:
 5. **A Quick panel to save**, once per session: when the project has no `quick.md` and the user's
    instructions had auto mode run a Quick panel other than the default, offer to save that panel as
    `quick.md` (`SKILL.md` step 3).
-6. **Four commands**, in fenced blocks:
-
-   ```bash
-   git show <original sha>                                       # the original commit
-   git log -p <original sha>..HEAD                               # the fix commits
-   git show <last synthetic sha>                                 # both together, as they would be pushed
-   git diff --no-index --word-diff <original message file> <run folder>/squash-message.txt   # the two messages
-   ```
-
-   Save the original message (`git log -1 --format=%B <original sha>`) to the run folder for the
-   last command. With no message change, leave the last command out and say so.
-
-7. **What is asked**: approval to squash and push, or the decision an interruption needs. After a
-   second message-only round (section 4), say here that the last reword was not reviewed by a judge.
+6. **What is asked**: when the run is finished, say that the commit is ready to push, with the
+   branch, the SHA of the last synthetic squash commit, and the merge request or pull request (or
+   the run name's slug when there is none). Then ask the user to say when the push is done, unless
+   something else records the Pushed SHA, so the session can record it and propose outcome
+   labelling. Do not ask for approval to squash and push, and do not offer to. When an interruption needs a decision, ask for that decision. After a second
+   message-only round (section 4), say here that the last reword was not reviewed by a judge.
 
 Each answer the user gives at the handover goes to the recorder as a row for the round's `triage.md`
-(section 2). After the user approves, squash and push as section 3 says, have the recorder update
-each `triage.md` header's Pushed SHA and commit cells, and propose outcome labelling as `SKILL.md` step 6 does for the user's own commit.
+(section 2). The user squashes and pushes. When the user says the push is done, giving or implying the
+pushed SHA, have the recorder update each `triage.md` header's Pushed SHA and commit cells, and
+propose outcome labelling as `SKILL.md` step 6 does for the user's own commit. A Pushed SHA cell
+that already holds a SHA was recorded by something else: leave it as it is, and treat the push as
+recorded. When the user's
+standing instructions ask the session to squash and push, do so as section 3 says once they are met.

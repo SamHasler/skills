@@ -39,8 +39,8 @@ separate work, is given its model from the tier table in `meta-review`'s `SKILL.
 ## What stays with the session
 
 The gates, the commit and its message follow the user's own instructions and commit-message skill:
-`meta-review` in auto mode starts from an existing commit. Pushing still needs the user's approval
-at handover.
+`meta-review` in auto mode starts from an existing commit. The user squashes and pushes after the
+handover.
 
 When the trigger fires but the commit could still change — another commit below it in a stack whose
 merge request is still open, for example — wait, and say why.

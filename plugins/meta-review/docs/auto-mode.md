@@ -37,10 +37,15 @@ following [`after-review.md`](../skills/meta-review/after-review.md):
 - The main session asks you nothing until the handover, except when the run folder cannot be written, the round cap
   is reached, a fix would change behaviour beyond what a comment asked for, a gate still fails
   after a fix that cannot be reverted cleanly, or a pause would last more than 5 hours.
-- The handover shows the comment table, your questions, any separate work, proposals for cheaper
-  checks (the Learning table, from `remedies.md`), and four commands to view the original commit, the
-  fix commits, both together as they would be pushed, and the change to the message. Squashing and
-  pushing wait for your approval. Your answers at the handover are recorded in `triage.md`.
+- The handover shows the comment table, your questions, any separate work and proposals for cheaper
+  checks (the Learning table, from `remedies.md`). It ends by saying the commit is ready to push,
+  with the branch, the SHA of the last synthetic squash commit, and the merge request or pull
+  request, and asks you to say when the push is done, unless something else records the pushed SHA
+  in `triage.md`. The session does not ask for approval to
+  squash and push: you squash and push. When you say the push is done, the session records the pushed SHA in each `triage.md` and proposes outcome
+  labelling. Your answers at the handover are recorded in `triage.md`. The
+  [standing instruction examples](#variants) can restore the approval question or add commands for
+  reviewing the change.
 
 Comment numbers in `triage.md`, `remedies.md` and `outcome.md` are links to the comment in the
 aggregate, through an anchor synthesis writes above each heading.
@@ -108,13 +113,11 @@ The auto-mode review then runs before you hand the commit to me:
   only. Say which, and why.
 - Triage every comment except praise. Check each concern is real in the code before fixing it.
 - Make each fix as a separate fix commit (`fixup!`, or `amend!` when the message changes), and re-run
-  the gates after each. Squash them with autosquash before pushing, and re-run the gates once more.
+  the gates after each. I squash them with autosquash before pushing.
 - Before a re-review in which the message changed, redo the writing steps of `<commit-message skill>`.
 - Separate work goes on its own branch, in its own worktree, and runs this same loop. A subagent
   takes it, or a child session if I agree for that item.
 - Do not review a commit while a merge request below it in the stack could still change it.
-- At handover, give the four commands: the original commit, the fix commits, both together, and the
-  diff of the two messages.
 
 Run the auto-mode review again after my review asks for changes, and after human reviewers' comments
 on the merge request have been addressed, before pushing.
@@ -141,10 +144,38 @@ stops after 5 rounds and asks whether to continue.
 
 **Run once, with no trigger:** ask for `meta-review auto` after committing.
 
+**Squash and push on approval.** The default handover says the commit is ready to push and leaves
+the squash and push to you. To have the handover ask for approval instead:
+
+```markdown
+At handover, ask me to approve squashing and pushing. When I approve, squash the fix commits with
+autosquash, re-run the gates, and push.
+```
+
+The instruction restores the earlier behaviour: the session squashes and pushes only after you
+approve, then records the pushed SHA.
+
+**Show the commands for reviewing the change.** The default handover gives no git commands. To have
+it show four:
+
+```markdown
+At handover, give these four commands in fenced blocks, and save the original commit message to the
+run folder for the last one:
+
+- `git show <original sha>`
+- `git log -p <original sha>..HEAD`
+- `git show <last synthetic sha>`
+- `git diff --no-index --word-diff <original message file> <run folder>/squash-message.txt`
+```
+
+The instruction shows the original commit, the fix commits, both together as they would be pushed,
+and the word diff of the two messages. Add "leave out the last command when the message did not
+change" if you do not want a diff of identical files.
+
 ## Re-reviews and the synthetic squash commit
 
 After fix commits, nothing on the branch is the commit you would push: that only exists once the
-`fixup!` and `amend!` commits are squashed, and the skill does not squash until you approve. So every
+`fixup!` and `amend!` commits are squashed, and the skill leaves the squash to you. So every
 round after the first builds the squash without touching the branch:
 `git commit-tree HEAD^{tree} -p <fixed point> -F squash-message.txt`, where `squash-message.txt` holds
 the message squashing would produce — the latest `amend!` commit's replacement message, or the
