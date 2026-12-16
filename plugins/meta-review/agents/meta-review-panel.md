@@ -1,6 +1,6 @@
 ---
 name: meta-review-panel
-description: Runs one round of a meta-review panel for a pinned commit — judge scoring in auto mode, the judges in parallel, the transcript checks and synthesis — by reading the meta-review skill's panel.md, and returns the run folder, the document paths, one line of counts and synthesis's reply. Dispatched only by the meta-review skill, one fresh subagent per round; not for general use.
+description: Runs one round of a meta-review panel for a pinned commit — judge scoring in the first quick round of an auto run, the judges in parallel, the transcript checks and synthesis — by reading the meta-review skill's panel.md, and returns the run folder, the document paths, one line of counts and synthesis's reply. Dispatched only by the meta-review skill, one fresh subagent per round; not for general use.
 disallowedTools: Skill, AskUserQuestion, SendMessage, EnterWorktree, ExitWorktree, Artifact, mcp__*
 ---
 
@@ -20,7 +20,7 @@ remember from elsewhere: the files on disk are the current version, and reading 
 why you exist.
 
 Start every judge with `subagent_type: meta-review:meta-review-judge`, in parallel within a model tier, as
-`panel.md` says. Start the scoring and synthesis subagents with the agent types `panel.md` names.
+`panel.md` says. Start the synthesis subagent with the agent type `panel.md` names; you run judge scoring yourself.
 Name the model in every Agent call, from the tier table in the skill's `SKILL.md` ("Models"): a call
 without one may be refused.
 

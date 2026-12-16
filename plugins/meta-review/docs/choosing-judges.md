@@ -41,9 +41,11 @@ The confirmation question marks the Quick set with ⏩, in its own column of the
 the "quick" reply line, and estimates the cost of "go" and "quick" from earlier runs: typical (the sum
 of each judge's median tokens per run) and high (the sum of the 90th percentiles).
 
-History adds to the set but never removes from it. At the start of each run a light-tier subagent
-follows [`judge-scoring.md`](../skills/meta-review/judge-scoring.md) and runs [`scripts/score-judges.mjs`](../skills/meta-review/scripts/score-judges.mjs), which
-does all the arithmetic. The script reads the settled `outcome.md` files already on disk, dispatches nothing,
+History adds to the set but never removes from it. At the start of each run, whoever is already
+running follows [`judge-scoring.md`](../skills/meta-review/judge-scoring.md) and runs [`scripts/score-judges.mjs`](../skills/meta-review/scripts/score-judges.mjs), which
+does all the arithmetic: the search subagent in manual mode, the panel subagent in the first quick round of an auto
+run, with no separate scoring subagent. Later rounds of an auto run reuse its result, saved as
+`scoring.json` in its run folder. The script reads the settled `outcome.md` files already on disk, dispatches nothing,
 and ranks judges by credited fixes per 100k tokens (a fixed cluster raised by k judges credits each
 1/k), over runs whose panel went beyond the default set. A judge needs at least two such runs to be
 ranked. Up to three of the top-ranked judges not already in the default set are added to it. When

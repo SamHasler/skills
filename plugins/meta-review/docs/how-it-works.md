@@ -142,9 +142,11 @@ commit-message judges alone for a small refactor or rename) and says which and w
 ### 3. The panel runs
 
 Once the run folder is known to be writable, the main session hands the run to one
-`meta-review:meta-review-panel` subagent. The panel runs judge scoring in auto mode, starts the judges as
+`meta-review:meta-review-panel` subagent. The panel scores the judges in the first quick round of an auto run, starts the judges as
 `meta-review:meta-review-judge` subagents in parallel, checks each judge's transcript, and starts one synthesis
-subagent to write the documents. The panel returns only the run folder, the paths of `meta-review.md` and
+subagent to write the documents. A round in which every judge is in the `message` group gets a
+shorter synthesis method, [`synthesis-message.md`](../skills/meta-review/synthesis-message.md), and
+writes the same files. The panel returns only the run folder, the paths of `meta-review.md` and
 the aggregate, a line of counts and synthesis's report. The main session saves the report as
 `report.md` in the run folder and posts it from there. Claude Code: a subagent's Write of a file
 named `report.md` or `summary.md` is refused, which is why the main session writes it. A fresh panel

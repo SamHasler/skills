@@ -1,0 +1,5 @@
+---
+"meta-review": minor
+---
+
+Each round of a meta-review spends fewer tokens on work other than the judges. Judge scoring now runs once per auto-mode run, in the first round that runs the Quick panel (usually round 1), and the panel saves its output as `scoring.json` in that round's run folder for later quick rounds to reuse, so the Quick panel of a later round no longer scores again. No subagent does the scoring any more: the panel subagent in auto mode, and the search subagent in manual mode, run `scripts/score-judges.mjs` themselves and read its JSON, following the rules in `judge-scoring.md`, so the run files no longer record a `judge-scoring` support row (older runs with the row are still read). A round in which every judge is in the `message` group and the documents are `S1` and `S2` now reads a new, shorter file, `synthesis-message.md`, in place of `synthesis.md`; it writes the same `meta-review.md` and aggregate in the same form. Which judges run in each round does not change.

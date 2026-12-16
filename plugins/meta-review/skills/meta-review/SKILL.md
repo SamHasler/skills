@@ -81,7 +81,7 @@ harness, or a newer model line, needs its own mapping: work the tiers out afresh
 the Claude Code column. Keep the tier next to each name in your own notes, because files record it
 (see "Recording the model" in [`panel.md`](panel.md)).
 
-**Every agent dispatch names its model**, including the support agents: the search, scoring, panel,
+**Every agent dispatch names its model**, including the support agents: the search, panel,
 judge, synthesis, verifier, recorder and labelling agents. Claude Code: pass the Claude Code column's value as
 the Agent tool's `model`; some configurations refuse a dispatch without one. Elsewhere, use the
 harness's own way of choosing a subagent's model, or note that it has none.
@@ -329,13 +329,13 @@ under `maybeRepository` may be meant for the repository under review, so it is n
 
 The main thread builds step 3's table from those rows alone and reads no skill file in this step.
 
-**Run history, in parallel with the search.** In the same message as the search subagent, the main
-thread starts one `light`-tier scoring subagent (model from "Models"), told to read
-[`judge-scoring.md`](judge-scoring.md) itself and given the artefact root ("Settings"), the project
-root, the current run folder, the Quick default bullet from step 3 and today's date. The subagent runs
-[`scripts/score-judges.mjs`](scripts/score-judges.mjs), which reads the settled `outcome.md` files
-already on disk, and the project's `outcome-summary.md` or the skill's seed when those are few. The
-subagent dispatches nothing, requests nothing and changes nothing, and returns the Quick bullet, the Quick set's
+**Run history, by the same subagent.** No separate scoring subagent runs. The search subagent also
+scores the judges: its brief tells it to read [`judge-scoring.md`](judge-scoring.md) itself, and gives
+it the artefact root ("Settings"), the project root, the current run folder, the Quick default bullet
+from step 3 and today's date. It runs [`scripts/score-judges.mjs`](scripts/score-judges.mjs), which
+reads the settled `outcome.md` files already on disk, and the project's `outcome-summary.md` or the
+skill's seed when those are few. The scoring dispatches nothing, requests nothing and changes
+nothing, and the subagent returns, after the search rows, the Quick bullet, the Quick set's
 cost estimate, two counts — the settled outcome reports found, and the previous meta-review runs
 found — and where the figures came from. Both counts, and the outcome reports ranked, cover the same
 scope: every run folder under the root, across all tickets, other than the current one. Run folders
@@ -343,9 +343,9 @@ are `meta-review-<TICKET>-<slug>-<SHA>-<N>/`, or the older `meta-review-<SHA>-<N
 contains judge files `J<n>-*.md` counts as a run even if named differently. If no earlier run folder
 exists, the script still ranks from the summary or the seed, and both counts are 0.
 
-**In auto mode, skip the scoring subagent here.** With no question to show, the counts and estimates
-have no reader in the main session; the panel subagent runs scoring itself when the chosen panel is
-"quick" ([`panel.md`](panel.md)). A later round in the same session may reuse the search rows from
+**In auto mode, skip scoring here.** With no question to show, the counts and estimates have no
+reader in the main session; the panel subagent runs scoring itself in the first round whose chosen panel
+is "quick", and later rounds reuse that result ([`panel.md`](panel.md)). A later round in the same session may reuse the search rows from
 the first round instead of searching again.
 
 **The subagent's brief.** Enumerate what is actually available:
@@ -483,7 +483,7 @@ which path. Its row stays: the user decides whether to run it.
 The `Quick` column shows the set after the drop rules below have run, so a dropped judge has no ⏩.
 The ⏩ in the Quick bullet ties the bullet to the column.
 
-**Estimated cost.** The Quick row comes from the scoring subagent's estimate. For the "go" row, once the
+**Estimated cost.** The Quick row comes from the scoring's estimate. For the "go" row, once the
 search has returned, run
 `node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/score-judges.mjs estimate --root <artefact root> --judges <the ✅ judges>`
 and copy its `typical`, `high`, `tooFew` and `biggestSpread`. Do not work either figure out by hand.
@@ -583,8 +583,8 @@ Based on <N> outcome reports from <M> previous meta-reviews.
 synthesis model are the same as for "go", and `S1` stays because outcome labelling of later
 runs reads it. The Quick default comes from `<project-root>/.claude/meta-review/quick.md` when the
 project has one, and replaces the published default in the fence above; otherwise the bullet in the
-fence is the default. The scoring subagent (step 2) only adds to it: its bullet is the default plus up
-to three history-ranked judges with their figures. Show the subagent's bullet text in place of the
+fence is the default. Scoring (step 2) only adds to it: its bullet is the default plus up
+to three history-ranked judges with their figures. Show the scoring's bullet text in place of the
 default bullet.
 
 `quick.md` has a fixed form, so the scoring script can read it:
@@ -606,7 +606,7 @@ offer again in the same session. In auto mode the offer is made at handover inst
 [`after-review.md`](after-review.md)).
 
 **Provenance.** Directly after the Quick bullet in the user-facing question, add exactly one
-sentence built from the subagent's two counts: "Based on 5 outcome reports from 9 previous
+sentence built from the scoring's two counts: "Based on 5 outcome reports from 9 previous
 meta-reviews." With no outcome reports: "No outcome reports yet from 9 previous meta-reviews, so
 this is the default set." When the figures came wholly or partly from the project's
 `outcome-summary.md` or the skill's seed, add that to the sentence: "Based on 2 outcome reports from
@@ -622,7 +622,7 @@ Then apply these rules to whichever set is shown:
 Quick does not backfill. When these rules drop a judge, Quick runs whatever remains and does not add
 another judge to replace it. The read-back names each dropped judge and the rule that dropped it.
 
-Wait for the search subagent and the scoring subagent (or their failure) before showing the question.
+Wait for the search subagent, which also scores (or its failure), before showing the question.
 
 Every document flags an outright disagreement inline — `**J1 and J2 disagree**`, directly under the
 cluster heading. `S4` pulls just those clusters out as a standalone document; it does not gate the
@@ -659,7 +659,8 @@ The main session chooses, with no question, and states the panel and the reason 
 dispatching it (in a later round, in the round block's Panel line; see
 [`after-review.md`](after-review.md)):
 
-- **First round:** "quick", unless the user's instructions say otherwise. A small refactor or rename
+- **First round:** "quick", unless the user's instructions say otherwise. Judge scoring runs in the first quick round
+  only; later rounds reuse its result (`panel.md`). A small refactor or rename
   — usually one split out of a larger commit, or found in an earlier review and given its own merge
   request — gets the `message` group only. Say which, and why.
 - **Later rounds:** as `after-review.md` "Rounds" says. The final round — at the cap, or the round
@@ -713,7 +714,7 @@ read [`panel.md`](panel.md) in this skill's folder and follow it, and give it:
   documents, and each settled decision passed. "Who" is one of: the user, the main session with
   your own model and version as your system information names them (`main session (Opus 5.5)`),
   judge scoring, synthesis;
-- in auto mode, the artefact root, the project root and today's date, for judge scoring;
+- in auto mode, the artefact root, the project root and today's date, for judge scoring in the first quick round;
 - the J numbers already in the run folder, when judges are being appended to an earlier run.
 
 The panel shows nothing while it runs. In manual mode, end the turn while it runs only if nothing
@@ -733,7 +734,7 @@ the user at once: it means the judge agent definition did not take effect.
 ## 5. What the panel does
 
 For reference only; the main session does not carry this out. The panel subagent runs judge scoring
-in auto mode, then the judges as subagents in parallel by model tier, a diff and transcript check on
+in round 1 of an auto run, then the judges as subagents in parallel by model tier, a diff and transcript check on
 each, and one synthesis subagent that writes the chosen documents and replies with the report the
 panel passes back. The method is in [`panel.md`](panel.md) and [`synthesis.md`](synthesis.md).
 Keeping it in a subagent keeps the judge files, the transcript checks and the synthesis method out of

@@ -288,6 +288,11 @@ commits. The run name and run folder use the branch `HEAD`, the latest fix commi
 - plus any judge from the previous round the session judges worth re-running, from the size of the
   fix and how that judge did last round. Say which and why in the round block's Panel line.
 
+Judge scoring (`judge-scoring.md`) runs once per run, in the first round that runs the Quick panel
+(usually round 1). A later quick round takes its judges from the earliest `scoring.json` of the
+earlier rounds, and the re-review panel rule above does not
+change ([`panel.md`](panel.md) "Judge scoring").
+
 **Earlier rounds' passes go to synthesis, not to judges.** In a round after the first, the main session
 gives the panel the paths of the earlier rounds' `triage.md` files, and the panel passes them to
 synthesis only. Judges still get the settled decisions (the passes that rest on a written decision), as

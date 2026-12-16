@@ -1,6 +1,7 @@
 # Design decisions
 
 - [What runs in subagents](#what-runs-in-subagents)
+- [What the support work costs](#what-the-support-work-costs)
 - [What stays in the main session](#what-stays-in-the-main-session)
 - [Why child sessions are optional](#why-child-sessions-are-optional)
 - [Why a recorder writes the run files](#why-a-recorder-writes-the-run-files)
@@ -12,13 +13,31 @@
 
 ## What runs in subagents
 
-Judge scoring, every judge, synthesis, the triage verifiers, the recorder and the panel that runs the
-judges are subagents. The reason is the main session's context: judge files, transcript checks, the scoring
-rules, the synthesis method and the code each comment cites would otherwise fill it on every round.
+Every judge, synthesis, the triage verifiers, the recorder and the panel that runs the
+judges are subagents. The reason is the main session's context: judge files, transcript checks, the
+synthesis method and the code each comment cites would otherwise fill it on every round.
 The main session sees only what it needs to act on — the run folder, two document paths, a line of
 counts, the report and each verifier's verdict. The panel is a fresh subagent each round for a second
 reason: it reads the skill's files from disk every time, so a later round cannot run from an
 out-of-date copy of the instructions loaded for an earlier one.
+
+## What the support work costs
+
+Over one month of one user's runs, 36% of the recorded tokens went to synthesis and judge scoring
+rather than to the judges, so three rules keep that cost down without changing which judges run:
+
+- **Judge scoring runs once per auto-mode run, in the first quick round.** The history it scores is the settled
+  runs on disk, which does not change during a run, so later rounds read the earliest `scoring.json`
+  instead of scoring again.
+- **No subagent scores.** The panel subagent, or the search subagent in manual mode, runs
+  `score-judges.mjs` itself and reads its JSON. A scoring subagent spent about 100k tokens reading
+  [`judge-scoring.md`](../skills/meta-review/judge-scoring.md), running the script and writing up
+  the result. The file now describes the rules and the output form, for whoever runs the script.
+  The panel's own tokens are not in the spend table, so the run files record no scoring row.
+- **A round of message judges alone has a short synthesis method.**
+  [`synthesis-message.md`](../skills/meta-review/synthesis-message.md) holds what such a round
+  needs and writes the same two files as [`synthesis.md`](../skills/meta-review/synthesis.md). A
+  round with any other judge, or any other document, reads `synthesis.md`.
 
 ## What stays in the main session
 
@@ -111,9 +130,10 @@ synthesis document calling a comment "verified" is not the check; a verifier ver
 | [`skills/meta-review/SKILL.md`](../skills/meta-review/SKILL.md)                             | the main session               | The skill's steps from pinning a commit to the report, the models table and the judge lists.           |
 | [`skills/auto-meta-review/SKILL.md`](../skills/auto-meta-review/SKILL.md)                   | the main session               | The standing trigger that runs `meta-review` in auto mode.                                             |
 | [`skills/meta-review/after-review.md`](../skills/meta-review/after-review.md)               | the main session, the recorder | Triage, fixes, re-reviews and the handover, and the formats of `triage.md` and `remedies.md`.          |
-| [`skills/meta-review/panel.md`](../skills/meta-review/panel.md)                             | the panel subagent             | How one round runs: scoring, the judges, the transcript checks and synthesis.                          |
+| [`skills/meta-review/panel.md`](../skills/meta-review/panel.md)                             | the panel subagent             | How one round runs: scoring in the first quick round, the judges, the transcript checks and synthesis.                          |
 | [`skills/meta-review/synthesis.md`](../skills/meta-review/synthesis.md)                     | synthesis                      | How to cluster the findings and write the summary documents.                                           |
-| [`skills/meta-review/judge-scoring.md`](../skills/meta-review/judge-scoring.md)             | judge scoring                  | The rules for ranking judges from earlier runs, which `score-judges.mjs` implements.                   |
+| [`skills/meta-review/synthesis-message.md`](../skills/meta-review/synthesis-message.md)     | synthesis                      | The short method for a round of message judges alone, writing the same two documents.                  |
+| [`skills/meta-review/judge-scoring.md`](../skills/meta-review/judge-scoring.md)             | the panel subagent, the search subagent | The rules for ranking judges from earlier runs, which `score-judges.mjs` implements, and how to report them. |
 | [`skills/meta-review/outcome-labelling.md`](../skills/meta-review/outcome-labelling.md)     | outcome labelling              | How to find where a reviewed change ended up and label each comment.                                   |
 | [`skills/meta-review/handover-table.md`](../skills/meta-review/handover-table.md) | the main session | How to print and paste the handover's table of rounds, and what to do when the script fails. |
 | [`skills/meta-review/handover-comments.md`](../skills/meta-review/handover-comments.md) | the main session | The handover's alternative format: a comment table for each round. |
