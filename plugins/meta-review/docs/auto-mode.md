@@ -25,7 +25,8 @@ following [`after-review.md`](../skills/meta-review/after-review.md):
   the commit-message judges, plus `code-review` when files changed; the final round runs the full
   Quick panel, unless only the commit message has changed since code judges last ran. A second
   message-only round is not followed by a third: its fixes are applied and the handover says the
-  last reword was not reviewed by a judge. Each round ends with a short round block in chat. Rounds
+  last reword was not reviewed by a judge. Judge scoring runs once, in the first quick round, and later rounds reuse
+  its result; a round whose judges are all in the message group uses a shorter synthesis method. Each round ends with a short round block in chat. Rounds
   stop at 5 unless you set another cap.
 - Where a tool reports your plan's usage limits, auto mode throttles itself against them (see
   [Why auto mode throttles itself](design-decisions.md#why-auto-mode-throttles-itself)). Before each round after the

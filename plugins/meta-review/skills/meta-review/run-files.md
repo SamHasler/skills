@@ -34,6 +34,12 @@ A few body features stay fixed, because the skill's own scripts depend on them:
   by the header name, holds one of the five values in `after-review.md` section 1.
   `validate-front-matter.mjs` checks the values and checks the `dispositions` counts against them.
 - `triage.md`'s header has Previous round and Next round lines that link the rounds of a chain.
+- The first quick round of an auto run (usually round 1) also holds `scoring.json`: the output of
+  `score-judges.mjs rank`, or `{ "failed": "<the error>" }`. The panel writes it, with no front
+  matter, and later rounds read it instead of scoring again ([`panel.md`](panel.md)). Judge scoring
+  runs inside the panel subagent and no separate agent is dispatched for it, so the spend table has
+  no Support row for scoring; a Support row with the role `judge-scoring` in an older run is still
+  read, and counted for no judge.
 
 ## Rules for every block
 
@@ -138,7 +144,7 @@ spend table (`panel.md` step 5), and any judge token count that was `pending`.
 | `synthesis.model`, `.tier`         | model, tier          | the Synthesis model line                                                                                                                                       |
 | `synthesis.tokens`                 | count or null        | `null` until the panel fills it in                                                                                                                             |
 | `support[]`                        | list                 | one item per support agent in the spend table                                                                                                                  |
-| `support[].role`                   | string               | kebab-case id of what the agent did: `judge-scoring`, `ticket-fetch`                                                                                           |
+| `support[].role`                   | string               | kebab-case id of what the agent did: `ticket-fetch`. Runs made while a scoring subagent existed also have `judge-scoring`                                      |
 | `support[].model`, `.tokens`       | model, count or null | as the spend table records them                                                                                                                                |
 | `tokens.judges`                    | count or null        | the sum of the judge rows; `null` while any is unknown                                                                                                         |
 | `tokens.synthesis`                 | count or null        | the same as `synthesis.tokens`                                                                                                                                 |

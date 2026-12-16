@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { cp, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -113,4 +113,29 @@ test('summary keeps the version of rows already in the file and leaves old rows 
   const text = await readFile(out, 'utf8')
   assert.ok(text.includes('| `OLD-1-abc-1` | 2026-01-01 | `cohesion` | code | Haiku 5 | light |  | 1,000 |'), text)
   assert.ok(text.includes('standard | 0.1.0 (fedcba9876, uncommitted changes) | 120,000'), text)
+})
+
+test('rank still reads an older run with a judge-scoring Support row, and a run with none', async () => {
+  const root = await emptyDir()
+  const project = await emptyDir()
+  const folder = join(root, 'meta-review-DEMO-1-add-widget-abc1234def-1')
+  await cp(join(RUNS, 'meta-review-DEMO-1-add-widget-abc1234def-1'), folder, { recursive: true })
+
+  const without = run(['rank', '--root', root, '--project', project])
+  assert.deepEqual(without.notes.unmatchedSupport, [], 'a run with no Support row has no unmatched support')
+
+  const outcome = join(folder, 'outcome.md')
+  const text = await readFile(outcome, 'utf8')
+  const support = '## Support\n\n| Serves | Agent | Tokens |\n| ------ | ----- | -----: |\n| — | judge scoring | 100,000 |\n\n## Per cluster'
+  await writeFile(outcome, text.replace('## Per cluster', support))
+
+  const withRow = run(['rank', '--root', root, '--project', project])
+  assert.equal(withRow.settledOutcomeReports, 1)
+  assert.equal(withRow.notes.unmatchedSupport.length, 1)
+  assert.equal(withRow.notes.unmatchedSupport[0].recorded, '100,000')
+  assert.equal(
+    JSON.stringify(withRow.ranked),
+    JSON.stringify(without.ranked),
+    'a Support row serving no judge adds no tokens to any judge',
+  )
 })

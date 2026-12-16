@@ -2,19 +2,21 @@
 
 <!-- toc: none -->
 
-Read by a `light`-tier subagent (model from `SKILL.md` "Models") that `SKILL.md` step 2 spawns in
-manual mode, or that the panel subagent spawns in auto mode ([`panel.md`](panel.md)). The main thread
-does not read this file. The pass proposes the judges for a "quick" run: the Quick default set, plus
-the judges whose comments get fixed most often for the tokens they cost, measured from earlier runs.
-The pass also estimates what the Quick set will cost.
+Read by whoever scores the judges; no separate scoring subagent exists. Scoring is done by the search
+subagent in manual mode ([`SKILL.md`](SKILL.md) step 2), and the panel subagent in the first quick round of an auto-mode run
+([`panel.md`](panel.md)). The main thread does not read this file. The scoring proposes the judges
+for a "quick" run: the Quick default set, plus the judges whose comments get fixed most often for the
+tokens they cost, measured from earlier runs. The scoring also estimates what the Quick set will
+cost.
 
-You change nothing, and you never dispatch or request outcome labelling. Run the script below, which
-reads the settled `outcome.md` files already on disk, and reply.
+Scoring changes nothing, and never dispatches or requests outcome labelling. Run the script below,
+which reads the settled `outcome.md` files already on disk, and report what it prints.
 
-## What you were handed
+## What scoring needs
 
-The artefact root that holds earlier runs, the project root, the current run folder, the Quick
-default bullet, and today's date.
+The artefact root that holds earlier runs, the project root, the current run folder, and today's
+date. In manual mode the search subagent also gets the Quick default bullet, to write the reply's
+Quick bullet in the same form.
 
 **The Quick default set** is the project's own, listed in `<project-root>/.claude/meta-review/quick.md`
 when the file exists. Otherwise it is the published default: `code-review`, `cohesion` and
@@ -33,8 +35,18 @@ this skill's folder:
 node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/score-judges.mjs rank --root <artefact root> --project <project root> --current <current run folder>
 ```
 
-If the script fails, reply with its error and the Quick default bullet unchanged. Do not fall back to
-working the ranking out by hand.
+Read the JSON from the script's output and follow "The rules" and "Reporting the result" below to
+turn it into the Quick bullet. If the script fails, report its error and the Quick default bullet
+unchanged. Do not fall back to working the ranking out by hand.
+
+**In auto mode the result is kept for the rest of the run.** Redirect the script's output to
+`scoring.json` in the run folder of that round (`... > <run folder>/scoring.json`) and read the
+file. If the script fails, write `{ "failed": "<the error>" }` to the file instead. Later rounds of
+the same run do not run the script again: they read the earliest `scoring.json` among the earlier rounds' folders ([`panel.md`](panel.md)).
+The history it scores is the settled runs on disk, which does not change while an auto-mode run is
+in progress, so the first result stays correct for every later round. Auto mode needs only
+`quickSet`, `additions` and their figures from the JSON; the rest of the file is there for anyone
+who wants to check the run.
 
 ## Where the figures come from
 
@@ -143,7 +155,11 @@ together.
     table, fixed or not. The script also totals the Fixes no judge raised tables, over the local runs
     that have one.
 
-## Your reply
+## Reporting the result
+
+In manual mode, the search subagent's reply carries the report below, which the main session uses in
+step 3. In auto mode only items 1 to 3 are needed, and only for the panel's own notes: use `quickSet`
+and `additions` to choose the judges, and record the additions as a decision made by judge scoring.
 
 From the script's JSON:
 
@@ -185,3 +201,7 @@ From the script's JSON:
 6. Under the tables, `tooFewRuns` as "too few runs" with their run counts, then one line each for
    `notes.reusedDropped`, `notes.zeroTokens`, `notes.annotatedTokens`, `notes.unmatchedSupport` and
    `notes.skipped`, and a judge with more than one entry in `briefVersions`.
+
+   Runs made while a separate scoring subagent existed record its cost as a Support row serving no
+   judge. The script lists that row in `notes.unmatchedSupport` and adds its tokens to no
+   judge, and runs made since record no such row, so `notes.unmatchedSupport` is empty for them.

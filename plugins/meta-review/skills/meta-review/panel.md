@@ -4,7 +4,7 @@
 
 Read by the `meta-review:meta-review-panel` subagent that `SKILL.md` step 4 dispatches, one fresh subagent per
 round. The main session does not read this file. You carry out `SKILL.md` steps 4 and 5 for one
-run: in auto mode, judge scoring first; then the judges, the transcript checks after each, and
+run: in the first quick round of an auto run, judge scoring first; then the judges, the transcript checks after each, and
 synthesis. Read the skill's files yourself, by path; never invoke a skill.
 
 You cannot ask the user anything. Where this file says something needs the user, stop and return it
@@ -33,7 +33,8 @@ as your result (see "Your reply").
 - the documents, the grouping and the synthesis model with its tier;
 - the decisions made so far, each with who made it (the user, or the main session with its model,
   such as `main session (Opus 5.5)`), for the Decisions section of `meta-review.md`;
-- in auto mode, the artefact root, the project root and today's date, for judge scoring;
+- in auto mode, the artefact root, the project root and today's date, for judge scoring (which only
+  round 1 runs);
 - any J numbers already used in the run folder, when judges are being appended to an earlier run.
 
 If anything on that list is missing, return that as your result rather than guessing.
@@ -47,7 +48,7 @@ rules are in [`run-files.md`](run-files.md); the templates below and in `synthes
 When you fill in a value the body records — a token count — update the front matter in the same
 edit.
 
-**Every agent you start names its model**: the scoring subagent, each judge and synthesis, at the
+**Every agent you start names its model**: each judge and synthesis, at the
 tier this file or your brief gives, mapped by the table in `SKILL.md` "Models". Claude Code: the
 Agent tool's `model`, which some configurations refuse to leave out.
 
@@ -70,15 +71,27 @@ These are the only writes you make outside your own run folder.
 In manual mode the main session ran scoring in step 2 and the user confirmed the panel; skip this
 section.
 
-When the main session chose "quick", start one `light`-tier subagent (Claude Code: `model: "haiku"`),
-told to read [`judge-scoring.md`](judge-scoring.md) itself and given the artefact root, the project
-root, the run folder, the Quick default bullet from `SKILL.md` step 3 and today's date. Apply its
-additions and step 3's drop rules to the Quick default set to get the judges for this round. If
-scoring fails, use the Quick default set: the project's `quick.md` when it has one, otherwise the
-published default in `SKILL.md` step 3. For any other panel, skip scoring and run the judges named.
+**Scoring runs once per auto-mode run, in the first round whose panel the main session chose as
+"quick", which is usually round 1.** Later quick rounds reuse that result. For any panel other than "quick", skip scoring and run the
+judges named.
 
-Record the scoring subagent's tokens as a Support row serving no judge (`serves —`), and its additions
-as a decision made by judge scoring.
+**The first quick round.** No earlier round folder you were handed holds a `scoring.json`. Run [`scripts/score-judges.mjs`](scripts/score-judges.mjs) yourself, as
+[`judge-scoring.md`](judge-scoring.md) says: no scoring subagent is started. Save its output as
+`scoring.json` in this run folder, and read it. Its `quickSet` is the Quick default set plus the
+additions in `additions`; apply step 3's drop rules to it to get the judges for this round. If scoring fails, `scoring.json`
+holds the error, and the judges are the Quick default set: the project's `quick.md` when it has one,
+otherwise the published default in `SKILL.md` step 3.
+
+**Any later quick round.** Do not run the script. Among the folders of the `triage.md` files you were
+handed, take the earliest `scoring.json`, read it and take the judges from it as in the first quick
+round, drop rules included. If it holds an error, use the Quick default set as above, with no
+additions. The re-review panel rule in
+`after-review.md` section 4 is unchanged: scoring matters in a later round only when the main session
+chose "quick", normally the final round.
+
+Record the additions as a decision made by judge scoring: in the first quick round from the script's output, and in
+a later round as "reused from <that round>'s `scoring.json`". Record no Support row for scoring: nothing
+was dispatched, and your own tokens are not counted in the spend table.
 
 ## Recording the model
 
@@ -335,8 +348,8 @@ Give it:
   `triage.md` files
 - the folder path and the list of judge files
 - the token count of every agent you dispatched, by role: every judge, including re-runs and killed
-  attempts ("not reported" where a kill left no figure), and every support agent, such as the scoring
-  subagent or one that fetched the ticket for a judge
+  attempts ("not reported" where a kill left no figure), and every support agent, such as one that
+  fetched the ticket for a judge
 - `blind-spots.md`'s path, or that it is missing, and `settled.md`'s path, or that there is none
 - which documents were chosen, the grouping, and the synthesis model, with the tier it was asked for
   and each judge's general name, kind and group (step 2's classification) and requested tier, so
@@ -347,10 +360,14 @@ Give it:
   "unverified"
 - an instruction to write its own exact model ID, as its system information states it, into the
   `**Synthesis model:**` line
-- [synthesis.md](synthesis.md), the method for this step — tell it to read the file itself rather than
+- the method for this step, as a path: [synthesis-message.md](synthesis-message.md) when the round is
+  message-only, otherwise [synthesis.md](synthesis.md). Tell it to read the file itself rather than
   having the method pasted into its prompt
 
-Tell it to reply with exactly the report specified at the end of `synthesis.md`.
+**A round is message-only** when every judge in it, re-runs included, is in the `message` group, and
+the documents chosen are `S1` and `S2` only (the auto-mode default). Any other round gets
+`synthesis.md`, which covers every document and every group. Tell synthesis to reply with exactly the
+report specified at the end of the file it reads; the two files specify the same report.
 
 **When synthesis returns:**
 
