@@ -506,10 +506,12 @@ path to the recorder for the row. Declined rows stay in the file, so they are no
 Hand over when the last reviewed tree and message equal what would be pushed (section 4), or when an
 interruption needs the user. The handover holds, in this order:
 
-1. **The comment table** for each round, under its `# Meta Review Summary — <RUN_NAME>` heading as
-   `SKILL.md` step 6 gives it, with the third column renamed **Fix**: what was done about each
-   comment, or why nothing was, and its disposition. Link the aggregate, `meta-review.md` and
-   `triage.md` under each table.
+1. **The rounds**: one table of the run, a row per round, printed by a script. The table is the
+   default. The user can ask for the per-round comment tables instead, by an argument
+   (`comment tables`) or a standing instruction. Read only the file for the format in use, and
+   follow it: [`handover-table.md`](handover-table.md) for the table, or
+   [`handover-comments.md`](handover-comments.md) for the comment tables. If the script fails,
+   `handover-table.md` sends you to `handover-comments.md`.
 2. **Questions for the user**: every comment marked for the user, every collected question, and the
    run name if it needs correcting.
 3. **Separate work**: the list from section 6, and, where the harness can start child sessions, the

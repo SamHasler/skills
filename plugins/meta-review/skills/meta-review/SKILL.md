@@ -33,7 +33,9 @@ existing commit: the gates and the commit itself belong to the user's own instru
 commit-message skill. A round cap given in the arguments (for example `auto cap=8`) overrides the
 default in `after-review.md`. `no throttling` or `with throttling` in the arguments turns throttling
 against the plan's usage limits off or on for the run, overriding the user's standing instructions
-(`after-review.md` "Throttling against usage limits").
+(`after-review.md` "Throttling against usage limits"). `comment tables` in the arguments makes the
+handover show a comment table for each round instead of the default table of rounds, for the run
+(`after-review.md` section 8).
 
 Every round is a fresh invocation of this skill and a fresh panel subagent. Never run a round from
 this file's text as it was loaded for an earlier round: re-invoke the skill, so the current files are
@@ -743,10 +745,10 @@ When the panel returns, `report.md` in the run folder holds synthesis's reply, s
 panel's result in step 4. The panel has also filled in synthesis's token count in the spend table.
 
 **In auto mode**, do not post the report yet: load [`after-review.md`](after-review.md) and follow it.
-The comment table appears in the handover, with its third column renamed Fix. **In manual mode**, post
-the report as below. The run ends there unless the user asks for triage; then load
-`after-review.md`, which in manual mode proposes fixes and makes none until the user says which to
-apply.
+The handover shows the table of rounds, or the comment tables when the arguments or the user's
+standing instructions ask for them (`after-review.md` section 8). **In manual mode**, post the
+report as below. The run ends there unless the user asks for triage; then load `after-review.md`,
+which in manual mode proposes fixes and makes none until the user says which to apply.
 
 Post the report. The report opens with the comment table (every `C` number in three columns, praise
 in one row), and that table goes first in chat, before any discussion of what was found. The report

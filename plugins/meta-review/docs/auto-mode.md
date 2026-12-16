@@ -2,6 +2,7 @@
 
 - [4. Triage, fixes and handover](#4-triage-fixes-and-handover)
 - [Auto mode](#auto-mode-1) · [A minimal standing instruction](#a-minimal-standing-instruction) · [A fuller standing instruction](#a-fuller-standing-instruction) · [Variants](#variants)
+- [The handover](#the-handover)
 - [Re-reviews and the synthetic squash commit](#re-reviews-and-the-synthetic-squash-commit)
 
 ## 4. Triage, fixes and handover
@@ -37,8 +38,8 @@ following [`after-review.md`](../skills/meta-review/after-review.md):
 - The main session asks you nothing until the handover, except when the run folder cannot be written, the round cap
   is reached, a fix would change behaviour beyond what a comment asked for, a gate still fails
   after a fix that cannot be reverted cleanly, or a pause would last more than 5 hours.
-- The handover shows the comment table, your questions, any separate work and proposals for cheaper
-  checks (the Learning table, from `remedies.md`). It ends by saying the commit is ready to push,
+- The handover shows a table of the rounds ([the handover](#the-handover)), your questions, any
+  separate work and proposals for cheaper checks (the Learning table, from `remedies.md`). It ends by saying the commit is ready to push,
   with the branch, the SHA of the last synthetic squash commit, and the merge request or pull
   request, and asks you to say when the push is done, unless something else records the pushed SHA
   in `triage.md`. The session does not ask for approval to
@@ -70,6 +71,10 @@ Auto mode throttles itself against your plan's usage limits, where a tool report
 to turn throttling off for a run, for example `meta-review auto no throttling`. If your standing
 instructions turn throttling off, `with throttling` turns it back on for one run. Both work the same
 way through `auto-meta-review`.
+
+The handover opens with one table of the run, a row per round. Add `comment tables` to the arguments
+to get a comment table for each round instead, for example `meta-review auto comment tables`, or
+ask for them in your standing instructions. Both work the same way through `auto-meta-review`.
 
 Auto mode starts from a commit that already exists. Auto mode assumes nothing about your gates, your
 branch names, your worktrees or which commit-message skill you use; those come from your own
@@ -171,6 +176,62 @@ run folder for the last one:
 The instruction shows the original commit, the fix commits, both together as they would be pushed,
 and the word diff of the two messages. Add "leave out the last command when the message did not
 change" if you do not want a diff of identical files.
+
+## The handover
+
+The handover opens with one table of the run, printed by
+[`scripts/handover-table.mjs`](../skills/meta-review/scripts/handover-table.mjs) from the run
+folders, so the numbers are read from the files and not retyped. The script runs no git command: it
+reads the front matter of each round's files and the message files, and prints one row per round,
+oldest first, and a bold total row when there is more than one round. The example is the table for
+three rounds of a made-up ticket, PROJ-123, with the links left out:
+
+```markdown
+| **Commit** |  |  |  | **Review** |  |  |  |  |  |  | **Triage** |  |  | **Cost** |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Started** | **Commit** | **Message** | **Files/Added/Removed** | **Comments** | **Issues** | **Suggestions** | **Nits** | **Questions** | **Praise** | **Judges** | **Triage** | **Passed (before)** | **Separate** | **Tokens** |
+| Dec 15 09:12 | `ac4d8ea27b` | Add the widget list to the dashboard | 3  +60  −31 | 9 | 0 | 3 | 2 | 1 | 3 | 7 | 6 | 2 | 1 | 517k |
+| Dec 15 09:48 | `5e17c0d9b2` | Add the widget list to the dashboard | 4  +71  −33 | 6 | 0 | 1 | 1 | 1 | 3 | 7 | 3 | 2 (1) | 0 | 640k |
+| Dec 15 10:21 | `9d20f4e816` | Add the widget list to the dashboard | 4  +71  −33 | 2 | 0 | 0 | 0 | 0 | 2 | 2 | 1 | 1 (1) | 0 | 1.05M |
+| **Total** |  |  |  | **17** | **0** | **4** | **3** | **2** | **8** | **16** | **10** | **5 (2)** | **1** | **2.21M** |
+
+A blank cell means the file has not been made yet. "?" means the file exists but does not record the number. In Passed (before), the number in brackets was passed in an earlier round.
+```
+
+Each number links to a fixed section heading of that round's files: Comments and each kind to the
+kind's section of `aggregate-by-priority.md`, Judges to "Where the combined review came from" in
+`meta-review.md`, the Triage numbers to the Comments section of `triage.md`, and the Outcomes numbers
+to Per judge in `outcome.md`, and Tokens to "Total spend, by model" in `meta-review.md`. For example, round 1's Suggestions cell is:
+
+```markdown
+[3](meta-review-PROJ-123-add-widget-ac4d8ea27b-1/aggregate-by-priority.md#suggestions)
+```
+
+A blank cell means the file the cell reads has not been made yet. A `?` means the file exists but
+does not record the number, as in an `outcome.md` that is still pending. The Outcomes group
+(Fixed, Not fixed, Unclear, Excluded praise and Excluded lint) appears after outcome labelling,
+because it reads `outcome.md`; a group appears only when at least one round has its file. The Cost
+group is the round's Tokens, from `meta-review.md`, so it is there before labelling.
+In Passed (before), the number in brackets is how many of the round's passed comments were already
+passed in an earlier round. A key under the table says so, as the example shows.
+
+With `comment tables`, the handover shows instead the comment table of each round, under its own
+heading. Each comment is a row, with its judges, where it applies, and what was done about it:
+
+```markdown
+# Meta Review Summary — PROJ-123-add-widget-3b6f0aa1c4-2
+
+| Comment<br>Judges | Where<br>Comment                            | Fix                                              |
+| ----------------- | ------------------------------------------- | ------------------------------------------------ |
+| C01 🙋‍♂️<br><br>J3★ J4  | `WidgetList.tsx:41`<br>Empty list not shown | Fixed: the list now renders an empty-state row   |
+| C02 🙈<br><br>J2        | Commit message<br>Body restates the diff    | Passed: the repository's skill asks for the body |
+
+- [Aggregate](working/meta-review-PROJ-123-add-widget-3b6f0aa1c4-2/aggregate-by-priority.md)
+- [Meta-review](working/meta-review-PROJ-123-add-widget-3b6f0aa1c4-2/meta-review.md)
+- [Triage](working/meta-review-PROJ-123-add-widget-3b6f0aa1c4-2/triage.md)
+```
+
+The comment tables are also the fallback when the script fails.
 
 ## Re-reviews and the synthetic squash commit
 
