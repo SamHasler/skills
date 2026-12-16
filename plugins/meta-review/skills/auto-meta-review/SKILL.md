@@ -30,6 +30,7 @@ Read the arguments as free text. With none, use the defaults.
 | First-round panel | as `meta-review` chooses: quick, or the `message` group alone for a small refactor or rename   | a named panel, passed to `meta-review`                                                                                                                                                                    |
 | Separate work     | listed in the handover; where the harness can start child sessions, the user is asked per item | `separate work: subagent`, when child sessions are not available                                                                                                                                          |
 | Throttling        | on, unless the user's standing instructions turn it off                                        | `no throttling` or `with throttling`, passed to `meta-review`                                                                                                                                             |
+| Handover format   | a table of rounds, printed by a script                                                         | `comment tables`: a comment table for each round; passed to `meta-review`                                                                                                                         |
 
 Pass every setting other than the timing on to `meta-review` in its arguments, after `auto`.
 

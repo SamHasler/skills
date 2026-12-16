@@ -8,7 +8,7 @@ Reviews a commit with several reviewers ("judges") at once, and gives you one li
 - lets you change each judge's model, and compare one judge under different models ([comparing models](docs/choosing-judges.md#comparing-a-judge-under-different-models));
 - tracks which comments were acted on, to score each judge's value for its tokens and guide which judges are recommended, or chosen in auto mode ([outcome labelling](docs/learning-from-runs.md#outcome-labelling), [run history](docs/choosing-judges.md#quick-selection-and-run-history));
 - keeps project files, so that trade-offs already settled are not raised again and the project's repeated blind spots are checked ([blind spots](docs/learning-from-runs.md#creating-your-repos-blind-spots-file), [settled comments](docs/learning-from-runs.md#recording-settled-comments));
-- offers an auto mode that triages the comments, makes fixes and re-reviews until the branch is ready to push ([auto mode](docs/auto-mode.md)).
+- offers an auto mode that triages the comments, makes fixes and re-reviews until the branch is ready to push, then hands over with one table of the rounds: the commit, the comments by kind, the triage and, once labelled, the outcomes ([auto mode](docs/auto-mode.md#the-handover)).
 
 Every document a run writes records the plugin version that made it, so runs made by different versions can be told apart.
 
