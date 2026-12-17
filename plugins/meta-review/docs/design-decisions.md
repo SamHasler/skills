@@ -7,6 +7,7 @@
 - [Why a recorder writes the run files](#why-a-recorder-writes-the-run-files)
 - [Why each `triage.md` holds only its own round block](#why-each-triagemd-holds-only-its-own-round-block)
 - [Why a second message-only round ends the loop](#why-a-second-message-only-round-ends-the-loop)
+- [Why the panel is chosen from the data](#why-the-panel-is-chosen-from-the-data)
 - [Why auto mode throttles itself](#why-auto-mode-throttles-itself)
 - [Why triage uses verifiers](#why-triage-uses-verifiers)
 - [Files in the plugin](#files-in-the-plugin)
@@ -111,6 +112,58 @@ round after a message-only fix, and when that round's fixes also change only the
 and hands over without another. The handover says the last reword was not reviewed by a judge. The
 user approves every message before it is pushed, which is the check that remains.
 
+## Why the panel is chosen from the data
+
+Judge scoring once ranked judges from settled outcomes only, and only ever added judges to the Quick
+set. Over one user's month of runs it never changed a panel: outcome labelling was rarely done, a
+judge was scored the same in every round although the code judges' fix rates fell from 34–58% in
+round 1 to about 0–20% from round 3 on while they kept raising two to four comments a round, and
+severity was shown but chose nothing. The skill now chooses the panel for each round position from
+the project's own runs. Each choice below is the smallest rule that the data supports.
+
+- **Data-driven, not a hard-coded panel.** A fixed shorter panel would be right for one user's
+  repository and wrong for the next. The judges worth their tokens depend on the code, the reviewers
+  installed and how the team triages, so the rules read each project's `triage.md` and
+  `outcome.md` files and decide from them. A project with too little data keeps the defaults, so
+  the first runs behave as before.
+- **Triage counts as evidence.** Every auto-mode run records a disposition for every comment in
+  `triage.md`; settled outcomes exist for few runs. A fixed or partly fixed comment counts as a fix,
+  and a settled outcome wins where there is one.
+- **Three positions.** Round 1, a later round whose fix changed code, and a later round that changed
+  only the message behave differently, so a judge's score at one says little about the others. The
+  reviewed tree tells them apart without any new field.
+- **Rule A compares a judge with its own round-1 score, at 40%.** Comparing a judge with the median
+  of the judges at the same position saved 1% of tokens in a backtest, because every judge's later
+  score fell together. Comparing each judge with itself saved 11% and missed two of the four fixes
+  that were real defects (test and behaviour problems found in later rounds), while the rules that
+  saved 15% to 20% missed between two and four. At a ratio of 40% the rule drops a judge only
+  when its later-round yield has fallen by more than half, and the data supports no rule that saves
+  more than about 10% without missing real defects. Round 1 is left alone because the first-round
+  rankings of the judges changed order between all the first rounds and those where all seven judges
+  ran, so the data could not justify dropping any judge there.
+- **Removal waits for 30 runs and uses a cautious estimate.** Most counts of a judge's sole fixes
+  were between 1 and 4, so a judge's rank on them moves with one fix. Rule A compares a judge only
+  with itself and cannot catch one that is weak in every round, which needs a comparison with the
+  other judges at the position, and that is only trustworthy with enough runs. Below 30 runs at a
+  position the rule does nothing, so thin data cannot drop a judge. Above it, the figure is pulled
+  towards the position's average in proportion to how few runs the judge has, as the detection rate
+  already is, so a lucky or unlucky streak does not decide it. Sole fixes, rather than credited
+  ones, are what the panel would lose without the judge; credited fixes reward a judge for what
+  others would have found too. Both are reported, side by side.
+- **Floors and exploration.** A message judge in every round, and a code judge in rounds that review
+  code, stop the rules emptying a panel. A dropped judge runs about one run in five, because a judge
+  that never runs has a score that never changes; until there is enough data to decide, exploration
+  keeps each judge measured.
+- **Every change is announced.** A rule that silently removes a reviewer is not trusted, so the
+  script writes one line for each judge added or dropped, with the rule, the figures and the
+  threshold. The chat shows it when the round starts, the Panel line repeats it, and
+  `meta-review.md` keeps it in its Decisions section and in a `panel_changes` list, so the reason
+  stays with the run. The first time any judge crosses the removal threshold the output says so, as
+  the prompt to backtest the rule against the data it has now reached.
+- **The backtest is a script flag, not a step of a round.** `select-panel.mjs --backtest` replays
+  each measured round with that run left out of the data, and prints the tokens saved and fixes
+  missed, as the backtest that chose the rules did. Nothing needs it at run time.
+
 ## Why auto mode throttles itself
 
 A long auto-mode run can use most of a plan's 5-hour or weekly limit, which leaves the user nothing
@@ -167,6 +220,7 @@ synthesis document calling a comment "verified" is not the check; a verifier ver
 | [`skills/meta-review/judges/comparing-prompts.md`](../skills/meta-review/judges/comparing-prompts.md) | the panel subagent | The rules for a run that compares prompts rather than reviewers.                                       |
 | [`skills/meta-review/templates/blind-spots.md`](../skills/meta-review/templates/blind-spots.md) | the main session | The template for a repository's blind spots file.                                                      |
 | [`skills/meta-review/templates/settled.md`](../skills/meta-review/templates/settled.md)     | the main session               | The template for a repository's settled comments file.                                                 |
+| [`skills/meta-review/scripts/select-panel.mjs`](../skills/meta-review/scripts/select-panel.mjs) | a script | The panel for each round position from the project's run data, the changes since the last run, the first-crossing flag and the backtest. |
 | [`skills/meta-review/data/outcome-summary.seed.md`](../skills/meta-review/data/outcome-summary.seed.md) | a script | The anonymised per-run figures that judge scoring falls back to.                                       |
 | [`skills/meta-review/scripts/`](../skills/meta-review/scripts/)                             | a script                       | The scripts that score judges, link comments, check transcripts and references, and read and write front matter. |
 | [`skills/meta-review/schemas/`](../skills/meta-review/schemas/)                             | a script                       | A JSON Schema for each run file, checked by `validate-front-matter.mjs`.                               |

@@ -286,13 +286,20 @@ commits. The run name and run folder use the branch `HEAD`, the latest fix commi
 
 - the `message` group;
 - plus `code-review` whenever a fix changed any file; message-only otherwise;
+- less any judge the run data does not support at that position, as the earliest `scoring.json` of
+  the earlier rounds says: take the judges from `panels.later-code.rereview` when a fix changed a
+  file (the reviewed tree differs from the previous round's), and from
+  `panels.later-message.rereview` otherwise. The file already keeps at least one message judge, and
+  one code judge when code changed, and brings a dropped judge back about one run in five
+  (`judge-scoring.md` rules 15 to 19). With no `scoring.json` in the run yet (the first round was
+  `message`, or scoring failed), use the two bullets above unchanged;
 - plus any judge from the previous round the session judges worth re-running, from the size of the
   fix and how that judge did last round. Say which and why in the round block's Panel line.
 
 Judge scoring (`judge-scoring.md`) runs once per run, in the first round that runs the Quick panel
 (usually round 1). A later quick round takes its judges from the earliest `scoring.json` of the
-earlier rounds, and the re-review panel rule above does not
-change ([`panel.md`](panel.md) "Judge scoring").
+earlier rounds (`panels.<position>.quick`, the position being the round's own), and a re-review
+round takes them from the same file as above ([`panel.md`](panel.md) "Judge scoring").
 
 **Earlier rounds' passes go to synthesis, not to judges.** In a round after the first, the main session
 gives the panel the paths of the earlier rounds' `triage.md` files, and the panel passes them to
@@ -388,11 +395,16 @@ the Rounds section of the round's `triage.md`:
 ```text
 🔁 Round 2 of 5 — PROJ-123 — MR1 — def5678abc
 - Why: what changed since the last reviewed tree and message
-- Panel: which judges, and why any were re-run
+- Panel: which judges, and why any were re-run; the panel-change lines that apply to the round
 - Result: counts of comments, recommended and passed, with a link to triage.md
 - Usage: 5-hour 62% → 66%, weekly 40% → 41%; main session context 118k → 131k tokens
 - Next: what happens now (at the cap, a question)
 ```
+
+The Panel line repeats, after the judges, each `panelChanges` line of the scoring output whose
+position is the round's, word for word, and the first-crossing line when it was shown. With no
+changes the line names the judges only. A judge that exploration brought back, or a floor kept, is
+named as such. The recorder writes the line into the Rounds section of `triage.md` like the others.
 
 The first line is the round number, the cap and the run name. The Result link is a chat link to the
 round's `triage.md`. 🔁 marks a round block wherever it appears; the marker is this skill's own

@@ -335,11 +335,12 @@ it the artefact root ("Settings"), the project root, the current run folder, the
 from step 3 and today's date. It runs [`scripts/score-judges.mjs`](scripts/score-judges.mjs), which
 reads the settled `outcome.md` files already on disk, and the project's `outcome-summary.md` or the
 skill's seed when those are few. The scoring dispatches nothing, requests nothing and changes
-nothing, and the subagent returns, after the search rows, the Quick bullet, the Quick set's
-cost estimate, two counts — the settled outcome reports found, and the previous meta-review runs
-found — and where the figures came from. Both counts, and the outcome reports ranked, cover the same
-scope: every run folder under the root, across all tickets, other than the current one. Run folders
-are `meta-review-<TICKET>-<slug>-<SHA>-<N>/`, or the older `meta-review-<SHA>-<N>/`; a folder that
+nothing, and the subagent returns, after the search rows, the Quick bullet (the Quick set less the
+judges the run data does not support), the Quick set's cost estimate, two counts — the settled
+outcome reports found, and the previous meta-review runs found — where the figures came from, and
+the panel-change lines the script printed. Both counts, and the outcome reports ranked, cover the
+same scope: every run folder under the root, across all tickets, other than the current one. Run
+folders are `meta-review-<TICKET>-<slug>-<SHA>-<N>/`, or the older `meta-review-<SHA>-<N>/`; a folder that
 contains judge files `J<n>-*.md` counts as a run even if named differently. If no earlier run folder
 exists, the script still ranks from the summary or the seed, and both counts are 0.
 
@@ -347,6 +348,16 @@ exists, the script still ranks from the summary or the seed, and both counts are
 reader in the main session; the panel subagent runs scoring itself in the first round whose chosen panel
 is "quick", and later rounds reuse that result ([`panel.md`](panel.md)). A later round in the same session may reuse the search rows from
 the first round instead of searching again.
+
+**Panel changes, in chat.** The scoring output has one line for each judge added to or dropped from
+a round position's panel since the last run, and a flag line the first time any judge crosses the
+removal threshold ([`judge-scoring.md`](judge-scoring.md) rule 20). Show every such line in chat
+when the round starts. In manual mode, that is above step 3's question, where the Quick bullet
+already leaves out a dropped judge. In auto mode the first quick round's lines arrive with the
+panel's reply (its `Panel changes:` line), so show them as soon as the panel returns, before
+anything else; in a later round, read the earliest `scoring.json` of the earlier rounds before
+dispatching, and show the lines whose `position` is the round's position again, with the flag line
+only the first time. `after-review.md` carries them into the round block's Panel line.
 
 **The subagent's brief.** Enumerate what is actually available:
 
@@ -583,9 +594,11 @@ Based on <N> outcome reports from <M> previous meta-reviews.
 synthesis model are the same as for "go", and `S1` stays because outcome labelling of later
 runs reads it. The Quick default comes from `<project-root>/.claude/meta-review/quick.md` when the
 project has one, and replaces the published default in the fence above; otherwise the bullet in the
-fence is the default. Scoring (step 2) only adds to it: its bullet is the default plus up
-to three history-ranked judges with their figures. Show the scoring's bullet text in place of the
-default bullet.
+fence is the default. Scoring (step 2) changes it in two ways: its bullet is the default plus up
+to three history-ranked judges with their figures, less any judge that the removal rule drops at
+round 1 (`judge-scoring.md` rule 16, which needs 30 runs at the position). Show the scoring's
+bullet text in place of the default bullet, and name each judge it left out with the rule and the
+figures.
 
 `quick.md` has a fixed form, so the scoring script can read it:
 
@@ -660,7 +673,8 @@ dispatching it (in a later round, in the round block's Panel line; see
 [`after-review.md`](after-review.md)):
 
 - **First round:** "quick", unless the user's instructions say otherwise. Judge scoring runs in the first quick round
-  only; later rounds reuse its result (`panel.md`). A small refactor or rename
+  only; later rounds reuse its result (`panel.md`), and show the panel-change lines in chat as
+  "Panel changes, in chat" in step 2 says. A small refactor or rename
   — usually one split out of a larger commit, or found in an earlier review and given its own merge
   request — gets the `message` group only. Say which, and why.
 - **Later rounds:** as `after-review.md` "Rounds" says. The final round — at the cap, or the round
@@ -714,14 +728,19 @@ read [`panel.md`](panel.md) in this skill's folder and follow it, and give it:
   documents, and each settled decision passed. "Who" is one of: the user, the main session with
   your own model and version as your system information names them (`main session (Opus 5.5)`),
   judge scoring, synthesis;
-- in auto mode, the artefact root, the project root and today's date, for judge scoring in the first quick round;
+- in auto mode, the artefact root, the project root and today's date, for judge scoring in the first
+  quick round, and the round's position (`round-1`, `later-code` or `later-message`; the reviewed
+  tree against the previous round's), which names the judges' entry in the scoring output;
+- in a later auto-mode round, the `panelChanges` entries whose position is the round's, read from
+  the earliest `scoring.json`, for the Decisions section and `panel_changes`;
 - the J numbers already in the run folder, when judges are being appended to an earlier run.
 
 The panel shows nothing while it runs. In manual mode, end the turn while it runs only if nothing
 else is due; its result arrives as a notification.
 
-**The panel's result** is either five lines — the panel's model ID, the run folder, the paths of
-`meta-review.md` and the aggregate, and one line of counts — followed by synthesis's reply verbatim,
+**The panel's result** is either six lines or more — the panel's model ID, the run folder, the paths
+of `meta-review.md` and the aggregate, one line of counts, and the `Panel changes:` line with the
+scoring lines under it in the first quick round — followed by synthesis's reply verbatim,
 or one line saying what stopped it and what the user must decide. Save synthesis's reply as
 `report.md` in the run folder. Claude Code: the panel cannot save it itself, because Claude Code
 refuses a subagent's Write of a file named `report.md`. Elsewhere the main session saves it all the

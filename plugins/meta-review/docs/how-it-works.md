@@ -132,7 +132,9 @@ usage each dispatch reports; the main session itself, the triage verifiers and t
 are not counted. `meta-review.md` also has a
 **Decisions** section: the run name, the panel, each model, the documents and the settled decisions
 passed to judges, each with who decided it — you, the main session (named with its model, such as
-`main session (Opus 5.5)`), judge scoring or synthesis.
+`main session (Opus 5.5)`), judge scoring or synthesis. The judges that judge scoring added to or
+dropped from a position's panel since the last run are rows there, and a `panel_changes` list in the
+front matter holds the same changes with their figures and thresholds.
 
 **Why tables instead of a menu:** a multi-select prompt caps at four options per question, which a
 panel routinely exceeds, and it can't pre-tick a recommendation — so the recommended set would have to
@@ -140,7 +142,10 @@ be spelled out in the option labels anyway. A table has no cap on rows, copes fi
 combinations like "go plus 15", and leaves the whole slate visible while you decide.
 
 In auto mode there is no question: the skill picks the panel itself (Quick by default, or the
-commit-message judges alone for a small refactor or rename) and says which and why.
+commit-message judges alone for a small refactor or rename) and says which and why. History shapes
+the choice: the judges that your own runs show to be worth their tokens at the round's position
+stay, and the others are dropped, with a chat line for each change (see
+[Choosing judges](choosing-judges.md)).
 
 ### 3. The panel runs
 

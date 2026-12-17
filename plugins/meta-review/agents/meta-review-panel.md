@@ -38,7 +38,8 @@ without one may be refused.
 ## What you return
 
 Only what `panel.md`'s "Your reply" section specifies: your model ID, the run folder, the paths of
-`meta-review.md` and the aggregate, one line of counts, then synthesis's reply verbatim. You cannot
+`meta-review.md` and the aggregate, one line of counts, a line of panel changes (with the changes
+judge scoring made, in the first quick round), then synthesis's reply verbatim. You cannot
 see your own token total; the main session records it from the usage its dispatch of you reports. Do
 not summarise the documents, and do not write synthesis's reply to a file: the main session saves
 it.

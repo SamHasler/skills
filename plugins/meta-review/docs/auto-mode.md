@@ -25,7 +25,10 @@ following [`after-review.md`](../skills/meta-review/after-review.md):
   `code-review` when files changed; the final round runs the full Quick panel, unless only the
   commit message has changed since code judges last ran. A second message-only round is not followed
   by a third: its fixes are applied and the handover says the last reword was not reviewed by a
-  judge. Judge scoring runs once, in the first quick round, and later rounds reuse its result; a
+  judge. Judge scoring runs once, in the first quick round, and later rounds reuse its result; it
+  also chooses each round's judges from your run data (see [Choosing judges](choosing-judges.md)),
+  and the chat shows a line for each judge it adds to or drops from a round position, which the
+  round's Panel line repeats and `meta-review.md` records; a
   round whose judges are all in the message group uses a shorter synthesis method. Each round ends
   with a short round block in chat, whose Usage line records what a tool reports of the main
   session's usage, or "not reported". Rounds stop at 5 unless you set another cap.

@@ -54,6 +54,24 @@
       }
     },
     "panel": { "enum": ["quick", "message", "full", "custom", null] },
+    "panel_changes": {
+      "description": "Judges added to or dropped from a round position's panel since the previous run. Absent in runs made before the field existed; written, as an empty list when nothing changed, by every later run.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["judge", "position", "change", "rule", "figure", "threshold", "runs"],
+        "additionalProperties": false,
+        "properties": {
+          "judge": { "$ref": "common.schema.json#/$defs/judgeName" },
+          "position": { "enum": ["round-1", "later-code", "later-message"] },
+          "change": { "enum": ["added", "dropped"] },
+          "rule": { "enum": ["rule-a", "removal", "exploration", "ranking"] },
+          "figure": { "type": ["string", "null"], "pattern": "^\\d+(\\.\\d{2})?$" },
+          "threshold": { "type": ["string", "null"], "pattern": "^\\d+(\\.\\d{2})?$" },
+          "runs": { "$ref": "common.schema.json#/$defs/count" }
+        }
+      }
+    },
     "judges": {
       "type": "array",
       "items": {

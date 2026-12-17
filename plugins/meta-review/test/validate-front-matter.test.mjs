@@ -120,3 +120,55 @@ test('a usage error exits 2', () => {
     assert.match(r.stderr, /usage: validate-front-matter\.mjs/)
   }
 })
+
+const PANEL_CHANGE = `panel_changes:
+  - judge: "complexity"
+    position: "later-code"
+    change: "dropped"
+    rule: "rule-a"
+    figure: "0.31"
+    threshold: "0.48"
+    runs: 32
+  - judge: "cohesion"
+    position: "later-code"
+    change: "added"
+    rule: "exploration"
+    figure: "4"
+    threshold: "5"
+    runs: 20
+`
+
+test('panel_changes is optional, so a run made before the field existed stays valid', () => {
+  const r = run([join(RUNS, DEMO_1, 'meta-review.md')])
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.doesNotMatch(readFileSync(join(RUNS, DEMO_1, 'meta-review.md'), 'utf8'), /panel_changes/)
+})
+
+test('panel_changes accepts a list of changes, and an empty list', () => {
+  const dir = copyDemo()
+  const file = join(dir, 'meta-review.md')
+  const text = readFileSync(file, 'utf8')
+  writeFileSync(file, text.replace('panel: "custom"\n', `panel: "custom"\n${PANEL_CHANGE}`))
+  assert.equal(run([file]).status, 0)
+  writeFileSync(file, text.replace('panel: "custom"\n', 'panel: "custom"\npanel_changes: []\n'))
+  assert.equal(run([file]).status, 0)
+})
+
+test('panel_changes rejects an unknown rule, a missing field and free text', () => {
+  const dir = copyDemo()
+  const file = join(dir, 'meta-review.md')
+  const text = readFileSync(file, 'utf8')
+  const bad = edit => {
+    writeFileSync(file, text.replace('panel: "custom"\n', `panel: "custom"\n${edit(PANEL_CHANGE)}`))
+    return run([file])
+  }
+  let r = bad(p => p.replace('"rule-a"', '"rule A"'))
+  assert.equal(r.status, 1)
+  assert.match(r.stdout, /panel_changes\[0\]\.rule/)
+  r = bad(p => p.replace('    threshold: "0.48"\n', ''))
+  assert.equal(r.status, 1)
+  assert.match(r.stdout, /threshold/)
+  r = bad(p => p.replace('position: "later-code"', 'position: "later code rounds"'))
+  assert.equal(r.status, 1)
+  assert.match(r.stdout, /panel_changes\[0\]\.position/)
+})

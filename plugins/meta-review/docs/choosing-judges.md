@@ -41,21 +41,47 @@ The confirmation question marks the Quick set with ⏩, in its own column of the
 the "quick" reply line, and estimates the cost of "go" and "quick" from earlier runs: typical (the sum
 of each judge's median tokens per run) and high (the sum of the 90th percentiles).
 
-History adds to the set but never removes from it. At the start of each run, whoever is already
-running follows [`judge-scoring.md`](../skills/meta-review/judge-scoring.md) and runs [`scripts/score-judges.mjs`](../skills/meta-review/scripts/score-judges.mjs), which
-does all the arithmetic: the search subagent in manual mode, the panel subagent in the first quick round of an auto
-run, with no separate scoring subagent. Later rounds of an auto run reuse its result, saved as
-`scoring.json` in its run folder. The script reads the settled `outcome.md` files already on disk, dispatches nothing,
-and ranks judges by credited fixes per 100k tokens (a fixed cluster raised by k judges credits each
-1/k), over runs whose panel went beyond the default set. A judge needs at least two such runs to be
-ranked. Up to three of the top-ranked judges not already in the default set are added to it. When
-fewer than three local runs qualify, it adds the project's `outcome-summary.md`, then the anonymised
-seed shipped with the skill, [`outcome-summary.seed.md`](../skills/meta-review/data/outcome-summary.seed.md). With fewer than
+History chooses the panel at every round position, from your own runs. At the start of each run,
+whoever is already running follows [`judge-scoring.md`](../skills/meta-review/judge-scoring.md) and
+runs [`scripts/score-judges.mjs`](../skills/meta-review/scripts/score-judges.mjs), which does all
+the arithmetic: the search subagent in manual mode, the panel subagent in the first quick round of
+an auto run, with no separate scoring subagent. Later rounds of an auto run reuse its result, saved
+as `scoring.json` in its run folder. The script dispatches nothing, and does two things.
+
+**The script ranks judges for round 1 from settled outcomes.** The script reads the settled
+`outcome.md` files already on disk and ranks judges by credited fixes per 100k tokens (a fixed
+cluster raised by k judges credits each 1/k), over runs whose panel went beyond the default set. A
+judge needs at least two such runs to be ranked. Up to three of the top-ranked judges not already in
+the default set are added to it. When fewer than three local runs qualify, it adds the project's
+`outcome-summary.md`, then the anonymised seed shipped with the skill,
+[`outcome-summary.seed.md`](../skills/meta-review/data/outcome-summary.seed.md). With fewer than
 three qualifying runs after that, it keeps the default set and says so. The "quick" line in the table
 then shows the default judges and any additions with their figures, followed by one sentence of
-provenance, such as "Based on 5 outcome reports from 9 previous meta-reviews." The rule for when
-history may also remove a default judge, for example once each has a minimum number of runs, is to be
-decided as more outcome reports accumulate.
+provenance, such as "Based on 5 outcome reports from 9 previous meta-reviews."
+
+**The script chooses the judges for every round position from all your runs.** Outcome labelling is
+rarely done, but every auto-mode run has a `triage.md` that records what happened to each comment,
+so the script reads a run's triage when the run has no settled outcome. A comment that was fixed or
+partly fixed counts as a fix, weighted by its priority: an issue 3, a suggestion, question or
+commit-message comment 1, a nitpick 0.5. The script scores each judge separately in round 1, in
+later rounds whose fix changed the code, and in later rounds that changed only the message, telling
+them apart by the reviewed tree. Then:
+
+- **At a later position, a judge is dropped** when its weighted fixes per 100k tokens fall below 40%
+  of its own round-1 score, once it has at least 5 runs there. Round 1 is left alone.
+- **At any position, round 1 included, a judge is dropped** when, over at least 30 runs there, a
+  cautious estimate of its weighted sole fixes per 100k tokens (fixes no other judge in the round
+  raised) stays below half the position's median. Below 30 runs the rule does nothing.
+- **Every panel keeps at least one message judge**, and a panel that reviews code keeps at least one
+  code judge.
+- **A dropped judge runs again about one run in five** at that position, so its score stays current.
+
+The script lists each judge added to or dropped from a position since your last run, with the rule,
+the figures and the threshold. The skill shows those lines in chat when the round starts, repeats
+them in the round's Panel line, and records them in `meta-review.md`. The first time any judge
+crosses the removal threshold, the output says so and asks you to backtest the rule on your own data
+before relying on it. The reasons for the numbers are in [Why the panel is chosen from the
+data](design-decisions.md#why-the-panel-is-chosen-from-the-data).
 
 ## Adding a judge for one run
 

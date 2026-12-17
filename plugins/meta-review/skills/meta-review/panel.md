@@ -25,7 +25,8 @@ as your result (see "Your reply").
   brief path or prompt text, Depends on folders, fan-out parts, model name and requested tier; in
   auto mode the panel the main session chose (for example "quick", "message group plus
   `code-review` on the fix diff") and step 2's search rows, from which you take each judge's brief
-  and folders;
+  and folders; in auto mode also the round's position (`round-1`, `later-code` or `later-message`;
+  "Judge scoring" below);
 - the settled decisions the judges must not raise, and the paths of `blind-spots.md` and
   `settled.md`, or that either is absent;
 - in a round after the first, the paths of the earlier rounds' `triage.md` files, for synthesis only:
@@ -33,6 +34,8 @@ as your result (see "Your reply").
 - the documents, the grouping and the synthesis model with its tier;
 - the decisions made so far, each with who made it (the user, or the main session with its model,
   such as `main session (Opus 5.5)`), for the Decisions section of `meta-review.md`;
+- in a round after the first quick round, the `panelChanges` entries that apply to the round's
+  position, when the main session read them from `scoring.json` itself;
 - in auto mode, the artefact root, the project root and today's date, for judge scoring (which only
   round 1 runs);
 - any J numbers already used in the run folder, when judges are being appended to an earlier run.
@@ -72,28 +75,46 @@ In manual mode the main session ran scoring in step 2 and the user confirmed the
 section.
 
 **Scoring runs once per auto-mode run, in the first round whose panel the main session chose as
-"quick", which is usually round 1.** Later quick rounds reuse that result. For any panel other than "quick", skip scoring and run the
-judges named.
+"quick", which is usually round 1.** Later quick rounds reuse that result. For any panel other than
+"quick", skip scoring and run the judges named.
 
-**The first quick round.** No earlier round folder you were handed holds a `scoring.json`. Run [`scripts/score-judges.mjs`](scripts/score-judges.mjs) yourself, as
+**The round's position** is one of `round-1`, `later-code` and `later-message`, which the main
+session hands you with the panel: a round after the first is `later-code` when its reviewed tree
+differs from the previous round's, and `later-message` when it is the same. The position names the
+entry of `panels` in the scoring output that you take the judges from.
+
+**The first quick round.** No earlier round folder you were handed holds a `scoring.json`. Run
+[`scripts/score-judges.mjs`](scripts/score-judges.mjs) yourself, as
 [`judge-scoring.md`](judge-scoring.md) says: no scoring subagent is started. Save its output as
-`scoring.json` in this run folder, and read it. Its `quickSet` is the Quick default set plus the
-additions in `additions`; apply step 3's drop rules to it to get the judges for this round. If scoring fails, `scoring.json`
-holds the error, and the judges are the Quick default set: the project's `quick.md` when it has one,
-otherwise the published default in `SKILL.md` step 3.
+`scoring.json` in this run folder, and read it. The judges for this round are
+`panels.<position>.quick` (rules 15 to 19 of `judge-scoring.md` have already dropped the judges the
+data does not support, and brought back those due for exploration); apply step 3's drop rules to
+that list, and keep the rest of the Quick set's meaning: a judge the rules dropped is not replaced.
+If scoring fails, `scoring.json` holds the error, and the judges are the Quick default set: the
+project's `quick.md` when it has one, otherwise the published default in `SKILL.md` step 3.
 
 **Any later quick round.** Do not run the script. Among the folders of the `triage.md` files you were
-handed, take the earliest `scoring.json`, read it and take the judges from it as in the first quick
-round, drop rules included. If it holds an error, use the Quick default set as above, with no
-additions. The re-review panel rule in
-`after-review.md` section 4 is unchanged: scoring matters in a later round only when the main session
-chose "quick", normally the final round.
+handed, take the earliest `scoring.json`, read it and take the judges from `panels.<position>.quick`
+as in the first quick round, drop rules included. If it holds an error, use the Quick default set as
+above, with no additions. A `scoring.json` with no `panels` key was written by an earlier version of
+the skill: take its `quickSet` instead. You read `scoring.json` only when the main session chose
+"quick", normally the final round. A re-review round's judges are named by the main session, which
+reads the same file (`after-review.md` section 4).
 
-Record the additions as a decision made by judge scoring: in the first quick round from the script's
-output, and in a later round as "reused from <that round>'s `scoring.json`". Record no Support row
-for scoring: nothing was dispatched. Your own tokens, scoring's included, are not in the figure you
-pass to synthesis, because you cannot see your total: the main session records them after you return
-(see "Your reply").
+**Record what scoring decided**, as decisions made by judge scoring:
+
+- the additions, as before: in the first quick round from the script's output, and in a later round
+  as "reused from <that round>'s `scoring.json`";
+- each entry of `panelChanges` whose `position` is this round's position, in the first quick round
+  every entry. A later round records the entries its main session passed you, or those it finds in
+  the earliest `scoring.json`, with "reused from <that round>'s `scoring.json`". Each is a row of
+  the Decisions section and an item of `panel_changes` in the front matter (`synthesis.md`).
+
+In the first quick round, put `panelChanges` lines first in your reply, under "Panel changes" (see
+"Your reply"), and `firstCrossing.line` after them when it is not `null`. Record no Support row for
+scoring: nothing was dispatched. Your own tokens, scoring's included, are not in the figure you pass
+to synthesis, because you cannot see your total: the main session records them after you return (see
+"Your reply").
 
 ## Recording the model
 
@@ -344,8 +365,10 @@ Give it:
   the branch `HEAD` the synthetic commit was built from; and each judge's status (`ok`, `rerun`,
   `failed` or `killed`) and transcript check (`clean`, `breach`, `side_effect` or `unverified`)
 - the `**Meta-review:**` version line, to write as it stands
-- the decisions made so far, each with who made it, including judge scoring's additions, for the
-  Decisions section of `meta-review.md`
+- the decisions made so far, each with who made it, including judge scoring's additions and its
+  panel changes, for the Decisions section of `meta-review.md`; and the panel changes as the
+  `panelChanges` entries (judge, position, change, rule, figure, threshold, runs), for its
+  `panel_changes` front matter
 - in a round after the first, the Reviewed as block and the paths of the earlier rounds'
   `triage.md` files
 - the folder path and the list of judge files
@@ -407,9 +430,12 @@ Run folder: <path>
 meta-review.md: <path>
 aggregate: <path to aggregate-by-priority.md, or the aggregate written>
 Counts: <n> judges (<n> re-run), <n> comments, <n> recommended, <n> passed; flags: <side effects, missing documents, previous round's links repaired, or none>
+Panel changes: <the scoring output's panelChanges lines for this round, one per line after this one, then firstCrossing.line; "none" when there are none>
 ```
 
-Then a blank line, a line reading `Synthesis reply:`, and synthesis's reply verbatim. The main
+After the `Panel changes:` line, in the first quick round only, put each line the scoring output
+gave, unchanged, one per line; later rounds say "none" there, since the main session already showed
+them. Then a blank line, a line reading `Synthesis reply:`, and synthesis's reply verbatim. The main
 session saves it as `report.md` in the run folder and posts it from there.
 
 You cannot see your own token total, so the main session records it. It reads the total from the
