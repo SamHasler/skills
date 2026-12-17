@@ -720,16 +720,44 @@ read [`panel.md`](panel.md) in this skill's folder and follow it, and give it:
 The panel shows nothing while it runs. In manual mode, end the turn while it runs only if nothing
 else is due; its result arrives as a notification.
 
-**The panel's result** is either four lines — the run folder, the paths of `meta-review.md` and the
-aggregate, and one line of counts — followed by synthesis's reply verbatim, or one line saying what
-stopped it and what the user must decide. Save synthesis's reply as `report.md` in the run folder.
-Claude Code: the panel cannot save it itself, because Claude Code refuses a subagent's Write of a file
-named `report.md`. Elsewhere the main session saves it all the same, so the file is written in one
-place. In the second case, fill the gap yourself if you can (a missing input, a built-in's brief to
-capture) and dispatch a new panel subagent to carry on from the files already written. Otherwise put
-the decision to the user; in auto mode only when it is one of the interruptions in `after-review.md`
-section 5, and the rest are collected for the handover. If the counts line names a side effect, tell
-the user at once: it means the judge agent definition did not take effect.
+**The panel's result** is either five lines — the panel's model ID, the run folder, the paths of
+`meta-review.md` and the aggregate, and one line of counts — followed by synthesis's reply verbatim,
+or one line saying what stopped it and what the user must decide. Save synthesis's reply as
+`report.md` in the run folder. Claude Code: the panel cannot save it itself, because Claude Code
+refuses a subagent's Write of a file named `report.md`. Elsewhere the main session saves it all the
+same, so the file is written in one place. In the second case, fill the gap yourself if you can (a
+missing input, a built-in's brief to capture) and dispatch a new panel subagent to carry on from the
+files already written. Otherwise put the decision to the user; in auto mode only when it is one of
+the interruptions in `after-review.md` section 5, and the rest are collected for the handover. If
+the counts line names a side effect, tell the user at once: it means the judge agent definition did
+not take effect.
+
+**Record the tokens of the agents you dispatched yourself.** The panel cannot see its own total, and
+neither can the search or recorder subagent, so the main session records each from the usage its
+dispatch reported (Claude Code: the total tokens in the Agent tool's result, the figure a completion
+notification also gives). When the panel has returned with a `meta-review.md`, run for each of
+these, in the round's own folder, with `${CLAUDE_PLUGIN_ROOT}` replaced as "Script paths" says:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/add-support.mjs <run folder>/meta-review.md \
+  --role <role> --tokens <n | "not reported"> --model-name "<name>" [--model-id <id>] --tier <tier>
+```
+
+- `--role panel`: the panel just returned. The model ID is its `Model:` line.
+- `--role search`: the search subagent of step 2, in a manual run, and in an auto run's first
+  round. Its tokens were reported before the run folder existed, so record them now. A later round
+  that reused the search rows has no search entry.
+- `--role recorder`: each recorder of `after-review.md` section 2, once it returns, in the folder
+  of the round it recorded. One entry per dispatch, so a round with three recorders has three. Its
+  model ID is its `Model:` line. A recorder that returns after the handover table was shown is still
+  recorded; the table shows it the next time it is made.
+
+The script adds a Support row to the spend table in `meta-review.md`, a `support[]` entry to its
+front matter, and the subtotals and totals that depend on them. Where the dispatch reported no
+figure, pass `--tokens "not reported"`; never estimate one, and never leave out the entry. A
+transcript check is a script the panel runs, not a dispatch, so it has no entry; its tokens are
+part of the panel's. Verifier and labelling subagents, and the main session itself, are not
+recorded here (see `after-review.md` "What the round block records" for the main session).
 
 ## 5. What the panel does
 
@@ -743,7 +771,8 @@ the main session's context.
 ## 6. Report in chat
 
 When the panel returns, `report.md` in the run folder holds synthesis's reply, saved by you from the
-panel's result in step 4. The panel has also filled in synthesis's token count in the spend table.
+panel's result in step 4. The panel has also filled in synthesis's token count in the spend table;
+the panel's own row is the one step 4 has you add.
 
 **In auto mode**, do not post the report yet: load [`after-review.md`](after-review.md) and follow it.
 The handover shows the table of rounds, or the comment tables when the arguments or the user's

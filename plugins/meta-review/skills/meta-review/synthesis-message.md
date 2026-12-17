@@ -145,7 +145,8 @@ documents:
   clusters in which that judge's cell holds `★`, `✓` or `~`.
 - `comments.by_priority` counts every cluster by its prefix, `note` under `question`.
 - `support` lists support agents, such as one that fetched a ticket for a judge. It is `[]` with none:
-  no row records judge scoring.
+  no row records judge scoring. The main session adds the `panel`, `search` and `recorder` entries
+  later; write none of them.
 
 Below the front matter, in this order:
 
@@ -222,14 +223,17 @@ mechanism); **What all of them missed**. Name every disagreement you flagged, wi
 ```
 
 **Total spend, by model.** Real spend, one row per agent the run dispatched, from the counts in the
-brief: Judge rows (re-runs and killed attempts included, "not reported" where a kill left no figure),
-Support rows (each naming the judge it served, as `ticket fetch for J1 (serves J1)`), and one
-Synthesis row with `pending` tokens, which the panel fills in. Models in the recorded form: name,
-ID in backticks, tier in brackets. **Agent** for a judge is exactly ``J<n> `<general name>` ``,
-optionally followed by `(killed)` or `(re-run of J<n>)`. **Kind** is the judge's kind and **Brief
-version** the content of the judge file's `**Brief:**` line, or "not recorded"; Support and Synthesis
-rows have `—` in both. Then a Subtotal row per model used and a Combined row. Under the total write
-"orchestrating session not counted". Outcome labelling reads this as the per-judge table.
+brief: Judge rows (re-runs and killed attempts included, "not reported" where a kill left no
+figure), Support rows (each naming the judge it served, as `ticket fetch for J1 (serves J1)`), and
+one Synthesis row with `pending` tokens, which the panel fills in. Models in the recorded form:
+name, ID in backticks, tier in brackets. **Agent** for a judge is exactly ``J<n> `<general name>`
+``, optionally followed by `(killed)` or `(re-run of J<n>)`. **Kind** is the judge's kind and
+**Brief version** the content of the judge file's `**Brief:**` line, or "not recorded"; Support and
+Synthesis rows have `—` in both. Then a Subtotal row per model used and a Combined row. Under the
+total write "not counted: the main session, the triage verifiers, the outcome-labelling agents".
+Write no row for the panel, search or recorder subagents: the main session adds them after the panel
+returns, with `scripts/add-support.mjs`, and the subtotals and total then include them. Outcome
+labelling reads this as the per-judge table.
 
 | Role         | Agent                      | Kind        | Brief version                                     | Model                                   |               Tokens |
 | ------------ | -------------------------- | ----------- | ------------------------------------------------- | --------------------------------------- | -------------------: |
@@ -238,7 +242,7 @@ rows have `—` in both. Then a Subtotal row per model used and a Combined row. 
 | **Subtotal** |                            |             |                                                   | Sonnet 5 (`claude-sonnet-5`) [standard] |     90,000 + pending |
 | **Combined** |                            |             |                                                   |                                         | **90,000 + pending** |
 
-orchestrating session not counted
+not counted: the main session, the triage verifiers, the outcome-labelling agents
 
 ## `aggregate-by-priority.md`
 

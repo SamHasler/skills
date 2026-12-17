@@ -139,3 +139,23 @@ test('rank still reads an older run with a judge-scoring Support row, and a run 
     'a Support row serving no judge adds no tokens to any judge',
   )
 })
+
+test('rank lists a panel, search or recorder Support row in notes.runSupport and adds its tokens to no judge', async () => {
+  const root = await emptyDir()
+  const project = await emptyDir()
+  const folder = join(root, 'meta-review-DEMO-1-add-widget-abc1234def-1')
+  await cp(join(RUNS, 'meta-review-DEMO-1-add-widget-abc1234def-1'), folder, { recursive: true })
+  const without = run(['rank', '--root', root, '--project', project])
+  assert.deepEqual(without.notes.runSupport, [], 'an older run with no such row has none')
+
+  const outcome = join(folder, 'outcome.md')
+  const text = await readFile(outcome, 'utf8')
+  const rows = ['panel', 'search', 'recorder (triage)', 'recorder (triage)'].map((a, i) => `| — | ${a} | ${(i + 1) * 10},000 |`).join('\n')
+  const support = `## Support\n\n| Serves | Agent | Tokens |\n| ------ | ----- | -----: |\n${rows}\n\n## Per cluster`
+  await writeFile(outcome, text.replace('## Per cluster', support))
+
+  const withRows = run(['rank', '--root', root, '--project', project])
+  assert.deepEqual(withRows.notes.runSupport.map((r) => r.tokens), [10000, 20000, 30000, 40000])
+  assert.deepEqual(withRows.notes.unmatchedSupport, [])
+  assert.equal(JSON.stringify(withRows.ranked), JSON.stringify(without.ranked), 'run-level support adds no tokens to a judge')
+})
