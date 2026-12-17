@@ -33,11 +33,35 @@ rather than to the judges, so three rules keep that cost down without changing w
   `score-judges.mjs` itself and reads its JSON. A scoring subagent spent about 100k tokens reading
   [`judge-scoring.md`](../skills/meta-review/judge-scoring.md), running the script and writing up
   the result. The file now describes the rules and the output form, for whoever runs the script.
-  The panel's own tokens are not in the spend table, so the run files record no scoring row.
+  Scoring has no row of its own: the panel's tokens, which include it, are recorded as the panel's
+  row.
 - **A round of message judges alone has a short synthesis method.**
   [`synthesis-message.md`](../skills/meta-review/synthesis-message.md) holds what such a round
   needs and writes the same two files as [`synthesis.md`](../skills/meta-review/synthesis.md). A
   round with any other judge, or any other document, reads `synthesis.md`.
+
+**What the spend table counts.** The spend table and the `tokens` fields of `meta-review.md` once
+counted only the judges, synthesis and any ticket-fetch agent, so the recorded cost of a review
+understated what it spent, and a judgement of a judge's value for its tokens rested on part of the
+cost. The main session now adds a row for each subagent it dispatches whose total the subagent
+cannot see:
+
+- **The panel**, **the search subagent** (manual runs, and the first round of an auto run) and
+  **each recorder** are recorded by the main session, from the total the dispatch reports. The rows
+  are written to the round's `meta-review.md` by `scripts/add-support.mjs`, so the spend table,
+  `support[]`, `tokens.support` and `tokens.total` change together. The panel's figure includes the
+  transcript checks and judge scoring, which are scripts the panel runs and dispatch nothing. A
+  dispatch that reports no figure is recorded as "not reported", and the round's total is then
+  unknown, as it is for a judge.
+- **The handover table's Tokens column** reads `tokens.total`, so it includes these rows. A recorder
+  dispatched after the table was shown is in the file and in the next table.
+- **The main session itself** is recorded only as far as a tool reports it. The round block's Usage
+  line holds the account's limits before and after the round and the size of the session's context
+  window, or "not reported". Neither is the session's spend, and neither is added to a total.
+- **Still not counted:** the main session's own spend, the triage verifiers and the
+  outcome-labelling agents. The spend table says so under its total.
+
+Judge scoring's cost estimate for a Quick panel still adds the judges and synthesis only.
 
 ## What stays in the main session
 

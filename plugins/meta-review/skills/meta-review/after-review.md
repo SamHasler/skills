@@ -140,8 +140,9 @@ Give it:
 - for `remedies.md`, each row's point, source, kind, proposal, cost, effectiveness, decision with its
   date, and where it went.
 
-**When the recorder returns**, read its four lines. `Links` and `Front matter` must report exit 0 and
-valid; anything under `Not recorded` is a gap in the brief: fill it and dispatch a new recorder.
+**When the recorder returns**, record its tokens as `SKILL.md` step 4 says, then read its five
+lines. `Links` and `Front matter` must report exit 0 and valid; anything under `Not recorded` is a
+gap in the brief: fill it and dispatch a new recorder.
 
 A re-review's rows go in its own `triage.md`, in the next round's folder; the earlier file keeps its
 rows, and its header gains the next round's folder. A hand edit of an earlier round's file is the one
@@ -334,7 +335,9 @@ it for them. The check below runs before every round after the first, and only w
 the account's usage limits with each limit's percentage used and reset time. Claude Code: the desktop
 app's usage tool, which reports the 5-hour limit and the weekly limits. With no such tool, skip this
 section. Read the limits before the first round as well, without applying the rule, so that the
-first round's block has a Usage line.
+first round's block has a Usage line. Where such a tool also reports the session's own context
+window, take that reading in the same call: the Usage line records it ("What the round block
+records", below).
 
 **Throttling is on unless turned off.** The user's standing instructions can turn it off. The
 invocation's arguments override them: `no throttling` turns it off for the run, and
@@ -387,15 +390,36 @@ the Rounds section of the round's `triage.md`:
 - Why: what changed since the last reviewed tree and message
 - Panel: which judges, and why any were re-run
 - Result: counts of comments, recommended and passed, with a link to triage.md
-- Usage: 5-hour 62% → 66%, weekly 40% → 41%
+- Usage: 5-hour 62% → 66%, weekly 40% → 41%; main session context 118k → 131k tokens
 - Next: what happens now (at the cap, a question)
 ```
 
 The first line is the round number, the cap and the run name. The Result link is a chat link to the
-round's `triage.md`. The Usage line gives each limit's percentage used before and after the round,
-and appears only where a tool reports the account's usage limits ("Throttling against usage
-limits", above); a pause between rounds does not change it. 🔁 marks a round block wherever it
-appears; the marker is this skill's own convention.
+round's `triage.md`. 🔁 marks a round block wherever it appears; the marker is this skill's own
+convention.
+
+### What the round block records
+
+The block's Usage line is where an auto run records what the main session itself spends, which no
+subagent's row in the spend table covers: its triage, fixes, gates and verification. It holds only
+what a tool reports, and a figure is never estimated.
+
+- **Limits.** Each limit's percentage used, before and after the round, where a tool reports the
+  account's usage limits ("Throttling against usage limits", above). The readings include anything
+  else the account used in that time, so the difference is an upper bound on the round's cost to the
+  limit, not the session's own spend. A pause between rounds does not change the line.
+- **Context.** Where the same tool reports the session's context window (Claude Code: the desktop
+  app's usage tool, whose `context` entry gives tokens used), the window's size before and after the
+  round, as `main session context 118k → 131k tokens`. The figure is the size of the context, not
+  the tokens spent: each turn reads the whole window again, so spend is larger and no tool reports
+  it. Auto-compaction inside the round makes the second figure smaller than the first; say so in the
+  line, as `(compacted)`.
+- **Nothing reported.** With no such tool, the line reads `- Usage: not reported`, in every round.
+  Never leave the line out, and never fill it from the transcript, which is not a record of what was
+  spent.
+
+The Usage line is body text only: no front matter field repeats it, and neither the spend table
+nor the handover table's Tokens column includes it. They count the subagents' rows.
 
 ## 5. When auto mode interrupts
 

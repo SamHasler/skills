@@ -203,5 +203,7 @@ From the script's JSON:
    `notes.skipped`, and a judge with more than one entry in `briefVersions`.
 
    Runs made while a separate scoring subagent existed record its cost as a Support row serving no
-   judge. The script lists that row in `notes.unmatchedSupport` and adds its tokens to no
-   judge, and runs made since record no such row, so `notes.unmatchedSupport` is empty for them.
+   judge. The script lists that row in `notes.unmatchedSupport` and adds its tokens to no judge, and
+   runs made since record no such row, so `notes.unmatchedSupport` is empty for them. A Support row
+   for the panel, search or recorder subagent serves the whole run. The script lists it in
+   `notes.runSupport` instead, and adds its tokens to no judge; give no line for it.

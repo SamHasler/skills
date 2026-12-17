@@ -89,9 +89,11 @@ additions. The re-review panel rule in
 `after-review.md` section 4 is unchanged: scoring matters in a later round only when the main session
 chose "quick", normally the final round.
 
-Record the additions as a decision made by judge scoring: in the first quick round from the script's output, and in
-a later round as "reused from <that round>'s `scoring.json`". Record no Support row for scoring: nothing
-was dispatched, and your own tokens are not counted in the spend table.
+Record the additions as a decision made by judge scoring: in the first quick round from the script's
+output, and in a later round as "reused from <that round>'s `scoring.json`". Record no Support row
+for scoring: nothing was dispatched. Your own tokens, scoring's included, are not in the figure you
+pass to synthesis, because you cannot see your total: the main session records them after you return
+(see "Your reply").
 
 ## Recording the model
 
@@ -349,7 +351,9 @@ Give it:
 - the folder path and the list of judge files
 - the token count of every agent you dispatched, by role: every judge, including re-runs and killed
   attempts ("not reported" where a kill left no figure), and every support agent, such as one that
-  fetched the ticket for a judge
+  fetched the ticket for a judge. The transcript checks dispatch nothing: a script runs them, and
+  their cost is part of yours. Your own tokens and the main session's dispatches (the search, panel
+  and recorder subagents) are not in that count; the main session adds their rows after you return
 - `blind-spots.md`'s path, or that it is missing, and `settled.md`'s path, or that there is none
 - which documents were chosen, the grouping, and the synthesis model, with the tier it was asked for
   and each judge's general name, kind and group (step 2's classification) and requested tier, so
@@ -398,6 +402,7 @@ report specified at the end of the file it reads; the two files specify the same
 When the run completes, reply with exactly these lines and nothing else:
 
 ```text
+Model: <the exact model ID you are running on, as your system information states it, or "not reported">
 Run folder: <path>
 meta-review.md: <path>
 aggregate: <path to aggregate-by-priority.md, or the aggregate written>
@@ -406,6 +411,11 @@ Counts: <n> judges (<n> re-run), <n> comments, <n> recommended, <n> passed; flag
 
 Then a blank line, a line reading `Synthesis reply:`, and synthesis's reply verbatim. The main
 session saves it as `report.md` in the run folder and posts it from there.
+
+You cannot see your own token total, so the main session records it. It reads the total from the
+usage the dispatch reports (Claude Code: the Agent tool's result, which gives total tokens), and
+adds a `panel` row to `meta-review.md`'s spend table and a `support[]` entry to its front matter,
+with `scripts/add-support.mjs` (`SKILL.md` step 4). The `Model:` line of your reply is for that row.
 
 When something needs the user — a linting gate failed, a failed write you cannot fix, a missing
 cached brief, a missing input — reply instead with one line saying what stopped the run and what

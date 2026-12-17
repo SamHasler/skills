@@ -40,6 +40,9 @@ A few body features stay fixed, because the skill's own scripts depend on them:
   runs inside the panel subagent and no separate agent is dispatched for it, so the spend table has
   no Support row for scoring; a Support row with the role `judge-scoring` in an older run is still
   read, and counted for no judge.
+- The main session adds the panel, search and recorder subagents' tokens to `meta-review.md` after
+  each returns, with [`scripts/add-support.mjs`](scripts/add-support.mjs) (`SKILL.md` step 4). A run
+  made before the script existed has none of those entries, and is still valid and still read.
 
 ## Rules for every block
 
@@ -110,7 +113,9 @@ meta_review:
 
 Synthesis writes the block when it writes the file. The panel then fills in `synthesis.tokens`,
 `tokens.synthesis`, `tokens.total` and `completed` when it writes synthesis's token count into the
-spend table (`panel.md` step 5), and any judge token count that was `pending`.
+spend table (`panel.md` step 5), and any judge token count that was `pending`. The main session then
+adds the `support[]` entries for the panel, search and recorder subagents, and updates
+`tokens.support` and `tokens.total` with them.
 
 | Field                              | Type                 | Value                                                                                                                                                          |
 | ---------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -144,12 +149,12 @@ spend table (`panel.md` step 5), and any judge token count that was `pending`.
 | `synthesis.model`, `.tier`         | model, tier          | the Synthesis model line                                                                                                                                       |
 | `synthesis.tokens`                 | count or null        | `null` until the panel fills it in                                                                                                                             |
 | `support[]`                        | list                 | one item per support agent in the spend table                                                                                                                  |
-| `support[].role`                   | string               | kebab-case id of what the agent did: `ticket-fetch`. Runs made while a scoring subagent existed also have `judge-scoring`                                      |
-| `support[].model`, `.tokens`       | model, count or null | as the spend table records them                                                                                                                                |
+| `support[].role`                   | string               | kebab-case id of what the agent did: `ticket-fetch` (serves one judge), or `panel`, `search`, `recorder` (serve the whole run; the main session adds them). Runs made while a scoring subagent existed also have `judge-scoring` |
+| `support[].model`, `.tokens`       | model, count or null | as the spend table records them; `tokens` is `null` for "not reported", and `tokens.support` and `tokens.total` are then `null` too                              |
 | `tokens.judges`                    | count or null        | the sum of the judge rows; `null` while any is unknown                                                                                                         |
 | `tokens.synthesis`                 | count or null        | the same as `synthesis.tokens`                                                                                                                                 |
-| `tokens.support`                   | count or null        | the sum of the support rows; `0` with none                                                                                                                     |
-| `tokens.total`                     | count or null        | the Combined row; `null` while any part is unknown                                                                                                             |
+| `tokens.support`                   | count or null        | the sum of the support rows, the main session's panel, search and recorder rows included; `0` with none; `null` while any is "not reported"                    |
+| `tokens.total`                     | count or null        | the Combined row, which includes every support row; `null` while any part is unknown                                                                           |
 | `comments.total`                   | count                | the `C` numbers                                                                                                                                                |
 | `comments.by_priority`             | counts               | `issue`, `suggestion`, `question` (question and note), `nitpick`, `praise`: every cluster by its conventional-comment prefix, commit-message clusters included |
 | `comments.recommended`             | count                | clusters marked 🙋‍♂️                                                                                                                                             |
@@ -177,7 +182,10 @@ leaves `tokens` `null`. When the judge returns, the panel writes the judge's tok
 ## `triage.md`
 
 The recorder writes the block when it creates the file and updates it with every row it adds or
-changes, from the decisions the main session gives it (`after-review.md` section 2).
+changes, from the decisions the main session gives it (`after-review.md` section 2). The block has
+no token fields: the recorder's own tokens go to the round's `meta-review.md`, and the round block's
+Usage line, in the body, holds the main session's readings (`after-review.md` "What the round block
+records").
 
 | Field          | Type           | Value                                                                                                                                 |
 | -------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |

@@ -73,12 +73,18 @@ points, with the user's approval, not from a first run.
 matter: the run's ids, SHAs, dates, models, token counts and comment counts as typed values, so a
 script can read a run without parsing its tables and prose. Each block only repeats values the body
 states, is written by the agent that writes the body, and holds `null` for anything not yet known.
-[`run-files.md`](../skills/meta-review/run-files.md) lists every field, and [`schemas/`](../skills/meta-review/schemas/) holds a JSON Schema for each
-file. `score-judges.mjs` reads the front matter first and falls back to the body.
-[`scripts/add-front-matter.mjs`](../skills/meta-review/scripts/add-front-matter.mjs) adds front matter to runs made before
-the skill wrote it, putting in only what it can parse exactly from each body; run it with `--dry-run`
-first to see what it would write.
-[`scripts/validate-front-matter.mjs`](../skills/meta-review/scripts/validate-front-matter.mjs) checks the front matter of run
-files against those schemas, for any run files or run folders it is given, and exits 1 when one is
-invalid. A tool that reads runs should read the front matter, not the body: `run-files.md` says which
-parts are versioned and which few body features stay fixed.
+[`run-files.md`](../skills/meta-review/run-files.md) lists every field, and
+[`schemas/`](../skills/meta-review/schemas/) holds a JSON Schema for each file. `score-judges.mjs`
+reads the front matter first and falls back to the body. `meta-review.md`'s `support[]` and `tokens`
+fields count the judges, synthesis and the support agents, which include the panel, search and
+recorder subagents that the main session records after each returns
+([`scripts/add-support.mjs`](../skills/meta-review/scripts/add-support.mjs)); only the main session
+itself, the triage verifiers and the labelling agents are left out. Judge scoring adds a support
+agent's tokens to the judge it served, and a run-level row (panel, search, recorder) to no judge.
+[`scripts/add-front-matter.mjs`](../skills/meta-review/scripts/add-front-matter.mjs) adds front
+matter to runs made before the skill wrote it, putting in only what it can parse exactly from each
+body; run it with `--dry-run` first to see what it would write.
+[`scripts/validate-front-matter.mjs`](../skills/meta-review/scripts/validate-front-matter.mjs)
+checks the front matter of run files against those schemas, for any run files or run folders it is
+given, and exits 1 when one is invalid. A tool that reads runs should read the front matter, not the
+body: `run-files.md` says which parts are versioned and which few body features stay fixed.

@@ -289,7 +289,9 @@ with a single row reading `none` when you find none, so a reader can tell the ch
   [`judge-scoring.md`](judge-scoring.md) combines the rows that share a general name; do not combine them here.
 - A support agent's tokens are not added to a judge's row. Below the per-judge table, add a
   **Support** table with one row per support agent in the run's spend table: the J number it served,
-  and its Tokens as recorded. Omit the table when the run had no support agent.
+  and its Tokens as recorded, with `—` for **Serves** when the agent served the whole run (the
+  panel, search and recorder subagents). Omit the table when the run had no support agent.
+  `score-judges.mjs` lists those rows in `notes.runSupport` and adds their tokens to no judge.
 - **Brief version** is the path and hash, the prompt hash, or the built-in version, as the run recorded
   it. Write "not recorded" for a run that predates the `**Brief:**` line.
 - **Model** is the name, exact ID and requested tier. **Tokens** is the figure the run recorded. Write

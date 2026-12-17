@@ -241,6 +241,20 @@ test('Tokens and its Cost group appear with no outcome.md, and a missing total g
   assert.ok(lines(run(two).stdout)[3].endsWith('| ? |'))
 })
 
+test('Tokens is the round\'s tokens.total, so it includes the panel and recorder support entries', () => {
+  const { one, two } = makeRun()
+  const support = [
+    { role: 'panel', model: 'claude-sonnet-5', tokens: 95000 },
+    { role: 'recorder', model: 'claude-sonnet-5', tokens: 30000 },
+  ]
+  writeFileSync(
+    join(one, 'meta-review.md'),
+    withFrontMatter(reviewFront(1, { support, tokens: { judges: 400000, synthesis: 90000, support: 125000, total: 615000 } }), '# R1\n\n### Total spend, by model\n'),
+  )
+  const out = lines(run(two).stdout)
+  assert.ok(out[3].includes('[615k](meta-review-PROJ-123-demo-1111111111-1/meta-review.md#total-spend-by-model)'), out[3])
+})
+
 test('a missing field in an older run gives "?" in its cell', () => {
   const { two } = makeRun({ oldRound1: true })
   const out = lines(run(two).stdout)

@@ -69,9 +69,11 @@ worktree.
 
 ## What you return
 
-Only these lines:
+Only these lines. You cannot see your own token total; the main session records it from the usage
+its dispatch of you reports, and `Model:` is for that record:
 
 ```text
+Model: <the exact model ID you are running on, as your system information states it, or "not reported">
 Written: <path of each file written or updated>
 Links: <the --check result: exit 0, or each problem it reported>
 Front matter: <valid, or each error left>

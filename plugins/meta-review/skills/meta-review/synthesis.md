@@ -315,15 +315,18 @@ counts in your brief, grouped by role:
   or "not reported" where the kill left no figure.
 - **Support** — any other agent dispatched for the run, such as one that fetched the ticket for
   a judge. Each row names the judge it served by J number, as in the example below, because the
-  judge scoring adds a support agent's tokens to that judge.
+  judge scoring adds a support agent's tokens to that judge. A support agent that serves the whole
+  run (panel, search, recorder) serves no judge, and the main session adds its row after you return.
 - **Synthesis** — this subagent. You cannot see your own token count, so write `pending` in
   its row; the main thread fills it in after you return.
 
-Give each row its model in the recorded form (name, ID in backticks, tier in brackets): a
-judge's is in its own file's header lines, and the synthesis model is the line above. Then
-subtotal by model, listing only models used this run, and give the combined total. Judges and synthesis may run at different models by design, and a single
-combined number would hide that. Under the total, write the line "orchestrating session not
-counted".
+Give each row its model in the recorded form (name, ID in backticks, tier in brackets): a judge's is
+in its own file's header lines, and the synthesis model is the line above. Then subtotal by model,
+listing only models used this run, and give the combined total. Judges and synthesis may run at
+different models by design, and a single combined number would hide that. Under the total, write the
+line "not counted: the main session, the triage verifiers, the outcome-labelling agents". Write no
+row for the panel, search or recorder subagents: the main session adds them after the panel returns,
+with `scripts/add-support.mjs`, and the subtotals and total then include them.
 
 This table is also the per-judge table that outcome labelling reads. For every judge row, **Agent**
 is exactly ``J<n> `<general name>` `` and may be followed by a parenthetical note such as `(killed)`
@@ -343,7 +346,7 @@ command, built-in or prompt). **Brief version** is the content of the judge file
 | **Subtotal** |                                  |             |                                                  | Haiku 5 (`claude-haiku-5`) [light]      |                 8,000 |
 | **Combined** |                                  |             |                                                  |                                         | **288,000 + pending** |
 
-orchestrating session not counted
+not counted: the main session, the triage verifiers, the outcome-labelling agents
 
 ### `everything-by-<grouping>.md` — every comment, unabridged
 

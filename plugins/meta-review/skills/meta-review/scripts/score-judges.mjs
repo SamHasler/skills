@@ -206,6 +206,10 @@ function runVersion(dir) {
   return m ? m[1] : '';
 }
 
+// Support agents that serve the whole run, not one judge: the search, panel and recorder subagents.
+// Their tokens are recorded for the run and added to no judge.
+const RUN_SUPPORT = /^(search|panel|recorder)\b/i;
+
 // One settled run, as one record per judge: the figures the Runs table and the scoring rules need.
 function readRun(dir, root, notes) {
   const run = path.relative(root, dir);
@@ -252,7 +256,9 @@ function readRun(dir, root, notes) {
     const name = jToName.get(r.Serves.replace(/`/g, '').trim());
     const tokens = tokenFigure(r.Tokens);
     if (name && tokens !== null) support.push({ name, tokens });
-    else notes.unmatchedSupport.push({ run, serves: r.Serves, recorded: r.Tokens });
+    else if (!name && tokens !== null && RUN_SUPPORT.test(stripParens(r.Agent).replace(/`/g, '').trim())) {
+      notes.runSupport.push({ run, agent: r.Agent.replace(/`/g, '').trim(), tokens });
+    } else notes.unmatchedSupport.push({ run, serves: r.Serves, recorded: r.Tokens });
   }
 
   const escaped = new Set(
@@ -417,7 +423,7 @@ function quickDefault(opts, project) {
 
 // Runs from the local outcome.md files.
 function loadLocal(root, current) {
-  const notes = { reusedDropped: [], zeroTokens: [], annotatedTokens: [], unmatchedSupport: [], skipped: [] };
+  const notes = { reusedDropped: [], zeroTokens: [], annotatedTokens: [], unmatchedSupport: [], runSupport: [], skipped: [] };
   const dirs = findRuns(root).filter((d) => !current || path.resolve(d) !== path.resolve(current));
   const runs = [];
   const synthesis = [];

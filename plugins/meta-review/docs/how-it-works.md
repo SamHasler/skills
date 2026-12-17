@@ -126,7 +126,10 @@ The files record what actually ran. Each judge's file, the meta-review and the s
 model's name, its exact ID and the size class that was asked for, for example Sonnet 5
 (`claude-sonnet-5`) [standard]. Each agent reports its own ID, because the run's notifications give
 token counts only. If an agent cannot say, the file reads "not reported", and if the model that ran
-differs from the one requested, the meta-review points it out. `meta-review.md` also has a
+differs from the one requested, the meta-review points it out. The spend table counts the judges,
+synthesis and the panel, search and recorder subagents, whose rows the main session adds from the
+usage each dispatch reports; the main session itself, the triage verifiers and the labelling agents
+are not counted. `meta-review.md` also has a
 **Decisions** section: the run name, the panel, each model, the documents and the settled decisions
 passed to judges, each with who decided it — you, the main session (named with its model, such as
 `main session (Opus 5.5)`), judge scoring or synthesis.
