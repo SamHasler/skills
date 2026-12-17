@@ -12,7 +12,8 @@ The brief you were given should carry: the `**Meta-review:**` version line, the 
 `PROJ-123 — MR2 B — abc1234def`; `<TICKET> — <SHA>` when the run has no slug; or `<SLUG> — <SHA>` with
 no ticket), the run's folder
 (`<artefact root>/…/meta-review-<TICKET>-<slug>-<SHA>-<N>/`, the run name made safe for a path), every
-judge file in it, the decisions made before synthesis with who made each, in a round after the first
+judge file in it, the decisions made before synthesis with who made each (panel changes among them),
+the panel changes as entries for `panel_changes`, in a round after the first
 the Reviewed as block of the synthetic squash commit the judges reviewed, the paths of the earlier
 rounds' `triage.md` files, the token count of every
 agent the
@@ -133,6 +134,14 @@ reviewed:
     insertions: 120
     deletions: 30
 panel: "quick"
+panel_changes:
+  - judge: "mr-review"
+    position: "later-code"
+    change: "dropped"
+    rule: "removal"
+    figure: "0.31"
+    threshold: "0.48"
+    runs: 32
 judges:
   - j: 1
     name: "code-review"
@@ -173,6 +182,10 @@ documents:
 
 - `invoked_by` is `user`, `instruction` (a standing instruction) or `skill:<name>`; a manual run is
   always `user`.
+- `panel_changes` is the `panelChanges` entries the brief gives, one item each with every field but
+  `line` (`figure` and `threshold` stay the two-place strings the entry has, or `null`), and `[]`
+  when the brief gives none or the run is manual. Write the list even in a run whose scoring changed
+  nothing.
 - `reviewed.tree` comes from the Reviewed as block in a later round, and from
   `git rev-parse <sha>^{tree}` in the worktree in a first round. Re-review rounds compare it to
   decide whether code judges must run again.
@@ -209,7 +222,11 @@ reviewed a synthetic squash commit, and the block says what it was built from an
 
 Then a **Decisions** section: every decision that shaped the run, what was decided, and who decided
 it, from the brief, plus your own. Who is one of `user`, `main session (<model> <version>)`,
-`judge scoring` and `synthesis`; the brief gives the main session's model. Rows, in this order: the run name; the panel; each judge's model and tier, one row per
+`judge scoring` and `synthesis`; the brief gives the main session's model. Rows, in this order: the
+run name; the panel; the panel additions, when judge scoring added any; one row for each panel
+change the brief gives (the line the scoring script wrote, word for word, decided by
+`judge scoring`; "reused from round <N>" after it in a later round); each judge's model and tier,
+one row per
 judge; the synthesis model; the documents and grouping; each settled decision passed to the judges;
 and your own prefix mapping (below). A decision the brief gives without who made it is written
 "not recorded" in that column.
@@ -222,6 +239,7 @@ and your own prefix mapping (below). A decision the brief gives without who made
 | Run name                | `PROJ-123 — MR2 B — abc1234def`, as proposed                       | main session (Opus 5.5) |
 | Panel                   | quick: `code-review`, `cohesion`, `complexity`, `blind-spots`      | main session (Opus 5.5) |
 | Panel additions         | `coupling`, ranked by run history                                  | judge scoring           |
+| Panel change            | mr-review dropped from later code rounds: 0.31 weighted sole fixes per 100k (cautious estimate) over 32 runs, threshold 0.48, half the position's median | judge scoring           |
 | J1 `code-review` model  | Haiku [light]                                                      | user                    |
 | Synthesis model         | Sonnet [standard]                                                  | user                    |
 | Documents               | `S1`, `S2` by priority                                             | user                    |

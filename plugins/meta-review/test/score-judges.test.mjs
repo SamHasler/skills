@@ -56,17 +56,27 @@ test('summary writes the Runs rows for a settled run and skips a pending one', a
   assert.match(text, /^# Outcome summary\n/)
   assert.ok(
     text.includes(
-      `| \`${RUN_ID}\` | 2026-01-15 | \`code-review\` | code | Sonnet 5 | standard | 0.1.0 (fedcba9876, uncommitted changes) | 120,000 | code: 1 major, 1 minor | 1 | 0.500 | 0 | 1 | 0 | 2 / 4 | 3 |`,
+      `| \`${RUN_ID}\` | 2026-01-15 | \`code-review\` | code | Sonnet 5 | standard | 0.1.0 (fedcba9876, uncommitted changes) | 120,000 | code: 1 major, 1 minor | 1 | 0.500 | 0 | 1 | 0 | 2 / 4 | 3 | 0 |`,
     ),
     text,
   )
   assert.ok(
     text.includes(
-      `| \`${RUN_ID}\` | 2026-01-15 | \`cohesion\` | code | Haiku 5 | light | 0.1.0 (fedcba9876, uncommitted changes) | 40,000 | code: 1 major, 1 minor | 2 | 1.500 | 1 | 0 | 0 | 2 / 4 | 4 |`,
+      `| \`${RUN_ID}\` | 2026-01-15 | \`cohesion\` | code | Haiku 5 | light | 0.1.0 (fedcba9876, uncommitted changes) | 40,000 | code: 1 major, 1 minor | 2 | 1.500 | 1 | 0 | 0 | 2 / 4 | 4 | 1 |`,
     ),
     text,
   )
   assert.doesNotMatch(text, /DEMO-2/)
+})
+
+test('rank reports sole weighted fixes per 100k beside the credited figure', async () => {
+  const project = await emptyDir()
+  const output = run(['rank', '--root', RUNS, '--project', project, '--default', 'code-review'])
+  const byJudge = Object.fromEntries(output.ranked.map(j => [j.judge, j]))
+  assert.equal(byJudge.cohesion.soleWeightedFixes, 1, 'C02 is the only cluster only cohesion raised, and weighs 1')
+  assert.equal(byJudge.cohesion.soleWeightedPerHundredK, 2.5, '1 over 40,000 tokens')
+  assert.equal(byJudge['code-review'].soleWeightedFixes, 0)
+  assert.ok(byJudge.cohesion.perHundredK !== undefined, 'the credited figure stays beside it')
 })
 
 test('summary merges rows already in the file by run id', async () => {

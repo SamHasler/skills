@@ -16,7 +16,8 @@ in `synthesis.md` applies; read that file instead when a round does not fit this
 - every judge file in the folder, each judge's general name, kind, group and requested tier, its
   status (`ok`, `rerun`, `failed` or `killed`) and transcript check (`clean`, `breach`,
   `side_effect` or `unverified`);
-- the decisions made before synthesis, each with who made it, judge scoring's additions included;
+- the decisions made before synthesis, each with who made it, judge scoring's additions and panel
+  changes included, and the panel changes as entries for `panel_changes`;
 - in a round after the first, the Reviewed as block and the paths of the earlier rounds' `triage.md`
   files;
 - the token count of every agent the run dispatched (you cannot see agent-completion metadata);
@@ -101,6 +102,14 @@ reviewed:
     insertions: 120
     deletions: 30
 panel: "message"
+panel_changes:
+  - judge: "mr-review"
+    position: "later-code"
+    change: "dropped"
+    rule: "removal"
+    figure: "0.31"
+    threshold: "0.48"
+    runs: 32
 judges:
   - j: 1
     name: "review-commit-message"
@@ -139,6 +148,9 @@ documents:
 ---
 ```
 
+- `panel_changes` is the `panelChanges` entries the brief gives, one item each with every field but
+  `line` (`figure` and `threshold` stay the two-place strings the entry has, or `null`), and `[]`
+  when the brief gives none or the run is manual.
 - `invoked_by` is `user`, `instruction` or `skill:<name>`. `reviewed.tree` comes from the Reviewed as
   block in a later round and from `git rev-parse <sha>^{tree}` in a first round.
 - `judges[]` has one item per J number, re-runs and killed attempts included. `comments` counts the
@@ -172,7 +184,9 @@ Below the front matter, in this order:
 
 **Decisions.** One row each, in this order, with who decided (`user`, `main session (<model>
 <version>)`, `judge scoring`, `synthesis`; "not recorded" if the brief does not say): the run name;
-the panel; the panel additions, when judge scoring added any; each judge's model and tier; the
+the panel; the panel additions, when judge scoring added any; one row for each panel change the
+brief gives (the line the scoring script wrote, word for word, decided by `judge scoring`; "reused
+from round <N>" after it in a later round); each judge's model and tier; the
 synthesis model; the documents and grouping; each settled decision passed to the judges; your prefix
 mapping.
 

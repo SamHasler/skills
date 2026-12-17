@@ -6,7 +6,11 @@ Reviews a commit with several reviewers ("judges") at once, and gives you one li
 - runs every judge concurrently, on the same pinned commit ([the panel](docs/how-it-works.md#3-the-panel-runs));
 - merges their comments into one deduplicated list, in priority order ([what a run produces](docs/how-it-works.md#what-a-run-produces));
 - lets you change each judge's model, and compare one judge under different models ([comparing models](docs/choosing-judges.md#comparing-a-judge-under-different-models));
-- tracks which comments were acted on, to score each judge's value for its tokens and guide which judges are recommended, or chosen in auto mode ([outcome labelling](docs/learning-from-runs.md#outcome-labelling), [run history](docs/choosing-judges.md#quick-selection-and-run-history));
+- tracks which comments were acted on, to score each judge's value for its tokens and guide which
+  judges are recommended, or chosen in auto mode, where each round's panel comes from your own run
+  data and every judge it adds or drops is announced ([outcome
+  labelling](docs/learning-from-runs.md#outcome-labelling), [run
+  history](docs/choosing-judges.md#quick-selection-and-run-history));
 - keeps project files, so that trade-offs already settled are not raised again and the project's repeated blind spots are checked ([blind spots](docs/learning-from-runs.md#creating-your-repos-blind-spots-file), [settled comments](docs/learning-from-runs.md#recording-settled-comments));
 - offers an auto mode that triages the comments, makes fixes and re-reviews until the branch is ready to push, then hands over with one table of the rounds: the commit, the comments by kind, the triage and, once labelled, the outcomes ([auto mode](docs/auto-mode.md#the-handover)).
 

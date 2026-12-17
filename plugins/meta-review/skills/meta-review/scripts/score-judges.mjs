@@ -7,7 +7,8 @@
 //   node score-judges.mjs estimate --root <dir> --judges <a,b,c> [--project <dir>] [--summary <file>]
 //   node score-judges.mjs summary  --root <dir> [--project <dir>] [--out <file>] [--anonymise]
 //
-// rank and estimate print JSON on stdout. summary writes outcome-summary.md and prints what it wrote.
+// rank and estimate print JSON on stdout. rank also prints the panel for each round position, the changes
+// since the last run and the first-crossing flag, from select-panel.mjs. summary writes outcome-summary.md and prints what it wrote.
 //
 // Values that a run file's YAML front matter holds (../run-files.md) are read from it first, and from the
 // body for a file without it. The per-judge and per-cluster tables are always read from the body.
@@ -26,15 +27,15 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tryFrontMatter } from './front-matter.mjs';
+import { findRuns, runIdOf } from './run-folders.mjs';
+import { DEFAULT_GROUPS, RENAMES, loadSelectionRuns, lastChainIds, selectionReport } from './select-panel.mjs';
 
 const SKILL_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SEED = path.join(SKILL_DIR, 'data', 'outcome-summary.seed.md');
 
-// Former names of judges, mapped to the current name. Figures are combined under the current name,
-// and the output counts the runs under a former name, since those were an earlier version.
-const RENAMES = { 'check-commit-message': 'review-commit-message' };
-// Groups for runs labelled before the per-judge table had a Group column.
-const DEFAULT_GROUPS = { 'review-commit-message': 'message', 'commit-message': 'message', 'markdown-lint': 'lint' };
+// Former names of judges (RENAMES) and the groups of runs labelled before the per-judge table had a Group
+// column (DEFAULT_GROUPS) come from select-panel.mjs. Figures are combined under the current name, and the
+// output counts the runs under a former name, since those were an earlier version.
 // The published Quick default, before a project's own quick.md; blind-spots joins it when the project
 // has a blind-spots.md.
 const PUBLISHED_DEFAULT = ['code-review', 'cohesion', 'complexity'];
@@ -119,28 +120,6 @@ function modelTier(cell) {
   return m ? m[1].toLowerCase() : 'not recorded';
 }
 
-function isRunFolder(dir, name) {
-  // Old form meta-review-<sha>-<n>; new form meta-review-[<TICKET>-]<slug>-<sha>-<n>.
-  if (/^meta-review-(?:[0-9a-f]+|.+-[0-9a-f]{7,40})-\d+$/.test(name)) return true;
-  try {
-    return fs.readdirSync(dir).some((f) => /^J\d+-.*\.md$/.test(f));
-  } catch {
-    return false;
-  }
-}
-
-function findRuns(root, out = []) {
-  for (const e of fs.readdirSync(root, { withFileTypes: true })) {
-    if (!e.isDirectory()) continue;
-    const p = path.join(root, e.name);
-    if (isRunFolder(p, e.name)) out.push(p);
-    else findRuns(p, out);
-  }
-  return out;
-}
-
-// The run id: the run folder's name without the meta-review- prefix (ticket or slug, SHA, round).
-const runIdOf = (dir) => path.basename(dir).replace(/^meta-review-/, '');
 // The diff a run reviewed: its id without the round number.
 const diffIdOf = (runId) => runId.replace(/-\d+$/, '');
 
@@ -345,6 +324,7 @@ function readRun(dir, root, notes) {
       credited: mine.reduce((a, f) => a + 1 / f.names.length, 0),
       sole: mine.filter((f) => f.names.length === 1).length,
       weighted: mine.reduce((a, f) => a + f.weight, 0),
+      soleWeighted: mine.filter((f) => f.names.length === 1).reduce((a, f) => a + f.weight, 0),
       passed: passed ? raised.filter((c) => c.passed).length : null,
       escaped: raised.filter((c) => c.escaped).length,
       runFixed: ownFixed.length,
@@ -459,6 +439,8 @@ function readSummary(file) {
       credited: Number(r.Credited) || 0,
       sole: Number(r.Sole) || 0,
       weighted: Number(r.Weighted) || 0,
+      // A summary written before the column existed, and the seed, give no figure: null, not 0.
+      soleWeighted: /^\d/.test(r['Sole weighted'] ?? '') ? Number(r['Sole weighted']) : null,
       passed: /^\d+$/.test(r.Passed) ? Number(r.Passed) : null,
       escaped: Number(r.Escaped) || 0,
       runFixed,
@@ -538,7 +520,7 @@ function rank(records, defaults) {
   const runs = byRun(records);
   const qualifying = [...runs.values()].filter((rs) => rs.some((r) => !defaultSet.has(r.judge)));
   const stats = new Map();
-  const get = (n) => stats.get(n) ?? stats.set(n, { runs: 0, credit: 0, sole: 0, tokens: 0, models: new Set(), briefs: new Set() }).get(n);
+  const get = (n) => stats.get(n) ?? stats.set(n, { runs: 0, credit: 0, sole: 0, tokens: 0, soleWeighted: 0, soleTokens: 0, models: new Set(), briefs: new Set() }).get(n);
   for (const rs of qualifying) {
     for (const r of rs) {
       const s = get(r.judge);
@@ -546,6 +528,12 @@ function rank(records, defaults) {
       s.tokens += r.tokens;
       s.credit += r.credited;
       s.sole += r.sole;
+      // Sole weighted fixes are known only for runs that recorded them; the tokens of the others stay out of
+      // that figure's denominator.
+      if (r.soleWeighted !== null && r.soleWeighted !== undefined) {
+        s.soleWeighted += r.soleWeighted;
+        s.soleTokens += r.tokens;
+      }
       if (r.model && r.model !== 'not recorded') s.models.add(r.model);
       for (const b of r.briefs) s.briefs.add(b);
     }
@@ -557,6 +545,8 @@ function rank(records, defaults) {
     soleFixes: s.sole,
     tokens: s.tokens,
     perHundredK: s.tokens ? +(s.credit / (s.tokens / 1e5)).toFixed(2) : null,
+    soleWeightedFixes: s.soleWeighted,
+    soleWeightedPerHundredK: s.soleTokens ? +(s.soleWeighted / (s.soleTokens / 1e5)).toFixed(2) : null,
     models: [...s.models],
     briefVersions: [...s.briefs],
     inDefault: defaultSet.has(judge),
@@ -671,6 +661,7 @@ const runsRow = (r) =>
     r.escaped,
     `${r.runFixed} / ${r.runWeighted}`,
     r.weighted,
+    r.soleWeighted ?? '—',
   ].join(' | ');
 const h2hRow = (h) =>
   [
@@ -711,8 +702,8 @@ function judgesTable(records) {
 }
 
 function writeSummary(file, records, h2hRows, seed) {
-  const runsHeader = '| Run | Date | Judge | Group | Model | Tier | Meta-review | Tokens | Raised | Fixed | Credited | Sole | Passed | Escaped | Run fixed | Weighted |';
-  const runsRule = '| --- | --- | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |';
+  const runsHeader = '| Run | Date | Judge | Group | Model | Tier | Meta-review | Tokens | Raised | Fixed | Credited | Sole | Passed | Escaped | Run fixed | Weighted | Sole weighted |';
+  const runsRule = '| --- | --- | --- | --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |';
   const text = [
     seed ? '# Outcome summary — seed' : '# Outcome summary',
     '',
@@ -722,7 +713,7 @@ function writeSummary(file, records, h2hRows, seed) {
       ? 'Shipped with the meta-review skill and read by judge scoring only when a project has too little history of its own. Anonymised: run ids are numbered, dates are months, and only judges the skill can offer without another skill installed are listed. Written by `score-judges.mjs summary --anonymise`; do not edit by hand.'
       : 'Written by the meta-review skill\'s `score-judges.mjs summary` from the settled `outcome.md` files, merged with the rows already here by run id. Judge scoring reads it when local history is thin. No comment text. Do not edit by hand.',
     '',
-    'Columns: **Meta-review** is the version of the skill that made the run, from the `**Meta-review:**` line of its `meta-review.md`, blank when the run recorded none. **Raised** counts clusters by kind and severity. **Fixed**, **Credited** (a fix shared by k judges credits each 1/k) and **Sole** count fixed clusters of the judge\'s own kind. **Passed** counts raised clusters the aggregate passed, or `—` when unrecorded. **Escaped** counts raised clusters later found after landing. **Run fixed** is the run\'s fixed clusters of the judge\'s kind, as count / severity-weighted count; **Weighted** is the judge\'s share of that weight.',
+    'Columns: **Meta-review** is the version of the skill that made the run, from the `**Meta-review:**` line of its `meta-review.md`, blank when the run recorded none. **Raised** counts clusters by kind and severity. **Fixed**, **Credited** (a fix shared by k judges credits each 1/k) and **Sole** count fixed clusters of the judge\'s own kind. **Passed** counts raised clusters the aggregate passed, or `—` when unrecorded. **Escaped** counts raised clusters later found after landing. **Run fixed** is the run\'s fixed clusters of the judge\'s kind, as count / severity-weighted count; **Weighted** is the judge\'s share of that weight. **Sole weighted** is the weight of the fixed clusters that only this judge raised, or `—` where the row was written before the column existed.',
     '',
     '## Runs',
     '',
@@ -809,6 +800,12 @@ if (mode === 'summary') {
   } else {
     const r = rank(records, quick.judges);
     const quickSet = [...quick.judges, ...r.additions.map((a) => a.judge)];
+    // The Quick set as it was before the last chain of rounds, so the output can name what changed since.
+    const selection = loadSelectionRuns(opts.root, opts.current);
+    const lastIds = lastChainIds(selection.runs);
+    const before = rank(records.filter((x) => !lastIds.has(x.runId)), quick.judges);
+    const prevQuickSet = [...quick.judges, ...before.additions.map((a) => a.judge)];
+    const rankFigures = Object.fromEntries(r.additions.map((a) => [a.judge, a]));
     console.log(
       JSON.stringify(
         {
@@ -820,6 +817,7 @@ if (mode === 'summary') {
           ...r,
           quickSet,
           quickEstimate: estimate(quickSet, per, synthesis),
+          ...selectionReport(selection, { quickSet, prevQuickSet, rankFigures }),
           detection: detection(records, per),
           missedByAll: {
             runsChecked: runs.filter((x) => x.missed !== null).length,

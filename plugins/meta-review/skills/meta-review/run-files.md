@@ -36,7 +36,11 @@ A few body features stay fixed, because the skill's own scripts depend on them:
 - `triage.md`'s header has Previous round and Next round lines that link the rounds of a chain.
 - The first quick round of an auto run (usually round 1) also holds `scoring.json`: the output of
   `score-judges.mjs rank`, or `{ "failed": "<the error>" }`. The panel writes it, with no front
-  matter, and later rounds read it instead of scoring again ([`panel.md`](panel.md)). Judge scoring
+  matter, and later rounds read it instead of scoring again ([`panel.md`](panel.md)). Besides the
+  ranking it holds `panels`, the judges for every round position, and `panelChanges` and
+  `firstCrossing`, the changes since the last run ([`judge-scoring.md`](judge-scoring.md) rules 11
+  to 20). A run folder made before these keys existed holds a `scoring.json` without them, which a
+  later round reads as "no data-driven panel". Judge scoring
   runs inside the panel subagent and no separate agent is dispatched for it, so the spend table has
   no Support row for scoring; a Support row with the role `judge-scoring` in an older run is still
   read, and counted for no judge.
@@ -137,6 +141,14 @@ adds the `support[]` entries for the panel, search and recorder subagents, and u
 | `reviewed.head`                    | SHA                  | the branch `HEAD` the synthetic commit was built from; in a first round, the same as `reviewed.sha`                                                            |
 | `reviewed.diff`                    | diff                 | step 1's `--stat` summary line                                                                                                                                 |
 | `panel`                            | enumeration          | `quick` (the Quick set), `message` (the message group only), `full` (every ✅ row on "go") or `custom`                                                         |
+| `panel_changes[]`                  | list, optional       | one item per judge that judge scoring added to or dropped from a round position's panel since the last run; `[]` with none. Runs made before the field existed have none, and are still valid |
+| `panel_changes[].judge`            | string               | the judge's general name, kebab-case                                                                                                                           |
+| `panel_changes[].position`         | enumeration          | `round-1`, `later-code` or `later-message`                                                                                                                     |
+| `panel_changes[].change`           | enumeration          | `added` or `dropped`                                                                                                                                           |
+| `panel_changes[].rule`             | enumeration          | `rule-a`, `removal`, `exploration` or `ranking` (`judge-scoring.md` rules 15 to 20)                                                                            |
+| `panel_changes[].figure`           | string or null       | the judge's figure that the rule compared, as a decimal with two places (`"0.31"`), or the runs since it last ran for `exploration`; front matter holds integers only, so a decimal is a string |
+| `panel_changes[].threshold`        | string or null       | the figure it was compared with, in the same form                                                                                                              |
+| `panel_changes[].runs`             | count or null        | the measured runs at the position behind the figure                                                                                                            |
 | `judges[]`                         | list                 | one item per J number, re-runs and killed attempts included, in J order                                                                                        |
 | `judges[].j`                       | integer              | the J number                                                                                                                                                   |
 | `judges[].name`                    | string               | the general name, kebab-case, as the spend table's Agent cell gives it                                                                                         |
