@@ -571,8 +571,33 @@ interruption needs the user. The handover holds, in this order:
 
 Each answer the user gives at the handover goes to the recorder as a row for the round's `triage.md`
 (section 2). The user squashes and pushes. When the user says the push is done, giving or implying the
-pushed SHA, have the recorder update each `triage.md` header's Pushed SHA and commit cells, and
-propose outcome labelling as `SKILL.md` step 6 does for the user's own commit. A Pushed SHA cell
-that already holds a SHA was recorded by something else: leave it as it is, and treat the push as
-recorded. When the user's
-standing instructions ask the session to squash and push, do so as section 3 says once they are met.
+pushed SHA, check that the pushed commit is the one the last round reviewed (below), then have the
+recorder update each `triage.md` header's Pushed SHA and commit cells, and propose outcome labelling
+as `SKILL.md` step 6 does for the user's own commit.
+
+**The pushed commit is the reviewed one** when either:
+
+1. its tree is the reviewed commit's tree: `git rev-parse <pushed>^{tree}` equals the last round's
+   `reviewed.tree`; or
+2. it makes the same change on a different base, as a push after `git rebase origin/<main branch>`
+   does: the patch IDs of the two commits are equal. The reviewed commit is the last round's
+   synthetic commit. Take each patch ID as the first field of:
+
+   ```bash
+   git --no-pager diff-tree -p --no-color <sha> | git patch-id --stable
+   ```
+
+   `diff-tree` compares the commit with its first parent and, unlike `git diff`, does not detect
+   renames, so a commit that renames a file gets the same patch ID from every tool that uses this
+   form. `--no-color` and `--no-pager` matter where the user's git config forces colour or a pager:
+   colour codes change the patch ID, and a pager can leave `git patch-id` nothing to read, so both
+   sides come out empty and appear to match.
+
+Any edit to the change alters the patch ID, so a clean rebase passes and a changed commit does not;
+a rebase that resolved a conflict also fails. An empty patch ID on either side is not a match. When
+neither holds, record nothing: tell the user the pushed commit differs from the one reviewed, and ask
+whether to record it anyway or to review it in another round.
+
+A Pushed SHA cell that already holds a SHA was recorded by something else: leave it as it is, and
+treat the push as recorded. When the user's standing instructions ask the session to squash and
+push, do so as section 3 says once they are met.

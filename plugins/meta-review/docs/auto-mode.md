@@ -48,8 +48,9 @@ following [`after-review.md`](../skills/meta-review/after-review.md):
   with the branch, the SHA of the last synthetic squash commit, and the merge request or pull
   request, and asks you to say when the push is done, unless something else records the pushed SHA
   in `triage.md`. The session does not ask for approval to
-  squash and push: you squash and push. When you say the push is done, the session records the pushed SHA in each `triage.md` and proposes outcome
-  labelling. Your answers at the handover are recorded in `triage.md`. The
+  squash and push: you squash and push. When you say the push is done, the session checks that the pushed
+  commit has the reviewed tree, or the same patch ID after a rebase onto a newer main branch,
+  records the pushed SHA in each `triage.md` and proposes outcome labelling. Your answers at the handover are recorded in `triage.md`. The
   [standing instruction examples](#variants) can restore the approval question or add commands for
   reviewing the change.
 
