@@ -9,7 +9,8 @@ Sam Hasler's Claude Code plugins, published as a plugin marketplace. Each plugin
 | [commit-message-criteria](plugins/commit-message-criteria/README.md) | Makes the agent's commit messages say what a reviewer needs: every behaviour change, bug fix and API change, including those hidden in a refactoring, and the reasons for non-obvious choices. Proposes a split when a commit holds unrelated changes, and keeps the wording plain.                                                                                         |
 | [review-commit-message](plugins/review-commit-message/README.md)     | Checks a commit message against its diff and reports what it leaves out and what is unclear, each with a suggested wording, and proposes a split when the commit should be several. Works on an uncommitted message and its staged diff too. Requires commit-message-criteria.                                                                                              |
 | [markdown-lint](plugins/markdown-lint/README.md)                     | Finds the faults in linked Markdown documents that break silently: links and heading anchors that no longer resolve, backslash paths that work locally but 404 once published, malformed tables, and contents lists that no longer match their headings. `--fix` repairs much of it.                                                                                        |
-| [samhasler-all](plugins/samhasler-all/README.md)                     | Installs all five plugins above with one command. Contains no skills of its own.                                                                                                                                                                                                                                                                                            |
+| [pr-list](plugins/pr-list/README.md)                                 | Keeps one table per ticket of the pull requests or merge requests its work is split into: each one's state, what must land first and where it is planned. Agents update the row when a PR is raised, merged or dropped.                                                                                                                                                     |
+| [samhasler-all](plugins/samhasler-all/README.md)                     | Installs all six plugins above with one command. Contains no skills of its own.                                                                                                                                                                                                                                                                                             |
 
 ## Installing
 
@@ -37,6 +38,7 @@ claude plugin install commit-message-criteria@samhasler
 claude plugin install review-commit-message@samhasler
 claude plugin install meta-review@samhasler
 claude plugin install markdown-lint@samhasler
+claude plugin install pr-list@samhasler
 ```
 
 ### In the Claude Desktop app
@@ -61,6 +63,7 @@ To install only some, run one command per plugin, each in its own message, for e
 /plugin install review-commit-message@samhasler
 /plugin install meta-review@samhasler
 /plugin install markdown-lint@samhasler
+/plugin install pr-list@samhasler
 ```
 
 You can also choose plugins from **+**, then **Add plugins**. The same `/plugin` commands work in a Claude Code session in the terminal.
