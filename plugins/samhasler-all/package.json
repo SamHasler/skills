@@ -2,6 +2,6 @@
   "name": "samhasler-all",
   "version": "0.1.0",
   "private": true,
-  "description": "Installs every plugin in the samhasler marketplace: commit-message-criteria, markdown-lint, meta-review, reference-points and review-commit-message.",
+  "description": "Installs every plugin in the samhasler marketplace: commit-message-criteria, markdown-lint, meta-review, pr-list, reference-points and review-commit-message.",
   "license": "MIT"
 }
