@@ -249,9 +249,17 @@ Make each fix as a separate commit on top of the reviewed commit, to be squashed
 
 - **The message does not change:** a `fixup!` commit (`git commit --fixup=<reviewed sha>`).
 - **The message changes:** an `amend!` commit with a hand-written message file. Write the new message
-  with the commit-message skill or process the user's instructions name, put
-  `amend! <original subject>` and a blank line above it, keep a copy in the run folder, and commit
-  with `git commit -F <file>`. Do not use the editor that `--fixup=amend:` opens.
+  with the commit-message skill or process the user's instructions name, keep a copy in the run
+  folder, and commit with `git commit -F <file>`. Do not use the editor that `--fixup=amend:` opens.
+  The file holds, in order:
+
+  1. `amend! <original subject>` on the first line;
+  2. a blank line;
+  3. the complete new message, starting with its own title line, even when only the body changes.
+
+  `git rebase --autosquash` replaces the whole original message with everything after the blank
+  line, so a replacement with no title of its own gets its first body line as the squashed commit's
+  title.
 
 Re-run the project's gates after each fix commit: the type check, lint and tests the user's
 instructions or the project name, run the way they say. A gate that fails because of the fix is fixed
