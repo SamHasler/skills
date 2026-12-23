@@ -42,9 +42,16 @@
       "keywords": ["markdown", "lint", "links", "anchors", "table-of-contents"]
     },
     {
+      "name": "pr-list",
+      "source": "./plugins/pr-list",
+      "description": "Create and keep current a one-table list of every pull request or merge request a ticket's work is split into: its state, what must land first, and where it is planned.",
+      "category": "productivity",
+      "keywords": ["pull-request", "merge-request", "planning", "git"]
+    },
+    {
       "name": "samhasler-all",
       "source": "./plugins/samhasler-all",
-      "description": "Installs every plugin in this marketplace: commit-message-criteria, markdown-lint, meta-review, reference-points and review-commit-message.",
+      "description": "Installs every plugin in this marketplace: commit-message-criteria, markdown-lint, meta-review, pr-list, reference-points and review-commit-message.",
       "category": "productivity",
       "keywords": ["bundle", "plugins"]
     }

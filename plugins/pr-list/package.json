@@ -1,0 +1,7 @@
+{
+  "name": "pr-list",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Create and keep current a one-table list of every pull request or merge request a ticket's work is split into: its state, what must land first, and where it is planned.",
+  "license": "MIT"
+}
