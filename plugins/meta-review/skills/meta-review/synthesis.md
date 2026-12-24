@@ -105,7 +105,8 @@ every string is double-quoted. Fill it in from your brief and from what you writ
 `null` for what is not known yet: your own tokens, any judge's `pending` tokens, the totals that
 depend on them, and `completed`. The panel fills those in afterwards, in the front matter and the
 spend table together. If `S1` was deselected, write no front matter: it belongs to `meta-review.md`
-only.
+only. Do not write `reviewed.dependencies`, `reviewed.gates`, or the `**Dependencies:**` and
+`**Gates:**` body lines: the panel's `write-front-matter.mjs` writes them after you.
 
 ```markdown
 ---

@@ -266,7 +266,9 @@ instructions or the project name, run the way they say. A gate that fails becaus
 before anything else; if it still fails and the fix cannot be reverted cleanly, that is an
 interruption (section 5). Keep the latest result of each gate — pass or fail, and the commit it ran
 on — for the next round's panel, which passes the results to the judges (`SKILL.md` step 4) so that
-no judge runs the gates again.
+no judge runs the gates again. Write them to `gates.json` in the next round's run folder before its
+panel starts (`SKILL.md` step 4, "Record what the judges are given"), so the round's `meta-review.md`
+records them.
 
 **The user squashes and pushes by default.** The session leaves the fix commits on the branch and
 hands over. When the user's standing instructions ask the session to squash and push, for example

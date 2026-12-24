@@ -121,6 +121,12 @@ spend table (`panel.md` step 5), and any judge token count that was `pending`. T
 adds the `support[]` entries for the panel, search and recorder subagents, and updates
 `tokens.support` and `tokens.total` with them.
 
+[`scripts/write-front-matter.mjs`](scripts/write-front-matter.mjs) writes `reviewed.dependencies`
+and `reviewed.gates`, and the body lines that state them, from data files the main session leaves
+in the run folder; the panel runs it after synthesis (`panel.md` step 5). Synthesis writes neither.
+Its error messages name the field and point to this section. The script is meant to write more of
+the block from data over time, so that synthesis writes only the body.
+
 | Field                              | Type                 | Value                                                                                                                                                          |
 | ---------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `schema`                           | string               | `meta-review/1`                                                                                                                                                |
@@ -140,6 +146,11 @@ adds the `support[]` entries for the panel, search and recorder subagents, and u
 | `reviewed.fixed_point`             | SHA                  | the fixed point the diff runs from                                                                                                                             |
 | `reviewed.head`                    | SHA                  | the branch `HEAD` the synthetic commit was built from; in a first round, the same as `reviewed.sha`                                                            |
 | `reviewed.diff`                    | diff                 | step 1's `--stat` summary line                                                                                                                                 |
+| `reviewed.dependencies`            | object or null, optional | whether the judges had the checkout's installed dependencies; written by `write-front-matter.mjs` from the run folder's `dependencies.json`, with the `**Dependencies:**` body line. `null` when the file is missing, which means not recorded, not "not linked". Runs made before the field existed have none, and are still valid |
+| `reviewed.dependencies.where`      | enumeration          | `worktree` (a review worktree, with the links `link-dependencies.mjs` made) or `checkout` (the judges reviewed in the checkout, with its own installed packages)                    |
+| `reviewed.dependencies.linked`     | list of strings or null | the lockfile folders whose `node_modules` was linked, relative to the repository root (`.` for the root); only folders that govern a file the diff changes. `null` for `checkout` |
+| `reviewed.dependencies.skipped[]`  | list or null         | `{folder, reason}` for each folder the diff changes that was not linked; `reason` is one of the script's fixed phrases, such as `package-lock.json differs from <sha>`. `null` for `checkout` |
+| `reviewed.gates[]`                 | list or null, optional | the latest gate results the judges were given, `{gate, result, commit}`: the gate's name, `pass` or `fail`, and the SHA it ran on; written by `write-front-matter.mjs` from `gates.json`, with the `**Gates:**` body line. `[]` when none were available; `null` when `gates.json` is missing, which means not recorded. Runs made before the field existed have none |
 | `panel`                            | enumeration          | `quick` (the Quick set), `message` (the message group only), `full` (every ✅ row on "go") or `custom`                                                         |
 | `panel_changes[]`                  | list, optional       | one item per judge that judge scoring added to or dropped from a round position's panel since the last run; `[]` with none. Runs made before the field existed have none, and are still valid |
 | `panel_changes[].judge`            | string               | the judge's general name, kebab-case                                                                                                                           |

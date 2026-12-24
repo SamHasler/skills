@@ -43,11 +43,13 @@ uncommitted, the skill puts it somewhere stable first — for uncommitted work i
 create` to get a real SHA without touching your working tree or the shared stash.
 
 The stable place is a detached review worktree, which starts with no installed dependencies. The
-skill links each installed `node_modules` from your checkout into it, where the npm, Yarn or pnpm
-lockfile beside it has the same content as at the reviewed commit, so judges can read the source of
-the libraries the code calls. A folder whose lockfile differs is left without packages, and the
-judges are told which. Before the worktree is removed, the skill removes the links, so the removal
-cannot follow one into your checkout.
+skill links each installed `node_modules` from your checkout into it, for the folders the diff
+changes, where the npm, Yarn or pnpm lockfile beside it has the same content as at the reviewed
+commit, so judges can read the source of the libraries the code calls. A folder whose lockfile
+differs is left without packages, and the judges are told which. `meta-review.md` records what was
+linked and skipped, and the gate results the judges were given, so runs can be compared. Before the
+worktree is removed, the skill removes the links, so the removal cannot follow one into your
+checkout.
 
 Judges may run a targeted check, such as type-checking one file or running one test file, when it
 answers a specific claim. They do not run your full type check, lint or test suite: the session
