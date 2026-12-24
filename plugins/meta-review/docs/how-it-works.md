@@ -42,6 +42,18 @@ Everything downstream depends on this. If the branch has already moved on, or th
 uncommitted, the skill puts it somewhere stable first — for uncommitted work it uses `git stash
 create` to get a real SHA without touching your working tree or the shared stash.
 
+The stable place is a detached review worktree, which starts with no installed dependencies. The
+skill links each installed `node_modules` from your checkout into it, where the npm, Yarn or pnpm
+lockfile beside it has the same content as at the reviewed commit, so judges can read the source of
+the libraries the code calls. A folder whose lockfile differs is left without packages, and the
+judges are told which. Before the worktree is removed, the skill removes the links, so the removal
+cannot follow one into your checkout.
+
+Judges may run a targeted check, such as type-checking one file or running one test file, when it
+answers a specific claim. They do not run your full type check, lint or test suite: the session
+passes them the latest results of your gates instead (see
+[Why judges get gate results](design-decisions.md#why-judges-get-gate-results)).
+
 The skill then names the run, so every document says which piece of work the SHA belongs to. The run
 name is `<TICKET> — <SLUG> — <SHA>`, for example `PROJ-123 — MR2 B — abc1234def`. The slug comes from
 the branch name, without your user prefix and the ticket prefix. If your branches carry a merge

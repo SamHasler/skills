@@ -1,0 +1,5 @@
+---
+"meta-review": minor
+---
+
+A review worktree that the skill creates for judges now has the checkout's installed dependencies. Straight after creating one, the main session runs the new `scripts/link-dependencies.mjs link`, which links each installed `node_modules` from the checkout into the worktree where the npm, Yarn or pnpm lockfile beside it has the same content as at the reviewed commit, and skips any folder whose lockfile differs; judges are told which folders were skipped. Before removing a review worktree, on every path that removes one, the main session runs `link-dependencies.mjs unlink`, which removes only the links, so the removal cannot reach the checkout's packages. Judges may now run a targeted check that answers a specific claim, such as type-checking one file or running one test file, but not the project's full type check, lint or test suite: the main session passes the latest gate results, with the commit they ran on, to every judge through the panel, or says that none are available.

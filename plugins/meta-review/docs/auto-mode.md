@@ -19,6 +19,7 @@ following [`after-review.md`](../skills/meta-review/after-review.md):
   dispositions go in `triage.md` in the run folder, with who decided each, written by a fresh
   recorder subagent from the main session's decisions.
 - The main session makes fixes as `fixup!` or `amend!` commits and re-runs your gates after each.
+  The next round's judges get the latest gate results and do not run the gates themselves.
 - The main session re-reviews until the last reviewed tree and message are what would be pushed.
   Each re-review reviews a synthetic squash commit (see [Re-reviews and the synthetic squash
   commit](#re-reviews-and-the-synthetic-squash-commit)), with the commit-message judges, plus

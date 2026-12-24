@@ -21,6 +21,9 @@ as your result (see "Your reply").
 - the pinned SHA, the fixed point, the worktree path, the exact diff command and step 1's `--stat`
   summary line; in a round after the first, the pinned SHA is a synthetic squash commit and you also
   get its Reviewed as block (`SKILL.md` step 1, "Rounds after the first");
+- for a review worktree, the dependency folders `link-dependencies.mjs` skipped, with their reasons;
+- the latest gate results (each gate, pass or fail, and the commit it ran on), or that none are
+  available;
 - the judges: in manual mode the confirmed list, in order, each with its general name, kind, group,
   brief path or prompt text, Depends on folders, fan-out parts, model name and requested tier; in
   auto mode the panel the main session chose (for example "quick", "message group plus
@@ -181,6 +184,9 @@ Give every agent:
 - the worktree path, the SHA, and the exact diff command; for a synthetic squash commit, the same
   commands as for any commit (`git diff <fixed point>...<sha>`, `git log -1 --format=%B <sha>`), with
   no mention of fix commits
+- the latest gate results as you were handed them, or "No gate results are available"; and for a
+  review worktree, the dependency folders that were skipped. The judge agent definition says what a
+  judge may run, so pass the results and do not tell it to run the gates
 - **the settled decisions it must not raise**, as the main session passed them. Omit them when
   comparing prompts. The commit message's `Co-Authored-By` trailer needs no settled-decision line:
   the judge agent definition puts it out of scope for every judge.
@@ -292,8 +298,9 @@ built-in tools with side effects (`Artifact`, `SendMessage`, `EnterWorktree`, `E
 `Monitor`, `TaskStop`). A judge cannot invoke a skill, start an agent, create a background-task chip
 or leave the pinned worktree; the transcript check above confirms it did not try another way.
 Elsewhere, with no agent definitions, start a general subagent and put the definition's rules in its
-prompt: the guard below, and everything under its heading "Out of scope for every judge". Nothing
-then enforces them, so tell synthesis the judges ran without a tool restriction.
+prompt: the guard below, the rules on running checks, and everything under the heading "Out of scope
+for every judge". Nothing then enforces them, so tell synthesis the judges ran without a tool
+restriction.
 
 Give every judge the **path** to its brief, never the brief's text, so that the brief's relative
 references still resolve:

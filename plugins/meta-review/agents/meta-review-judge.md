@@ -32,6 +32,15 @@ review is measured against the other judges' reviews, so it must not draw on the
 - You have no MCP tools, and cannot publish artifacts, message other agents, create background tasks
   or change worktree. Your only output is the review file and your digest.
 
+## Running checks
+
+- A review worktree has the checkout's installed packages linked in where the lockfiles match; your
+  prompt names any folder left without them. Read a library's source there rather than guess how it behaves.
+- You may run a targeted check where one answers a specific claim: type-check one file, or run one
+  test file.
+- Do not run the project's full type check, lint or test suite. Your prompt gives the latest gate
+  results; when it says none are available, say so in your review instead of running them.
+
 ## Out of scope for every judge
 
 - **The `Co-Authored-By` trailer** in the commit message: its presence, its position, its casing, and

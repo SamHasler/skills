@@ -24,7 +24,9 @@ as plain text. Capture it once:
 Later runs give the judge the path to the saved brief, as for any other skill. Capture it again when `claude --version`
 differs from the one in the file's header. If a built-in cannot be captured, run that judge in a
 second detached worktree of its own, with `git reset --soft <fixed point>` making the commit a staged
-diff there, and record in the meta-review that it is not a like-for-like measurement.
+diff there, and record in the meta-review that it is not a like-for-like measurement. Link and unlink
+that worktree's dependencies as for any review worktree (`SKILL.md` step 1, "Dependencies in a review
+worktree").
 
 ## Where briefs are stored
 
