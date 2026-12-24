@@ -10,6 +10,8 @@
 - [Why the panel is chosen from the data](#why-the-panel-is-chosen-from-the-data)
 - [Why auto mode throttles itself](#why-auto-mode-throttles-itself)
 - [Why triage uses verifiers](#why-triage-uses-verifiers)
+- [Why a review worktree links dependencies](#why-a-review-worktree-links-dependencies)
+- [Why judges get gate results](#why-judges-get-gate-results)
 - [Files in the plugin](#files-in-the-plugin)
 
 ## What runs in subagents
@@ -187,6 +189,34 @@ reading accumulates over every comment of every round. One verifier per comment,
 only CONFIRMED or REFUTED and the lines it read, which is all the main session needs to decide. A
 synthesis document calling a comment "verified" is not the check; a verifier verdict is.
 
+## Why a review worktree links dependencies
+
+A judge reviewing in a detached worktree once had no installed packages to read, so a claim about a
+library's behaviour was marked unverified or guessed. Installing packages in every review worktree
+would repeat an install, with its network access, every round. `link-dependencies.mjs` instead
+links the checkout's installed `node_modules` into the worktree, folder by folder, and only where the
+npm, Yarn or pnpm lockfile beside it has the same content as at the reviewed commit: a differing
+lockfile means the installed versions may not be the ones the reviewed code was written against, and
+a judge reading them could be misled. The links are removed before the worktree is, because removing
+a worktree with the links in place could follow one into the checkout and delete its installed
+packages.
+
+## Why judges get gate results
+
+Judges may run a targeted check that answers a specific claim, such as type-checking one file or
+running one test file. They do not run the project's full type check, lint or test suite. The main
+session already runs those gates after each fix commit, and in auto mode the first round starts only
+after they pass, so it passes their latest results to the judges instead. Three costs decided it:
+
+- A tool's output is billed to each judge that runs it, so a suite run by every judge is paid for
+  once per judge.
+- Several judges running a full suite in parallel make a round much slower.
+- A test that fails only because the machine is loaded would read as a finding, and triage would
+  spend a verifier on it.
+
+When no gate results are available, the brief says so, and the judge reports that in its review
+rather than running the gates itself.
+
 ## Files in the plugin
 
 | File                                                                                        | Read by                        | What it holds                                                                                          |
@@ -222,5 +252,5 @@ synthesis document calling a comment "verified" is not the check; a verifier ver
 | [`skills/meta-review/templates/settled.md`](../skills/meta-review/templates/settled.md)     | the main session               | The template for a repository's settled comments file.                                                 |
 | [`skills/meta-review/scripts/select-panel.mjs`](../skills/meta-review/scripts/select-panel.mjs) | a script | The panel for each round position from the project's run data, the changes since the last run, the first-crossing flag and the backtest. |
 | [`skills/meta-review/data/outcome-summary.seed.md`](../skills/meta-review/data/outcome-summary.seed.md) | a script | The anonymised per-run figures that judge scoring falls back to.                                       |
-| [`skills/meta-review/scripts/`](../skills/meta-review/scripts/)                             | a script                       | The scripts that score judges, link comments, check transcripts and references, and read and write front matter. |
+| [`skills/meta-review/scripts/`](../skills/meta-review/scripts/)                             | a script                       | The scripts that score judges, link comments, check transcripts and references, link a review worktree's dependencies, and read and write front matter. |
 | [`skills/meta-review/schemas/`](../skills/meta-review/schemas/)                             | a script                       | A JSON Schema for each run file, checked by `validate-front-matter.mjs`.                               |

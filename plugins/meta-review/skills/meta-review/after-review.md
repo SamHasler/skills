@@ -264,7 +264,9 @@ Make each fix as a separate commit on top of the reviewed commit, to be squashed
 Re-run the project's gates after each fix commit: the type check, lint and tests the user's
 instructions or the project name, run the way they say. A gate that fails because of the fix is fixed
 before anything else; if it still fails and the fix cannot be reverted cleanly, that is an
-interruption (section 5).
+interruption (section 5). Keep the latest result of each gate — pass or fail, and the commit it ran
+on — for the next round's panel, which passes the results to the judges (`SKILL.md` step 4) so that
+no judge runs the gates again.
 
 **The user squashes and pushes by default.** The session leaves the fix commits on the branch and
 hands over. When the user's standing instructions ask the session to squash and push, for example
@@ -460,6 +462,9 @@ the loop and ask at once:
 A panel that stops for a gap the main session can fill — a missing input, a built-in's brief to
 capture — is not an interruption: fill the gap and dispatch a new panel.
 
+When the user's answer stops the run, remove every review worktree it made, links first (`SKILL.md`
+step 1, "Dependencies in a review worktree").
+
 ## 6. Separate work and child sessions
 
 List separate work in the handover by default: each item's comment, why it is separate, and the
@@ -554,7 +559,9 @@ path to the recorder for the row. Declined rows stay in the file, so they are no
 ## 8. The handover
 
 Hand over when the last reviewed tree and message equal what would be pushed (section 4), or when an
-interruption needs the user. The handover holds, in this order:
+interruption needs the user. Before a handover that finishes the run, remove every review worktree
+the run made, links first (`SKILL.md` step 1, "Dependencies in a review worktree"). The handover
+holds, in this order:
 
 1. **The rounds**: one table of the run, a row per round, printed by a script. The table is the
    default. The user can ask for the per-round comment tables instead, by an argument

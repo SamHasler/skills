@@ -206,7 +206,36 @@ git worktree add --detach <worktree-dir>/<ticket>-review-<short-sha> <sha>
 
 Put it wherever this repo already keeps worktrees — `git worktree list` shows the convention. A
 commit that no branch points at is still reachable from the reflog for ~90 days, so this works long
-after the branch has been force-pushed past it. Remove the worktree when the comparison is done.
+after the branch has been force-pushed past it. Link its dependencies and remove it as "Dependencies
+in a review worktree" below says.
+
+### Dependencies in a review worktree
+
+A new worktree has no installed dependencies, so a judge reviewing in one cannot read the source of
+the libraries the code calls. Straight after every `git worktree add` in this skill, link the
+installed `node_modules` folders of the checkout the session works in:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-dependencies.mjs link <checkout> <review worktree> <sha>
+```
+
+The script links each `node_modules` that sits beside an npm, Yarn or pnpm lockfile whose content in
+the checkout is the same as at `<sha>`, and skips the rest. It prints JSON listing the folders linked
+and the folders skipped, each with its reason. Pass the skipped folders to the panel with the
+worktree path (step 4), so judges know where no packages are installed.
+
+**Remove the links before removing the worktree**, on every path that removes one: when the
+comparison is done, at the handover, when the user stops the run at an interruption, and when a
+failure stops it. Keep a review worktree until then, because triage verifiers read the reviewed tree.
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-dependencies.mjs unlink <review worktree>
+git worktree remove <review worktree>
+```
+
+`unlink` removes only the links, never the folders they point to. A worktree removed with its links
+still in place could have the removal follow a link into the checkout and delete its installed
+packages. If `unlink` exits 1, leave the worktree in place and report its path and the error.
 
 ### Rounds after the first: the synthetic squash commit
 
@@ -251,7 +280,8 @@ is under review; auto mode's own fixes never produce such a range.
 
 4. **Pin the synthetic SHA.** Every judge reviews this SHA, against the same fixed point as the
    first round. Its tree is `HEAD`'s, so a clean worktree at `HEAD` serves for reading files; if the
-   worktree has uncommitted changes, add a detached worktree at the synthetic SHA.
+   worktree has uncommitted changes, add a detached worktree at the synthetic SHA, and link its
+   dependencies ("Dependencies in a review worktree").
 
 5. **Record a Reviewed as block**, passed to the panel for `meta-review.md` and copied into the
    `triage.md` header:
@@ -281,7 +311,8 @@ git worktree add --detach <worktree-dir>/<ticket>-review-uncommitted $(git stash
 ```
 
 The worktree's `HEAD` keeps that commit reachable. A `git stash create` commit is otherwise dangling
-— never added to the stash reflog — and eligible for garbage collection.
+— never added to the stash reflog — and eligible for garbage collection. Link the worktree's
+dependencies as for any review worktree ("Dependencies in a review worktree").
 
 ### Checking for a superseded or merged commit
 
@@ -722,6 +753,13 @@ read [`panel.md`](panel.md) in this skill's folder and follow it, and give it:
 - the run name and the run folder's path;
 - the pinned SHA, the fixed point, the worktree path, the exact diff command and step 1's `--stat`
   summary line; in a later round, the Reviewed as block;
+- for a review worktree, the folders `link-dependencies.mjs` skipped, with their reasons (step 1,
+  "Dependencies in a review worktree");
+- **the latest gate results**: each gate the user's instructions or the project name (the type
+  check, lint, tests), whether it passed, and the commit it ran on; or that none are available.
+  In auto mode the first round fires after the gates pass, and `after-review.md` section 3 re-runs
+  them after each fix commit, so the results are those of the latest run. Judges are given these
+  results instead of running the gates themselves;
 - in manual mode, the confirmed judges in order, each with its general name, kind, group, brief path
   or prompt text, Depends on folders, fan-out parts, model name and requested tier; in auto mode, the
   panel chosen above and step 2's search rows;
@@ -809,7 +847,8 @@ the panel's own row is the one step 4 has you add.
 The handover shows the table of rounds, or the comment tables when the arguments or the user's
 standing instructions ask for them (`after-review.md` section 8). **In manual mode**, post the
 report as below. The run ends there unless the user asks for triage; then load `after-review.md`,
-which in manual mode proposes fixes and makes none until the user says which to apply.
+which in manual mode proposes fixes and makes none until the user says which to apply. When the run
+ends, remove any review worktree it made, links first (step 1, "Dependencies in a review worktree").
 
 Post the report. The report opens with the comment table (every `C` number in three columns, praise
 in one row), and that table goes first in chat, before any discussion of what was found. The report
