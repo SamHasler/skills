@@ -476,7 +476,9 @@ More often it is not, and the reasons are worth naming because each is a judgeme
 otherwise have to redo:
 
 - A larger comment asks for a rewrite that would delete or resolve the lines a smaller one is about —
-  post the rewrite, hold the nits inside it.
+  post the rewrite, hold the nits inside it. The commit message is the exception: when another
+  recommended comment already rewrites a paragraph of it, recommend a comment on that paragraph too,
+  even a minor one, so that one rewrite takes in both.
 - The issue is in code the diff did not touch — a follow-up ticket, not a review comment. The two
   findings judges may raise on unchanged lines are not held for this reason: a line the change makes
   newly wrong, and a literal repeated beside lines the commit edits in the same file.
@@ -490,6 +492,11 @@ otherwise have to redo:
   rather than silently picking a side by choosing which judge's wording to post. A disagreement that
   a written rule settles (see "Flag outright disagreement" above) is resolved: recommend the side the
   rule supports, and cite the rule.
+
+**Write that a decision was "agreed", or that code or text is "deliberate", only when one of your
+inputs names a written source for it**, such as the ticket, the working notes, the commit message, a
+written rule or an earlier round's `triage.md`, and name that source beside the word. Otherwise write
+"no source". The rule covers hold reasons, statuses and comment text.
 
 **A nitpick is recommended (🙋‍♂️), not passed, when its fix touches one line, or one expression
 repeated in one place, and does not change behaviour.** The fix costs less than the thread about it.
@@ -529,6 +536,10 @@ round N". Link that row's comment in the earlier round's aggregate, for example
 `[round 1's C04](../<run folder>/aggregate-by-priority.md#C04)`, and repeat the earlier reason in a few
 words. Still record the cluster and which judges raised it, so judge scoring counts it. A comment that
 only resembles the row is kept.
+
+**Before holding a comment because it would reverse a fix made after an earlier round, check whether
+it offers an alternative that keeps that fix.** If it does, recommend the alternative (🙋‍♂️): write it
+as the comment's proposed change, and name the fix it keeps.
 
 **Every cluster gets a marker and a space prepended to its heading: `🙋‍♂️` if recommended for posting, `🙈` if passed** — `### 🙋‍♂️ C05 — two call
 sites now gate the same feature on different keys` — the skill's own convention for the two
