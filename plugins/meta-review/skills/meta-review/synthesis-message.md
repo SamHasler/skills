@@ -52,7 +52,8 @@ comment about the message goes in a cluster whose File:line is `commit message`.
   resolved in its favour.
 - **Drop, and do not cluster:** any comment on the `Co-Authored-By` trailer (name the judge in
   `meta-review.md`), and any comment matching an entry in `settled.md` (name the judge and the entry).
-  A comment that only resembles an entry is kept.
+  A comment that only resembles an entry is kept. Drop too any finding that concludes "no action",
+  unless it records a defect (name the judge); praise is not affected.
 - **Hold what an earlier round passed.** When a cluster matches a row in an earlier round's
   `triage.md` whose disposition is "passed", mark it 🙈 with the status "passed in round N", link that
   row's comment in the earlier round's aggregate (for example

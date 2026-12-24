@@ -477,7 +477,9 @@ otherwise have to redo:
 
 - A larger comment asks for a rewrite that would delete or resolve the lines a smaller one is about —
   post the rewrite, hold the nits inside it.
-- The issue is in code the diff did not touch — a follow-up ticket, not a review comment.
+- The issue is in code the diff did not touch — a follow-up ticket, not a review comment. The two
+  findings judges may raise on unchanged lines are not held for this reason: a line the change makes
+  newly wrong, and a literal repeated beside lines the commit edits in the same file.
 - The comment is already recorded in the ticket or the working notes, and the author has decided the point
   the comment raises.
 - The comment contradicts a decision the author documented — raise it with them, do not re-litigate in a
@@ -517,6 +519,9 @@ records a pattern the repository has decided not to act on, with its reason. Do 
 comment. Say in `meta-review.md` which judge raised it and which entry it matched, naming the entry,
 so a wrong match can be seen and the entry corrected. A comment that only resembles an entry, because
 the reason does not apply to this code, is kept.
+
+**Drop any finding that concludes "no action"**, unless it records a defect. Do not cluster it, and
+say in `meta-review.md` which judge raised it. Praise is not affected.
 
 **Hold a cluster that an earlier round passed.** In a round after the first, when a cluster matches a
 row in an earlier round's `triage.md` whose disposition is "passed", mark it 🙈 with the status "passed in

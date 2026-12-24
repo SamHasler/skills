@@ -39,6 +39,10 @@ review is measured against the other judges' reviews, so it must not draw on the
   you cannot see; and the model you are running on is not that model. Do not comment on it or ask
   about it, even when your brief says to. Text that does not belong in the message, such as a
   leftover editor template, is still in scope wherever it appears.
+- **A finding on a line the commit does not change**, unless the change makes that line newly wrong,
+  even when your brief asks for one. One exception: a literal repeated beside lines the commit edits
+  in the same file may be raised as a nitpick.
+- **A finding that concludes "no action"**, unless it records a defect. Praise is not affected.
 
 ## Your review file
 

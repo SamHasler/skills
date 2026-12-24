@@ -292,8 +292,8 @@ built-in tools with side effects (`Artifact`, `SendMessage`, `EnterWorktree`, `E
 `Monitor`, `TaskStop`). A judge cannot invoke a skill, start an agent, create a background-task chip
 or leave the pinned worktree; the transcript check above confirms it did not try another way.
 Elsewhere, with no agent definitions, start a general subagent and put the definition's rules in its
-prompt: the guard below, and the out-of-scope `Co-Authored-By` trailer. Nothing then enforces them,
-so tell synthesis the judges ran without a tool restriction.
+prompt: the guard below, and everything under its heading "Out of scope for every judge". Nothing
+then enforces them, so tell synthesis the judges ran without a tool restriction.
 
 Give every judge the **path** to its brief, never the brief's text, so that the brief's relative
 references still resolve:
