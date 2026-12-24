@@ -50,7 +50,46 @@
         "tree": { "$ref": "common.schema.json#/$defs/shaOrNull" },
         "fixed_point": { "$ref": "common.schema.json#/$defs/shaOrNull" },
         "head": { "$ref": "common.schema.json#/$defs/shaOrNull" },
-        "diff": { "$ref": "common.schema.json#/$defs/diff" }
+        "diff": { "$ref": "common.schema.json#/$defs/diff" },
+        "dependencies": {
+          "description": "Whether the judges reviewed in a review worktree with the checkout's installed dependencies linked in, written by write-front-matter.mjs from dependencies.json. Absent in runs made before the field existed; null when the run recorded nothing, which does not mean nothing was linked.",
+          "type": ["object", "null"],
+          "required": ["where", "linked", "skipped"],
+          "additionalProperties": false,
+          "properties": {
+            "where": { "enum": ["worktree", "checkout"] },
+            "linked": {
+              "type": ["array", "null"],
+              "items": { "type": "string", "pattern": "^[^\\s].*$" }
+            },
+            "skipped": {
+              "type": ["array", "null"],
+              "items": {
+                "type": "object",
+                "required": ["folder", "reason"],
+                "additionalProperties": false,
+                "properties": {
+                  "folder": { "type": "string", "pattern": "^[^\\s].*$" },
+                  "reason": { "type": "string", "pattern": "^[^\\s].*$" }
+                }
+              }
+            }
+          }
+        },
+        "gates": {
+          "description": "The latest gate results the judges were given, written by write-front-matter.mjs from gates.json; [] when none were available. Absent in runs made before the field existed; null when the run recorded nothing.",
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "required": ["gate", "result", "commit"],
+            "additionalProperties": false,
+            "properties": {
+              "gate": { "type": "string", "pattern": "^[^\\s].*$" },
+              "result": { "enum": ["pass", "fail"] },
+              "commit": { "$ref": "common.schema.json#/$defs/sha" }
+            }
+          }
+        }
       }
     },
     "panel": { "enum": ["quick", "message", "full", "custom", null] },

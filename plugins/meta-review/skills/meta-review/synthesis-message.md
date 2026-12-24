@@ -76,7 +76,9 @@ comment about the message goes in a cluster whose File:line is `commit message`.
 Start with YAML front matter above the title, every string double-quoted, `null` for what is not
 known yet: your own tokens, any judge's `pending` tokens, the totals that depend on them, and
 `completed`. The panel fills those in afterwards. The fields, types and null rules are in
-[`run-files.md`](run-files.md).
+[`run-files.md`](run-files.md). Do not write `reviewed.dependencies`, `reviewed.gates`, or the
+`**Dependencies:**` and `**Gates:**` body lines: the panel's `write-front-matter.mjs` writes them
+after you.
 
 ```markdown
 ---

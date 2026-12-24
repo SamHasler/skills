@@ -192,14 +192,22 @@ synthesis document calling a comment "verified" is not the check; a verifier ver
 ## Why a review worktree links dependencies
 
 A judge reviewing in a detached worktree once had no installed packages to read, so a claim about a
-library's behaviour was marked unverified or guessed. Installing packages in every review worktree
-would repeat an install, with its network access, every round. `link-dependencies.mjs` instead
-links the checkout's installed `node_modules` into the worktree, folder by folder, and only where the
-npm, Yarn or pnpm lockfile beside it has the same content as at the reviewed commit: a differing
-lockfile means the installed versions may not be the ones the reviewed code was written against, and
-a judge reading them could be misled. The links are removed before the worktree is, because removing
-a worktree with the links in place could follow one into the checkout and delete its installed
-packages.
+library's behaviour was marked unverified or guessed. Installing packages would cost far more than
+linking them. In one monorepo, `npm ci --no-audit --no-fund --ignore-scripts` in a fresh worktree,
+with a warm npm cache, took 55 to 64 seconds per app (753 packages for one), while the link script
+took 2.5 seconds and its unlink 1 second, both including the scan of the tree for lockfiles.
+`link-dependencies.mjs` instead links the checkout's installed `node_modules` into the worktree,
+folder by folder, and only where the npm, Yarn or pnpm lockfile beside it has the same content as at
+the reviewed commit: a differing lockfile means the installed versions may not be the ones the
+reviewed code was written against, and a judge reading them could be misled. Only the lockfile
+folders that govern a file the diff changes are linked, so the result lists what the judges needed
+and nothing else. The links are removed before the worktree is, because removing a worktree with
+the links in place could follow one into the checkout and delete its installed packages.
+
+What was linked, what was skipped and why, or that the judges reviewed in the checkout, is recorded
+in `meta-review.md`'s front matter as `reviewed.dependencies`, with the latest gate results as
+`reviewed.gates`. A script writes both from files in the run folder, so a run with linked
+dependencies can be compared with one without when an evaluation is redone.
 
 ## Why judges get gate results
 

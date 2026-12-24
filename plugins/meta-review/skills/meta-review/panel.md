@@ -416,6 +416,17 @@ report specified at the end of the file it reads; the two files specify the same
    any judge `tokens` that arrived, `tokens.judges` and `tokens.total` once nothing is unknown, and
    `completed`, the time now.
 3. Check that `meta-review.md` (or the document holding the spend table) and the aggregate exist.
+   When `meta-review.md` exists, record what the judges were given, by running, with
+   `${CLAUDE_PLUGIN_ROOT}` replaced as above:
+
+   ```bash
+   node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/write-front-matter.mjs <run folder>/meta-review.md
+   ```
+
+   The script copies `dependencies.json` and `gates.json` from the run folder into the front
+   matter's `reviewed.dependencies` and `reviewed.gates`, and writes the `**Dependencies:**` and
+   `**Gates:**` body lines; a missing file gives `null` and "not recorded". Skip it when `S1` was
+   deselected. If it exits 1, its message names the field; report it in the counts line's flags.
 4. Make sure every comment heading in the aggregate has its anchor, which `triage.md`, `remedies.md`
    and `outcome.md` link to, by running, with `${CLAUDE_PLUGIN_ROOT}` replaced as above:
 

@@ -216,13 +216,26 @@ the libraries the code calls. Straight after every `git worktree add` in this sk
 installed `node_modules` folders of the checkout the session works in:
 
 ```bash
-node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-dependencies.mjs link <checkout> <review worktree> <sha>
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/link-dependencies.mjs link <checkout> <review worktree> \
+  <fixed point> <sha> --out <run folder>/dependencies.json
 ```
 
-The script links each `node_modules` that sits beside an npm, Yarn or pnpm lockfile whose content in
-the checkout is the same as at `<sha>`, and skips the rest. It prints JSON listing the folders linked
-and the folders skipped, each with its reason. Pass the skipped folders to the panel with the
-worktree path (step 4), so judges know where no packages are installed.
+The script considers only the lockfile folders that govern a file the diff changes: each file in
+`git diff --name-only <fixed point> <sha>` belongs to the deepest folder at or above it that holds
+an npm, Yarn or pnpm lockfile at `<sha>`. Of those, it links each `node_modules` whose lockfile has
+the same content in the checkout as at `<sha>`, and skips the rest. Folders the diff does not touch
+are neither linked nor listed. It prints JSON listing the folders linked and the folders skipped,
+each with its reason, and writes the same to `dependencies.json` in the run folder, creating the
+folder if step 4 has not yet; if step 3 changes the run name, move the file with the folder. Pass
+the skipped folders to the panel with the worktree path (step 4), so judges know where no packages
+are installed.
+
+**When the run makes no review worktree** — the judges review in the checkout itself, because the
+pinned commit is the checkout's clean `HEAD` — write `{"where":"checkout"}` to
+`<run folder>/dependencies.json` when step 4 creates the run folder. The panel's
+`write-front-matter.mjs` copies the file into `meta-review.md` ([`run-files.md`](run-files.md),
+`reviewed.dependencies`), so that a run that linked dependencies can be told apart from one that
+did not.
 
 **Remove the links before removing the worktree**, on every path that removes one: when the
 comparison is done, at the handover, when the user stops the run at an interruption, and when a
@@ -279,9 +292,10 @@ is under review; auto mode's own fixes never produce such a range.
    (`git update-ref -d refs/meta-review/<run folder name>/squash`, and the same for `head`).
 
 4. **Pin the synthetic SHA.** Every judge reviews this SHA, against the same fixed point as the
-   first round. Its tree is `HEAD`'s, so a clean worktree at `HEAD` serves for reading files; if the
-   worktree has uncommitted changes, add a detached worktree at the synthetic SHA, and link its
-   dependencies ("Dependencies in a review worktree").
+   first round. Its tree is `HEAD`'s, so a clean worktree at `HEAD` serves for reading files, and
+   the round's `dependencies.json` is `{"where":"checkout"}`; if the worktree has uncommitted
+   changes, add a detached worktree at the synthetic SHA, and link its dependencies ("Dependencies
+   in a review worktree").
 
 5. **Record a Reviewed as block**, passed to the panel for `meta-review.md` and copied into the
    `triage.md` header:
@@ -743,6 +757,18 @@ while every judge's write failed.
 
 In a round after the first, build the synthetic squash commit now (step 1, "Rounds after the first").
 
+**Record what the judges are given**, in two files in the run folder, before the panel starts:
+
+- `dependencies.json`: written by `link-dependencies.mjs link --out` for a review worktree, or
+  `{"where":"checkout"}` when the judges review in the checkout (step 1, "Dependencies in a review
+  worktree");
+- `gates.json`: the latest gate results passed to the panel below, as a list of
+  `{"gate": "<name>", "result": "pass" | "fail", "commit": "<sha>"}`, one per gate, for example
+  `[{"gate": "type check", "result": "pass", "commit": "abc1234"}]`; or `null` when none are
+  available.
+
+The panel copies both into `meta-review.md` with `write-front-matter.mjs` ([`panel.md`](panel.md)).
+
 Then start one panel subagent, fresh for this round, at the `standard` tier. Claude Code:
 `subagent_type: meta-review:meta-review-panel`, `model: "sonnet"`; the agent definition stops it asking the user
 anything or using MCP tools. Elsewhere, a general subagent given the same instructions. Tell it to
@@ -759,7 +785,7 @@ read [`panel.md`](panel.md) in this skill's folder and follow it, and give it:
   check, lint, tests), whether it passed, and the commit it ran on; or that none are available.
   In auto mode the first round fires after the gates pass, and `after-review.md` section 3 re-runs
   them after each fix commit, so the results are those of the latest run. Judges are given these
-  results instead of running the gates themselves;
+  results instead of running the gates themselves. Write the same results to `gates.json` (above);
 - in manual mode, the confirmed judges in order, each with its general name, kind, group, brief path
   or prompt text, Depends on folders, fan-out parts, model name and requested tier; in auto mode, the
   panel chosen above and step 2's search rows;
