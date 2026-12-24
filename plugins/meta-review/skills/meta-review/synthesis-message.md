@@ -59,6 +59,9 @@ comment about the message goes in a cluster whose File:line is `commit message`.
   row's comment in the earlier round's aggregate (for example
   `[round 1's C04](../<run folder>/aggregate-by-priority.md#C04)`), repeat the reason in a few words,
   and still record which judges raised it.
+- **Before holding a comment because it would reverse a fix made after an earlier round**, check
+  whether it offers an alternative that keeps that fix. If it does, recommend the alternative (🙋‍♂️):
+  write it as the comment's proposed change, and name the fix it keeps.
 
 ## What both documents share
 
@@ -301,6 +304,15 @@ the diff; the point is already recorded in the ticket or notes and the author de
 contradicts a decision the author documented; it belongs to another team; the commit message already
 answers it; or it is one half of an unresolved disagreement. A disagreement settled by a written rule
 is resolved in favour of the rule.
+
+A commit-message comment inside a rewrite is the exception to the first of those reasons: when another
+recommended comment already rewrites a paragraph of the message, recommend a comment on that paragraph
+too, even a minor one, so that one rewrite takes in both.
+
+Write that a decision was "agreed", or that code or text is "deliberate", only when one of your inputs
+names a written source for it, such as the ticket, the working notes, the commit message, a written
+rule or an earlier round's `triage.md`, and name that source beside the word. Otherwise write "no
+source". The rule covers hold reasons, statuses and comment text.
 
 A nitpick is recommended, not passed, when its fix touches one line or one repeated expression and
 changes no behaviour: commit-message wording, a redundant phrase, a typo. Other nitpicks are passed
