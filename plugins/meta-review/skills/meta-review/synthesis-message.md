@@ -10,6 +10,10 @@ does: later steps and scripts (`handover-table.mjs`, `score-judges.mjs`, outcome
 read them without knowing which file the method came from. Where this file says nothing, the form
 in `synthesis.md` applies; read that file instead when a round does not fit this one.
 
+Read [`recommend-or-hold.md`](recommend-or-hold.md) too, before clustering. It holds the rules this
+file shares with `synthesis.md`: disagreements, the comments to drop, what an earlier round passed,
+and which comments to recommend.
+
 ## What you were handed
 
 - the `**Meta-review:**` version line, the run name and the run folder;
@@ -45,23 +49,9 @@ comment about the message goes in a cluster whose File:line is `commit message`.
   `note`, `nitpick`, `praise`), keeping the judge's own label beside it, for example `issue` (J2:
   high). Write the mapping from the judges' labels once, as the Prefix mapping row of the Decisions
   table.
-- **Disagreement:** two judges asserting incompatible things about the same text flag the cluster
-  with **`J1 and J2 disagree`**, in bold, directly under its heading in every document. When one side
-  cites a rule the repository writes down, open the rule: if it covers the text, it settles the
-  disagreement; keep the flag, add the rule's path and line beneath it, and treat the cluster as
-  resolved in its favour.
-- **Drop, and do not cluster:** any comment on the `Co-Authored-By` trailer (name the judge in
-  `meta-review.md`), and any comment matching an entry in `settled.md` (name the judge and the entry).
-  A comment that only resembles an entry is kept. Drop too any finding that concludes "no action",
-  unless it records a defect (name the judge); praise is not affected.
-- **Hold what an earlier round passed.** When a cluster matches a row in an earlier round's
-  `triage.md` whose disposition is "passed", mark it 🙈 with the status "passed in round N", link that
-  row's comment in the earlier round's aggregate (for example
-  `[round 1's C04](../<run folder>/aggregate-by-priority.md#C04)`), repeat the reason in a few words,
-  and still record which judges raised it.
-- **Before holding a comment because it would reverse a fix made after an earlier round**, check
-  whether it offers an alternative that keeps that fix. If it does, recommend the alternative (🙋‍♂️):
-  write it as the comment's proposed change, and name the fix it keeps.
+- **Disagreements, drops and earlier rounds:** flag outright disagreement, drop the comments to
+  drop, and hold what an earlier round passed, as [`recommend-or-hold.md`](recommend-or-hold.md)
+  describes.
 
 ## What both documents share
 
@@ -300,26 +290,8 @@ if any, the judges on their own line, then the comment text.
 **Fix**: Describe the behaviour change in the subject.
 ```
 
-End with a **recommendation on which comments to post**, and the reasoning. Hold a comment (🙈) when:
-a larger comment asks for a rewrite that removes the text a smaller one is about; the text is outside
-the diff; the point is already recorded in the ticket or notes and the author decided it; it
-contradicts a decision the author documented; it belongs to another team; the commit message already
-answers it; or it is one half of an unresolved disagreement. A disagreement settled by a written rule
-is resolved in favour of the rule.
-
-A commit-message comment inside a rewrite is the exception to the first of those reasons: when another
-recommended comment already rewrites a paragraph of the message, recommend a comment on that paragraph
-too, even a minor one, so that one rewrite takes in both.
-
-Write that a decision was "agreed", or that code or text is "deliberate", only when one of your inputs
-names a written source for it, such as the ticket, the working notes, the commit message, a written
-rule or an earlier round's `triage.md`, and name that source beside the word. Otherwise write "no
-source". The rule covers hold reasons, statuses and comment text.
-
-A nitpick is recommended, not passed, when its fix touches one line or one repeated expression and
-changes no behaviour: commit-message wording, a redundant phrase, a typo. Other nitpicks are passed
-unless a reason above recommends them. The author having approved a draft is not a reason to hold a
-comment on it.
+End with a **recommendation on which comments to post**, and the reasoning, following
+[`recommend-or-hold.md`](recommend-or-hold.md).
 
 ## Your reply
 
