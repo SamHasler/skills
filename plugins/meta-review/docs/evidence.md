@@ -71,7 +71,7 @@ On a run with no ticket, one judge flagged two rationale comments in a test as b
 repository's written rule that the reason for a surprising test choice goes in the commit message.
 Two other judges had praised the same comments. Synthesis held the cluster as an unresolved
 disagreement; the author then asked for it to be fixed, because the rule named that exact case. The
-rule in `synthesis.md` that a written rule settles a disagreement came from this run.
+rule that a written rule settles a disagreement, now in `recommend-or-hold.md`, came from this run.
 
 ## Judges that invoked a skill
 

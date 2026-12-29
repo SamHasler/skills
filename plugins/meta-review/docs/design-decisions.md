@@ -42,6 +42,11 @@ rather than to the judges, so three rules keep that cost down without changing w
   [`synthesis-message.md`](../skills/meta-review/synthesis-message.md) holds what such a round
   needs and writes the same two files as [`synthesis.md`](../skills/meta-review/synthesis.md). A
   round with any other judge, or any other document, reads `synthesis.md`.
+- **Rules both synthesis methods apply live in one file.**
+  [`recommend-or-hold.md`](../skills/meta-review/recommend-or-hold.md) holds the rules for
+  disagreements, dropped comments, what an earlier round passed and which comments to recommend.
+  Each method once stated them in its own words, and the copies drifted apart, so a change to one
+  rule had to be made twice and could reach one method only.
 
 **What the spend table counts.** The spend table and the `tokens` fields of `meta-review.md` once
 counted only the judges, synthesis and any ticket-fetch agent, so the recorded cost of a review
@@ -248,6 +253,7 @@ rather than running the gates itself.
 | [`skills/meta-review/panel.md`](../skills/meta-review/panel.md)                             | the panel subagent             | How one round runs: scoring in the first quick round, the judges, the transcript checks and synthesis.                          |
 | [`skills/meta-review/synthesis.md`](../skills/meta-review/synthesis.md)                     | synthesis                      | How to cluster the findings and write the summary documents.                                           |
 | [`skills/meta-review/synthesis-message.md`](../skills/meta-review/synthesis-message.md)     | synthesis                      | The short method for a round of message judges alone, writing the same two documents.                  |
+| [`skills/meta-review/recommend-or-hold.md`](../skills/meta-review/recommend-or-hold.md) | synthesis | The rules both synthesis methods share: disagreements, dropped comments, earlier rounds and which comments to recommend. |
 | [`skills/meta-review/judge-scoring.md`](../skills/meta-review/judge-scoring.md)             | the panel subagent, the search subagent | The rules for ranking judges from earlier runs, which `score-judges.mjs` implements, and how to report them. |
 | [`skills/meta-review/outcome-labelling.md`](../skills/meta-review/outcome-labelling.md)     | outcome labelling              | How to find where a reviewed change ended up and label each comment.                                   |
 | [`skills/meta-review/handover-table.md`](../skills/meta-review/handover-table.md) | the main session | How to print and paste the handover's table of rounds, and what to do when the script fails. |
