@@ -32,7 +32,7 @@ Assign a code when presenting three or more of anything below, never for a short
 
 A Step is a push, a ticket transition, a review update: yours to do, once approved. An Action is posting in a chat tool, installing software, anything behind a credential or a screen you cannot reach. Invent a code for a kind not listed here. Emoji are chat only; never write them into a file.
 
-`Q`, `S` and `O` are chat-only and monotonic per session: they never restart within a session, and each new session starts its own from `01`. A register is a file where you record decisions, findings, risks or actions under their numbers. A session has one when it already records them in a file, or when the user or a brief names one; those kinds then take the register's sequence, and chat refers to them by that number. Without a register, every kind is a session-wide sequence like `Q` and `S`.
+`Q`, `S` and `O` are chat-only. Each session starts its own from `01` and never restarts them. Number new questions and options only once the message's sections are in their final order, so they ascend down the page. A register is a file where you record decisions, findings, risks or actions under their numbers. A session has one when it already records them in a file, or when the user or a brief names one; those kinds then take the register's sequence, and chat refers to them by that number. Without a register, every kind is a session-wide sequence like `Q` and `S`.
 
 Codes carry a leading zero for single digits (`Q01`, not `Q1`), because the Claude Desktop app's search ignores queries under three characters.
 
@@ -67,7 +67,7 @@ When an option needs pros and cons, put them on the option's own line, after wha
 
 The ➡️ line after the options always gives the reason, in a sentence, even when the pros and cons already make the case. It says why this option beats the others, not what it is. It names the same option as the line carrying ➡️: if the recommendation changes while you write, move that marker too, and check the pair before sending.
 
-Word the question so that "yes" accepts the recommended option. Option numbers never restart, so `O41` names one option however long ago it was offered.
+Word the question so that "yes" accepts the recommended option.
 
 Citing the document code in the header is mandatory whenever a chat question is about something already written down: `❓ Q15 (R02, D02) — …`. When an answer creates or settles a D, say so in chat with both codes, for example `D07 records Q12 O27`: the question could not cite a D that did not exist when it was asked. A search of the transcript for either code then finds the other.
 
