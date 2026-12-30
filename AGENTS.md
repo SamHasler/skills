@@ -30,8 +30,10 @@ Rules for any agent working in this repository. The files show what the reposito
 
 ## Content
 
-- The repository is public. Include no employer or client details: ticket ids, merge request numbers, people, branch names, file names or real SHAs.
-- Examples use neutral placeholders such as `PROJ-123` and `abc1234def`.
+- The repository is public. Include no employer or client details: ticket ids, merge request numbers, people, branch names, file names or real SHAs. The rule covers commit messages, changesets, issues, pull request descriptions and comments as well as files.
+- Examples use neutral placeholders such as `PROJ-123` and `abc1234def`. Invent every example value; never copy one from a real run, ticket, branch or repository, even one that looks harmless.
+- Never say where a value came from. "A prefix from a real project" still points at the project.
+- Before committing or posting, read the text you are adding and ask whether it would tell a reader where its author works.
 - Measured results stay in a plugin's `evidence.md`, anonymised. A skill calls its defaults a starting point.
 - Write skills for any harness. Label Claude-Code-only mechanics as such and give a fallback.
 - Use British English, plain direct statements and no mannered prose.
