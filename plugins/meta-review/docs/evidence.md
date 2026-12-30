@@ -73,6 +73,21 @@ Two other judges had praised the same comments. Synthesis held the cluster as an
 disagreement; the author then asked for it to be fixed, because the rule named that exact case. The
 rule that a written rule settles a disagreement, now in `recommend-or-hold.md`, came from this run.
 
+## A skill's rule that settled a disagreement
+
+Of 44 runs with recorded outcomes, up to December 2026, five disagreements turned on a rule in a
+skill that a judge cited rather than a repository rule:
+
+- In two, the skill's rule covered the point, no repository rule did, and the author made the fix
+  the skill's rule supports. Synthesis had held one of them as unresolved.
+- In two more, one point raised in two rounds, the skill's rule pulled against the repository's rule
+  on code comments, which the skill itself defers to. The author took neither side's fix.
+- In the fifth, synthesis settled the disagreement on the skill's rule although a repository rule
+  said the opposite. The change was abandoned, so there is no outcome.
+
+The first two are why a skill's rule now settles a disagreement. The other three are why it gives
+way to the repository's.
+
 ## Judges that invoked a skill
 
 On one run, a judge called `code-review` from a subagent through the Skill tool. The skill forked into

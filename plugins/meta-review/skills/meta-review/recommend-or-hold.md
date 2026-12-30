@@ -16,11 +16,22 @@ against the cluster so every document that touches it carries the same flag: **`
 disagree`**, bold, directly under the cluster heading, before anything else. Naming both positions is
 enough — resolving which judge is right is the reader's job, not this step's.
 
-**The exception is a written rule.** When one side cites a rule the repository writes down — its
-`CLAUDE.md`, a document under `docs/`, a lint config — open the rule and read it. If the rule covers the
-code or text in question, it settles the disagreement: keep the flag, add the rule's path and line
-beneath it, and treat the cluster as resolved in favour of the rule. A judge praising code is not a
-position that outweighs a written rule the code breaks.
+**The exception is a written rule.** When one side cites a written rule, open the rule and read it. A
+written rule is one the repository writes down — its `CLAUDE.md`, a document under `docs/`, a lint
+config — or a rule in a skill that a judge was briefed with or cites, such as
+`commit-message-criteria`. If the rule covers the code or text in question, it settles the
+disagreement: keep the flag, add the rule's path and line beneath it, and treat the cluster as
+resolved in favour of the rule. A judge praising code is not a position that outweighs a written rule
+the code breaks.
+
+A skill's rule gives way to the repository's. It settles nothing when:
+
+- a repository rule covers the same point;
+- the skill itself leaves that point to the repository's own rules; or
+- the other side cites a repository rule that permits its position.
+
+In those cases a repository rule that covers the point decides the disagreement. If none does, the
+cluster stays held.
 
 ## Drop, and do not cluster
 
