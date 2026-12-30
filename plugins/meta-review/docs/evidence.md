@@ -87,6 +87,21 @@ skill that a judge cited rather than a repository rule:
 
 The first two are why a skill's rule now settles a disagreement. The other three are why it gives
 way to the repository's.
+||||||| parent of 06c6f54 (Recommend commit-message comments that ask for a missing reason)
+
+## Comments asking for a missing reason
+
+Of 44 runs with recorded outcomes, up to December 2026:
+
+- One commit-message comment asking for a missing reason was held because a reader could infer the
+  reason and the ticket recorded it. The author fixed it anyway.
+- None was held on those grounds and rightly left alone.
+- Three more were held on other grounds and not fixed. In one the message already gave the reason;
+  in another the comment's premise was wrong.
+- Four that synthesis recommended were all fixed.
+
+The first two are why such a comment is now recommended. The third is why a message that already
+states the reason, and a proposed reason that is wrong, still hold it.
 
 ## Judges that invoked a skill
 

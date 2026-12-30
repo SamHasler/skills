@@ -76,7 +76,8 @@ because each is a judgement the reader would otherwise have to redo. Hold a comm
   findings judges may raise on unchanged lines are not held for this reason: a line the change makes
   newly wrong, and a literal repeated beside lines the commit edits in the same file.
 - The comment is already recorded in the ticket or the working notes, and the author has decided the
-  point the comment raises.
+  point the comment raises. A ticket or notes that record the reason for a change do not decide
+  whether the commit message states it.
 - The comment contradicts a decision the author documented — raise it with them, do not re-litigate in
   a comment thread.
 - The comment belongs to another team — QA's suites, a shared library — and the code review is the
@@ -102,6 +103,12 @@ The recurring cases:
 
 Other nitpicks are still passed unless one of the reasons above, or something else, justifies
 recommending them.
+
+**A commit-message comment that asks for a missing reason is recommended (🙋‍♂️), not passed as a
+nitpick**, even when a reader could infer the reason, and even when the ticket or the working notes
+record it: the message must state its own reasons. Hold it only for one of the reasons above, such
+as the commit message already stating the reason, or when the reason the comment proposes is wrong.
+Check a proposed reason against the diff, and name the line or source that refutes it.
 
 **The author having approved the text is not a reason to hold a comment.** An approval of a draft —
 its wording, a message, a commit message — says the author was content with it before this review,
