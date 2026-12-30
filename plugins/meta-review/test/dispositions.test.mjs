@@ -29,7 +29,7 @@ test('classifyDisposition accepts the five values, separate work with a reason a
     Fixed: 'fixed',
     'partly fixed': 'partly_fixed',
     'separate work': 'separate',
-    'separate work (NP-1234)': 'separate',
+    'separate work (PROJ-1234)': 'separate',
     passed: 'passed',
     'passed in round 2': 'passed',
     'for the user': 'for_user',
@@ -58,7 +58,7 @@ schema: "meta-review-triage/1"
 | C03 | | praise | C. |
 | C02 | | fixed | Later row wins. |
 | — | | continue past the cap | D. |
-| C04 | | separate work (NP-1) | E. |
+| C04 | | separate work (PROJ-1) | E. |
 `
 
 test('readDispositions finds the column by name, takes each comment’s latest row and lists the values not allowed', () => {
