@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SamHasler/skills/plugins/meta-review/skills/meta-review/schemas/aggregate.schema.json",
+  "title": "aggregate-by-<grouping>.md front matter",
+  "description": "Written by write-front-matter.mjs from the aggregate's body, git and the run folder, so that each aggregate can be read without meta-review.md.",
+  "type": "object",
+  "required": ["schema", "run", "comments", "reviewed"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "aggregate/1" },
+    "run": { "$ref": "common.schema.json#/$defs/run" },
+    "comments": { "$ref": "common.schema.json#/$defs/comments" },
+    "reviewed": {
+      "$ref": "common.schema.json#/$defs/reviewed",
+      "required": ["synthetic", "sha", "tree", "fixed_point", "head", "diff", "dependencies", "gates", "squashed", "refs", "message"]
+    }
+  }
+}

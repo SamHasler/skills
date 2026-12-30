@@ -98,8 +98,10 @@ every string is double-quoted. Fill it in from your brief and from what you writ
 `null` for what is not known yet: your own tokens, any judge's `pending` tokens, the totals that
 depend on them, and `completed`. The panel fills those in afterwards, in the front matter and the
 spend table together. If `S1` was deselected, write no front matter: it belongs to `meta-review.md`
-only. Do not write `reviewed.dependencies`, `reviewed.gates`, or the `**Dependencies:**` and
-`**Gates:**` body lines: the panel's `write-front-matter.mjs` writes them after you.
+only. Write `null` for `reviewed.synthetic`, `.sha`, `.tree`, `.fixed_point`, `.head` and `.diff`,
+as below. Leave out `reviewed.dependencies`, `.gates`, `.squashed`, `.refs` and `.message`, and the
+`**Dependencies:**` and `**Gates:**` body lines. The panel's `write-front-matter.mjs` fills in all of
+them after you.
 
 ```markdown
 ---
@@ -119,15 +121,12 @@ invoked_by: "skill:auto-meta-review"
 started: "2026-11-04T09:12:00Z"
 completed: null
 reviewed:
-  synthetic: false
-  sha: "abc1234def"
-  tree: "<git rev-parse abc1234def^{tree}>"
-  fixed_point: "1234567abc"
-  head: "abc1234def"
-  diff:
-    files: 4
-    insertions: 120
-    deletions: 30
+  synthetic: null
+  sha: null
+  tree: null
+  fixed_point: null
+  head: null
+  diff: null
 panel: "quick"
 panel_changes:
   - judge: "mr-review"
@@ -181,9 +180,6 @@ documents:
   `line` (`figure` and `threshold` stay the two-place strings the entry has, or `null`), and `[]`
   when the brief gives none or the run is manual. Write the list even in a run whose scoring changed
   nothing.
-- `reviewed.tree` comes from the Reviewed as block in a later round, and from
-  `git rev-parse <sha>^{tree}` in the worktree in a first round. Re-review rounds compare it to
-  decide whether code judges must run again.
 - `judges[]` has one item per J number, re-runs and killed attempts included, with the status and
   transcript check from your brief. `comments` counts the clusters in which that judge's cell holds
   `★`, `✓` or `~`.
@@ -431,7 +427,14 @@ other comment takes this shape:
 - If the cluster has a disagreement flag, Fix states both positions.
 
 Use the `C` numbers from clustering, and put the judges on their own line directly under each heading,
-before the comment text. A disagreement flag, if this cluster carries one, goes first.
+before the comment text. A disagreement flag, if this cluster carries one, goes first. Directly
+under the judges line write the **location line**: the prefix in backticks, the judge's own label in
+brackets, an em dash, then every location the comment refers to, each `path:line` or
+`path:start-end` in backticks, relative to the repository root and comma-separated, from the judges'
+citations. A commit-message comment ends `— commit message`; a comment with no location ends after
+the label, with no dash. A comment held as passed in an earlier round says "passed in round N" in its
+text. Write no front matter: the panel's `write-front-matter.mjs` writes it from the body, and
+`check-aggregate.mjs` checks every location line ([`run-files.md`](run-files.md)).
 
 **Write a fixed anchor on the line directly above every cluster heading**: `<a id="C05"></a>`, the
 `C` number exactly as the heading writes it, upper case and zero-padded. `triage.md`, `remedies.md`
@@ -447,6 +450,8 @@ anchors` over the aggregate afterwards, which adds an anchor you left out, but w
 **J4 and J5 disagree**
 
 - [J5](J5-coupling.md#the-two-call-sites-diverge)★ [J4](J4-cohesion.md#shared-flag-removed)~
+
+`suggestion` (J5: medium) — `src/banner.ts:14`, `src/header.ts:30-34`
 
 With the shared feature flag removed, the two call sites disagree about when the banner should show.
 ```
@@ -485,10 +490,8 @@ cluster — post it as an inline comment there rather than a generic top-level o
 general, top-level comment only when a finding doesn't map to one place (a cross-cutting issue,
 commit-message feedback, praise with no single line) or the platform has no inline-comment mechanism.
 
-To make this possible, carry the file:line each cluster is actually about — from the judges' own
-citations, which already reference specific lines in their write-ups — forward into the aggregate
-document itself (or at least into what you hand back in your reply), so whoever actually does the
-posting has it available rather than needing to re-derive it from prose.
+The location line gives whoever posts the comment its file and line, without re-deriving them from
+prose.
 
 ### `adjudication.md` — only the clusters judges disagreed on
 

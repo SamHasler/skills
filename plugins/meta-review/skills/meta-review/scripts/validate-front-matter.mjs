@@ -33,6 +33,9 @@ const SCHEMA_FILES = {
   'meta-review-triage/1': 'triage.schema.json',
   'meta-review-outcome/1': 'outcome.schema.json',
   'meta-review-remedies/1': 'remedies.schema.json',
+  // Checked by check-aggregate.mjs, which also compares the counts with the body; this script skips
+  // aggregates, because runs made before aggregate front matter existed have none.
+  'aggregate/1': 'aggregate.schema.json',
 };
 
 // The `schema` value a run file's name calls for, or null when the name is not a run file's.
@@ -47,7 +50,7 @@ export function expectedSchema(file) {
 }
 
 const validators = {};
-const validatorFor = (schemaValue) =>
+export const validatorFor = (schemaValue) =>
   (validators[schemaValue] ??= loadValidator(path.join(SCHEMAS, SCHEMA_FILES[schemaValue])));
 
 // The problems in a triage.md body: Disposition values outside the allowed set, and front matter

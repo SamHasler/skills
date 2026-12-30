@@ -24,74 +24,12 @@
   "properties": {
     "schema": { "const": "meta-review/1" },
     "meta_review": { "$ref": "common.schema.json#/$defs/metaReview" },
-    "run": {
-      "type": "object",
-      "required": ["ticket", "slug", "sha", "round", "folder"],
-      "additionalProperties": false,
-      "properties": {
-        "ticket": { "type": ["string", "null"], "pattern": "^[A-Za-z][A-Za-z0-9]*-\\d+$" },
-        "slug": { "type": ["string", "null"], "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
-        "sha": { "$ref": "common.schema.json#/$defs/shaOrNull" },
-        "round": { "type": ["integer", "null"], "minimum": 1 },
-        "folder": { "$ref": "common.schema.json#/$defs/folder" }
-      }
-    },
+    "run": { "$ref": "common.schema.json#/$defs/run" },
     "mode": { "enum": ["manual", "auto", null] },
     "invoked_by": { "type": ["string", "null"], "pattern": "^(user|instruction|skill:[a-z0-9]+([:-][a-z0-9]+)*)$" },
     "started": { "$ref": "common.schema.json#/$defs/timeOrNull" },
     "completed": { "$ref": "common.schema.json#/$defs/timeOrNull" },
-    "reviewed": {
-      "type": "object",
-      "required": ["synthetic", "sha", "tree", "fixed_point", "head", "diff"],
-      "additionalProperties": false,
-      "properties": {
-        "synthetic": { "type": ["boolean", "null"] },
-        "sha": { "$ref": "common.schema.json#/$defs/shaOrNull" },
-        "tree": { "$ref": "common.schema.json#/$defs/shaOrNull" },
-        "fixed_point": { "$ref": "common.schema.json#/$defs/shaOrNull" },
-        "head": { "$ref": "common.schema.json#/$defs/shaOrNull" },
-        "diff": { "$ref": "common.schema.json#/$defs/diff" },
-        "dependencies": {
-          "description": "Whether the judges reviewed in a review worktree with the checkout's installed dependencies linked in, written by write-front-matter.mjs from dependencies.json. Absent in runs made before the field existed; null when the run recorded nothing, which does not mean nothing was linked.",
-          "type": ["object", "null"],
-          "required": ["where", "linked", "skipped"],
-          "additionalProperties": false,
-          "properties": {
-            "where": { "enum": ["worktree", "checkout"] },
-            "linked": {
-              "type": ["array", "null"],
-              "items": { "type": "string", "pattern": "^[^\\s].*$" }
-            },
-            "skipped": {
-              "type": ["array", "null"],
-              "items": {
-                "type": "object",
-                "required": ["folder", "reason"],
-                "additionalProperties": false,
-                "properties": {
-                  "folder": { "type": "string", "pattern": "^[^\\s].*$" },
-                  "reason": { "type": "string", "pattern": "^[^\\s].*$" }
-                }
-              }
-            }
-          }
-        },
-        "gates": {
-          "description": "The latest gate results the judges were given, written by write-front-matter.mjs from gates.json; [] when none were available. Absent in runs made before the field existed; null when the run recorded nothing.",
-          "type": ["array", "null"],
-          "items": {
-            "type": "object",
-            "required": ["gate", "result", "commit"],
-            "additionalProperties": false,
-            "properties": {
-              "gate": { "type": "string", "pattern": "^[^\\s].*$" },
-              "result": { "enum": ["pass", "fail"] },
-              "commit": { "$ref": "common.schema.json#/$defs/sha" }
-            }
-          }
-        }
-      }
-    },
+    "reviewed": { "$ref": "common.schema.json#/$defs/reviewed" },
     "panel": { "enum": ["quick", "message", "full", "custom", null] },
     "panel_changes": {
       "description": "Judges added to or dropped from a round position's panel since the previous run. Absent in runs made before the field existed; written, as an empty list when nothing changed, by every later run.",
@@ -165,29 +103,7 @@
         "total": { "$ref": "common.schema.json#/$defs/count" }
       }
     },
-    "comments": {
-      "type": "object",
-      "required": ["total", "by_priority", "recommended", "passed", "passed_in_earlier_round"],
-      "additionalProperties": false,
-      "properties": {
-        "total": { "$ref": "common.schema.json#/$defs/count" },
-        "by_priority": {
-          "type": "object",
-          "required": ["issue", "suggestion", "question", "nitpick", "praise"],
-          "additionalProperties": false,
-          "properties": {
-            "issue": { "$ref": "common.schema.json#/$defs/count" },
-            "suggestion": { "$ref": "common.schema.json#/$defs/count" },
-            "question": { "$ref": "common.schema.json#/$defs/count" },
-            "nitpick": { "$ref": "common.schema.json#/$defs/count" },
-            "praise": { "$ref": "common.schema.json#/$defs/count" }
-          }
-        },
-        "recommended": { "$ref": "common.schema.json#/$defs/count" },
-        "passed": { "$ref": "common.schema.json#/$defs/count" },
-        "passed_in_earlier_round": { "$ref": "common.schema.json#/$defs/count" }
-      }
-    },
+    "comments": { "$ref": "common.schema.json#/$defs/comments" },
     "documents": {
       "type": "array",
       "items": { "type": "string", "pattern": "^[a-z0-9-]+\\.md$" }

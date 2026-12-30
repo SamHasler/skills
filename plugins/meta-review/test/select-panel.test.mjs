@@ -180,6 +180,17 @@ test('position: round 1, then the reviewed tree decides between later-code and l
   assert.equal(pos[3], 'later-message', 'the tree is unchanged although code-review ran')
 })
 
+test('position: an abbreviated tree in one round matches the full tree in the next', () => {
+  const root = join(TMP, 'short-tree')
+  makeRun({ root, ticket: 'SHT', round: 1, tree: 'aaa1111', judges: [{ name: 'code-review', tokens: 1 }] })
+  makeRun({ root, ticket: 'SHT', round: 2, tree: 'aaa1111bbbb2222', judges: [{ name: 'code-review', tokens: 1 }] })
+  makeRun({ root, ticket: 'SHT', round: 3, tree: 'aaa1112cccc3333', judges: [{ name: 'code-review', tokens: 1 }] })
+  const { runs } = loadSelectionRuns(root)
+  const pos = Object.fromEntries(runs.map((r) => [r.round, r.position]))
+  assert.equal(pos[2], 'later-message', 'the full tree starts with the abbreviated one')
+  assert.equal(pos[3], 'later-code')
+})
+
 test('position without a previous round falls back to the panel, the judges that ran, and the mode', () => {
   const root = join(TMP, 'orphans')
   makeRun({ root, ticket: 'ORPH1', round: 2, judges: [{ name: 'review-commit-message', tokens: 1 }], panel: 'message' })

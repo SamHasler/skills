@@ -66,9 +66,10 @@ comment about the message goes in a cluster whose File:line is `commit message`.
 Start with YAML front matter above the title, every string double-quoted, `null` for what is not
 known yet: your own tokens, any judge's `pending` tokens, the totals that depend on them, and
 `completed`. The panel fills those in afterwards. The fields, types and null rules are in
-[`run-files.md`](run-files.md). Do not write `reviewed.dependencies`, `reviewed.gates`, or the
-`**Dependencies:**` and `**Gates:**` body lines: the panel's `write-front-matter.mjs` writes them
-after you.
+[`run-files.md`](run-files.md). Write `null` for `reviewed.synthetic`, `.sha`, `.tree`,
+`.fixed_point`, `.head` and `.diff`, as below. Leave out `reviewed.dependencies`, `.gates`,
+`.squashed`, `.refs` and `.message`, and the `**Dependencies:**` and `**Gates:**` body lines. The
+panel's `write-front-matter.mjs` fills in all of them after you.
 
 ```markdown
 ---
@@ -88,15 +89,12 @@ invoked_by: "skill:auto-meta-review"
 started: "2026-11-04T09:12:00Z"
 completed: null
 reviewed:
-  synthetic: true
-  sha: "9f8e7d6c5b"
-  tree: "<tree of the pinned commit>"
-  fixed_point: "1234567abc"
-  head: "abc1234def"
-  diff:
-    files: 4
-    insertions: 120
-    deletions: 30
+  synthetic: null
+  sha: null
+  tree: null
+  fixed_point: null
+  head: null
+  diff: null
 panel: "message"
 panel_changes:
   - judge: "mr-review"
@@ -147,8 +145,7 @@ documents:
 - `panel_changes` is the `panelChanges` entries the brief gives, one item each with every field but
   `line` (`figure` and `threshold` stay the two-place strings the entry has, or `null`), and `[]`
   when the brief gives none or the run is manual.
-- `invoked_by` is `user`, `instruction` or `skill:<name>`. `reviewed.tree` comes from the Reviewed as
-  block in a later round and from `git rev-parse <sha>^{tree}` in a first round.
+- `invoked_by` is `user`, `instruction` or `skill:<name>`.
 - `judges[]` has one item per J number, re-runs and killed attempts included. `comments` counts the
   clusters in which that judge's cell holds `★`, `✓` or `~`.
 - `comments.by_priority` counts every cluster by its prefix, `note` under `question`.
@@ -266,12 +263,18 @@ who had noticed this in the message would write the sentence.
 
 **Each cluster** has, in this order: a fixed anchor line `<a id="C05"></a>`, a blank line, the
 heading `### 🙋‍♂️ C05 — <short title>` (🙋‍♂️ recommended for posting, 🙈 passed), the disagreement flag
-if any, the judges on their own line, then the comment text.
+if any, the judges on their own line, the location line, then the comment text. Write no front
+matter: the panel's `write-front-matter.mjs` writes it from the body.
 
 - **Judges line:** each judge as a link to where it wrote about this cluster in its own file (the
   anchor of its heading, derived by GitHub's slug rules, never hand-written; the file alone when the
   file has no distinct headings). `★` marks the best write-up, `~` a passing mention; a bare J number
   means it found the issue normally. Record a judge even when none of its wording survived.
+- **Location line:** the prefix in backticks and the judge's own label in brackets, then
+  `— commit message` for a comment on the message, or each `path:line` or `path:start-end` in
+  backticks, comma-separated; nothing after the label for a comment with no location
+  ([`run-files.md`](run-files.md), `aggregate-by-<grouping>.md`). A comment held as passed in an
+  earlier round says "passed in round N" in its text.
 - **`issue` clusters, and any marked `(blocking)`,** are written as **Problem** / **Impact** /
   **Fix**, one line each. A `suggestion` that seems to need an Impact line has the wrong prefix. With
   no proposed fix write "**Fix**: not clear — needs investigation"; never invent one. With a
@@ -284,6 +287,8 @@ if any, the judges on their own line, then the comment text.
 ### 🙋‍♂️ C05 — the subject line names a different change from the body
 
 - [J1](J1-review-commit-message.md#subject-and-body-disagree)★ [J2](J2-commit-message.md)~
+
+`issue` (J1: high) — commit message
 
 **Problem**: The subject says "Rename the helper" and the body describes a behaviour change.
 **Impact**: A reader of the log reads the wrong summary.
