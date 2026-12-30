@@ -161,6 +161,9 @@ export function linkChains(runs) {
   }
 }
 
+// Older rounds may hold an abbreviated tree typed by synthesis; later ones hold the full one.
+const sameTree = (a, b) => (a.length <= b.length ? b.startsWith(a) : a.startsWith(b));
+
 const sameDiff = (a, b) => a && b && a.files === b.files && a.insertions === b.insertions && a.deletions === b.deletions;
 
 // { position, signal }: round 1; a later round whose reviewed.tree differs from the previous round's
@@ -170,7 +173,7 @@ export function positionOf(run, groupOf) {
   if (!run.prev && run.mode === 'manual') return { position: 'round-1', signal: 'manual one-off' };
   const rv = run.mr?.reviewed;
   const pv = run.prev?.mr?.reviewed;
-  if (rv?.tree && pv?.tree) return { position: rv.tree === pv.tree ? 'later-message' : 'later-code', signal: 'reviewed.tree against the previous round' };
+  if (rv?.tree && pv?.tree) return { position: sameTree(rv.tree, pv.tree) ? 'later-message' : 'later-code', signal: 'reviewed.tree against the previous round' };
   if (sameDiff(rv?.diff, pv?.diff)) return { position: 'later-message', signal: 'diff stat unchanged against the previous round' };
   if (rv?.diff && pv?.diff) return { position: 'later-code', signal: 'diff stat changed against the previous round' };
   if (run.mr?.panel === 'message') return { position: 'later-message', signal: 'panel was message-only' };

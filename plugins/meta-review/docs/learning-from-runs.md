@@ -84,7 +84,9 @@ agent's tokens to the judge it served, and a run-level row (panel, search, recor
 `reviewed.dependencies` and `reviewed.gates` record whether the judges had installed dependencies
 linked in and which gate results they were given, written by
 [`scripts/write-front-matter.mjs`](../skills/meta-review/scripts/write-front-matter.mjs), so that
-runs can be compared on how they ran; `null` there means not recorded.
+runs can be compared on how they ran; `null` there means not recorded. The same script writes each
+aggregate's front matter: its comment counts and what was reviewed, so a tool that shows a round's
+comments needs only the aggregate. `scripts/check-aggregate.mjs` checks it.
 [`scripts/add-front-matter.mjs`](../skills/meta-review/scripts/add-front-matter.mjs) adds front
 matter to runs made before the skill wrote it, putting in only what it can parse exactly from each
 body; run it with `--dry-run` first to see what it would write.

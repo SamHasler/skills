@@ -416,17 +416,21 @@ report specified at the end of the file it reads; the two files specify the same
    any judge `tokens` that arrived, `tokens.judges` and `tokens.total` once nothing is unknown, and
    `completed`, the time now.
 3. Check that `meta-review.md` (or the document holding the spend table) and the aggregate exist.
-   When `meta-review.md` exists, record what the judges were given, by running, with
-   `${CLAUDE_PLUGIN_ROOT}` replaced as above:
+   Write the front matter that comes from data, by running, with `${CLAUDE_PLUGIN_ROOT}` replaced
+   as above:
 
    ```bash
-   node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/write-front-matter.mjs <run folder>/meta-review.md
+   node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/write-front-matter.mjs <run folder> --repo <worktree> --sha <pinned sha> --fixed-point <fixed point>
    ```
 
-   The script copies `dependencies.json` and `gates.json` from the run folder into the front
-   matter's `reviewed.dependencies` and `reviewed.gates`, and writes the `**Dependencies:**` and
-   `**Gates:**` body lines; a missing file gives `null` and "not recorded". Skip it when `S1` was
-   deselected. If it exits 1, its message names the field; report it in the counts line's flags.
+   In `meta-review.md`, when it exists, the script copies `dependencies.json` and `gates.json` into
+   `reviewed.dependencies` and `reviewed.gates`, with the `**Dependencies:**` and `**Gates:**` body
+   lines (a missing file gives `null` and "not recorded"), and writes every other `reviewed` field
+   from git, the squash refs and the arguments. In every `aggregate-by-*.md` it writes the whole front
+   matter ([`run-files.md`](run-files.md), `aggregate-by-<grouping>.md`). In a later round it reads
+   the reviewed commit from the squash refs and checks the arguments against them. If it exits 1,
+   its message names the field, its source and the `run-files.md` section; report it in the counts
+   line's flags.
 4. Make sure every comment heading in the aggregate has its anchor, which `triage.md`, `remedies.md`
    and `outcome.md` link to, by running, with `${CLAUDE_PLUGIN_ROOT}` replaced as above:
 
@@ -437,6 +441,16 @@ report specified at the end of the file it reads; the two files specify the same
 
    The first adds `<a id="C05"></a>` above any heading synthesis left without one; the second must
    then exit 0. Run both for each `aggregate-by-*.md` written.
+5. Check that each aggregate can be read on its own:
+
+   ```bash
+   node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/check-aggregate.mjs <run folder>
+   ```
+
+   It must exit 0. When it fails, each error names a comment and a rule: read the `run-files.md`
+   section the error names, correct the aggregate's body (a location line, a heading marker), then
+   run `write-front-matter.mjs` and the check again. Report what you corrected in the counts line's
+   flags.
 
 ## Your reply
 

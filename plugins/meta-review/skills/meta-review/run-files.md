@@ -2,7 +2,7 @@
 
 <!-- toc: none -->
 
-Every file a run writes in its run folder, except the aggregate and the other synthesis documents,
+Every file a run writes in its run folder, except the synthesis documents other than the aggregate,
 starts with a YAML front matter block. The block repeats, as typed values, what the file's body
 already states, so a script can read a run without parsing prose and tables. The body stays the
 record for people; the front matter is a copy of some of its values.
@@ -13,6 +13,7 @@ definitions from [`schemas/common.schema.json`](schemas/common.schema.json):
 | File             | `schema` value           | JSON Schema                                                  | Written by                                                |
 | ---------------- | ------------------------ | ------------------------------------------------------------ | --------------------------------------------------------- |
 | `meta-review.md` | `meta-review/1`          | [`meta-review.schema.json`](schemas/meta-review.schema.json) | synthesis; the panel fills in tokens                      |
+| `aggregate-by-*.md` | `aggregate/1`         | [`aggregate.schema.json`](schemas/aggregate.schema.json)     | `write-front-matter.mjs`, which the panel runs            |
 | `J<n>-*.md`      | `meta-review-judge/1`    | [`judge.schema.json`](schemas/judge.schema.json)             | the judge; the panel fills in tokens                      |
 | `triage.md`      | `meta-review-triage/1`   | [`triage.schema.json`](schemas/triage.schema.json)           | the recorder, from the main session's decisions           |
 | `outcome.md`     | `meta-review-outcome/1`  | [`outcome.schema.json`](schemas/outcome.schema.json)         | the labelling agent, or the recorder for a `pending` file |
@@ -30,6 +31,8 @@ A few body features stay fixed, because the skill's own scripts depend on them:
 
 - An aggregate is named `aggregate-by-<grouping>.md`, and every comment heading in it has an anchor,
   `<a id="C01"></a>`, so `aggregate-by-<grouping>.md#C01` links to the comment.
+- Every comment in an aggregate has a location line directly under its judges line (section
+  `aggregate-by-<grouping>.md` below).
 - `triage.md` has one Comments table. Its first column is Comment, and its Disposition column, found
   by the header name, holds one of the five values in `after-review.md` section 1.
   `validate-front-matter.mjs` checks the values and checks the `dispositions` counts against them.
@@ -54,7 +57,8 @@ A few body features stay fixed, because the skill's own scripts depend on them:
   together whenever it changes a value that both state.
 - **Values are well formed, never free text**: ids, enumeration values, integers, SHAs, ISO 8601
   dates and times, booleans, and lists of those. Reasons, descriptions, names of people and anything
-  else in prose stay in the body.
+  else in prose stay in the body. The one exception is `reviewed.squashed[].subject` and
+  `reviewed.message`, which a script copies from git and `squash-message.txt` unchanged.
 - **Every string is double-quoted**, including SHAs, versions, dates and enumeration values. Integers,
   `true`, `false` and `null` are not quoted. Quoting keeps every YAML parser reading a value the same
   way: unquoted, `1234e56` is a number and `2026-01-15` a date to some parsers.
@@ -121,9 +125,14 @@ spend table (`panel.md` step 5), and any judge token count that was `pending`. T
 adds the `support[]` entries for the panel, search and recorder subagents, and updates
 `tokens.support` and `tokens.total` with them.
 
-[`scripts/write-front-matter.mjs`](scripts/write-front-matter.mjs) writes `reviewed.dependencies`
-and `reviewed.gates`, and the body lines that state them, from data files the main session leaves
-in the run folder; the panel runs it after synthesis (`panel.md` step 5). Synthesis writes neither.
+[`scripts/write-front-matter.mjs`](scripts/write-front-matter.mjs) writes every `reviewed.*` field;
+the panel runs it after synthesis (`panel.md` step 5). The script takes `reviewed.dependencies` and
+`reviewed.gates`, and the body lines that state them, from data files the main session leaves in the
+run folder, and the other fields from git, the squash refs, the run folder and, in a first round,
+`--sha` and `--fixed-point`: the same values as in the aggregates. Synthesis writes `null` for
+`reviewed.synthetic`, `.sha`, `.tree`, `.fixed_point`, `.head` and `.diff`, and leaves out the other
+`reviewed` fields. Synthesis writes every field outside `reviewed`; the panel and the main session
+fill in the later figures, as above.
 Its error messages name the field and point to this section. The script is meant to write more of
 the block from data over time, so that synthesis writes only the body.
 
@@ -140,17 +149,20 @@ the block from data over time, so that synthesis writes only the body.
 | `invoked_by`                       | string               | `user`, `instruction` (a standing instruction) or `skill:<name>`, as the Invoked by line says                                                                  |
 | `started`                          | time                 | when the panel started, which the panel passes to synthesis                                                                                                    |
 | `completed`                        | time or null         | `null` until the panel has filled in synthesis's tokens; then the time it did                                                                                  |
-| `reviewed.synthetic`               | boolean              | whether the judges reviewed a synthetic squash commit (a later round)                                                                                          |
-| `reviewed.sha`                     | SHA                  | the pinned SHA every judge reviewed                                                                                                                            |
-| `reviewed.tree`                    | SHA                  | that commit's tree: from the Reviewed as block, or `git rev-parse <sha>^{tree}` in a first round                                                               |
-| `reviewed.fixed_point`             | SHA                  | the fixed point the diff runs from                                                                                                                             |
-| `reviewed.head`                    | SHA                  | the branch `HEAD` the synthetic commit was built from; in a first round, the same as `reviewed.sha`                                                            |
-| `reviewed.diff`                    | diff                 | step 1's `--stat` summary line                                                                                                                                 |
+| `reviewed.synthetic`               | boolean              | whether the judges reviewed a synthetic squash commit (a later round); written by `write-front-matter.mjs` |
+| `reviewed.sha`                     | SHA                  | the pinned SHA every judge reviewed, in full; written by `write-front-matter.mjs` |
+| `reviewed.tree`                    | SHA                  | that commit's tree, `git rev-parse <sha>^{tree}`. Re-review rounds compare it to decide whether code judges must run again; written by `write-front-matter.mjs` |
+| `reviewed.fixed_point`             | SHA                  | the fixed point the diff runs from; written by `write-front-matter.mjs` |
+| `reviewed.head`                    | SHA                  | the branch `HEAD` the synthetic commit was built from; in a first round, the same as `reviewed.sha`; written by `write-front-matter.mjs` |
+| `reviewed.diff`                    | diff                 | the figures of `git diff --shortstat <fixed point>...<sha>`; written by `write-front-matter.mjs` |
 | `reviewed.dependencies`            | object or null, optional | whether the judges had the checkout's installed dependencies; written by `write-front-matter.mjs` from the run folder's `dependencies.json`, with the `**Dependencies:**` body line. `null` when the file is missing, which means not recorded, not "not linked". Runs made before the field existed have none, and are still valid |
 | `reviewed.dependencies.where`      | enumeration          | `worktree` (a review worktree, with the links `link-dependencies.mjs` made) or `checkout` (the judges reviewed in the checkout, with its own installed packages)                    |
 | `reviewed.dependencies.linked`     | list of strings or null | the lockfile folders whose `node_modules` was linked, relative to the repository root (`.` for the root); only folders that govern a file the diff changes. `null` for `checkout` |
 | `reviewed.dependencies.skipped[]`  | list or null         | `{folder, reason}` for each folder the diff changes that was not linked; `reason` is one of the script's fixed phrases, such as `package-lock.json differs from <sha>`. `null` for `checkout` |
 | `reviewed.gates[]`                 | list or null, optional | the latest gate results the judges were given, `{gate, result, commit}`: the gate's name, `pass` or `fail`, and the SHA it ran on; written by `write-front-matter.mjs` from `gates.json`, with the `**Gates:**` body line. `[]` when none were available; `null` when `gates.json` is missing, which means not recorded. Runs made before the field existed have none |
+| `reviewed.squashed[]`              | list, optional       | in a later round, `{sha, subject}` for each commit the synthetic commit squashes, oldest first: `git log --reverse --format='%H %s' <fixed point>..<head>`; `[]` in a first round. Runs made before the field existed have none; written by `write-front-matter.mjs` |
+| `reviewed.refs`                    | object or null, optional | in a later round, `{squash, head}`: `refs/meta-review/<run folder>/squash` and `/head` (`SKILL.md` "Rounds after the first"); `null` in a first round; written by `write-front-matter.mjs` |
+| `reviewed.message`                 | string or null, optional | in a later round, the text of `squash-message.txt` without its final newline, the synthetic commit's message; `null` in a first round; written by `write-front-matter.mjs` |
 | `panel`                            | enumeration          | `quick` (the Quick set), `message` (the message group only), `full` (every ✅ row on "go") or `custom`                                                         |
 | `panel_changes[]`                  | list, optional       | one item per judge that judge scoring added to or dropped from a round position's panel since the last run; `[]` with none. Runs made before the field existed have none, and are still valid |
 | `panel_changes[].judge`            | string               | the judge's general name, kebab-case                                                                                                                           |
@@ -189,6 +201,47 @@ The `run.*` fields are the run name's parts, not the run name itself: none of th
 `— round <N>` suffix that a run in auto mode adds to its run name (`SKILL.md` step 1). `run.round`
 holds the round number, and `run.folder` never carries the suffix. Read the fields from the run
 folder's name, which has no suffix, and accept an older run name without one.
+
+## `aggregate-by-<grouping>.md`
+
+Each aggregate's front matter holds what a reader needs without `meta-review.md`. Synthesis writes
+only the body. `write-front-matter.mjs` writes the whole block into every `aggregate-by-*.md` in
+the run folder, after synthesis (`panel.md` step 5): the counts from the aggregate's own comments,
+the run from the run folder's name, and `reviewed` from git, the squash refs and the run folder. In
+a first round there are no squash refs, so the panel passes the pinned SHA and the fixed point as
+`--sha` and `--fixed-point`. The SHAs are full, as git gives them.
+
+| Field      | Type     | Value                                                                                                                  |
+| ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `schema`   | string   | `aggregate/1`                                                                                                          |
+| `run`      | object   | the same as `meta-review.md`'s `run.*`, read from the run folder's name                                                |
+| `comments` | object   | the same fields as `meta-review.md`'s `comments.*`, counted from this aggregate's comments as described below          |
+| `reviewed` | object   | the same fields as `meta-review.md`'s `reviewed.*`, every one present: `dependencies`, `gates`, `squashed`, `refs` and `message` included |
+
+Each comment is a heading, `### 🙋‍♂️ C05 — <title>` (recommended) or `### 🙈 C05 — <title>` (passed),
+then the disagreement flag if any, the judges line, and directly under the judges line the location
+line: the conventional-comment prefix in backticks, the judge's own label in brackets, an em dash,
+then every location, each `path:line` or `path:start-end` in backticks, comma-separated.
+
+```markdown
+`issue` (J2: high) — `src/a.ts:12`, `src/b.ts:30-34`
+```
+
+A comment on the commit message ends `— commit message`, not in backticks. A comment with no location has
+the prefix and label only, with no dash. The prefix is one of `issue`, `suggestion`, `question`,
+`note`, `nitpick` and `praise`; `note` counts under `question`. A passed comment whose text says
+"passed in round N" counts in `passed_in_earlier_round`.
+
+[`scripts/check-aggregate.mjs`](scripts/check-aggregate.mjs) checks a run folder's aggregates, or
+the aggregate files given: that the front matter validates against the schema, that every comment
+has a heading marker and a well-formed location line, and that the counts match the comments. Each
+error names the comment and the rule. An aggregate with no front matter, from a run made before
+aggregates had any, is skipped and reported as such. Exit 0 when none is invalid, 1 when any is, 2
+on a usage error:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/meta-review/scripts/check-aggregate.mjs [--json] <run folder or aggregate> ...
+```
 
 ## `J<n>-*.md`
 

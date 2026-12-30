@@ -86,6 +86,123 @@
         "insertions": { "$ref": "#/$defs/count" },
         "deletions": { "$ref": "#/$defs/count" }
       }
+    },
+    "run": {
+      "description": "The run name's parts, read from the run folder's name.",
+      "type": "object",
+      "required": ["ticket", "slug", "sha", "round", "folder"],
+      "additionalProperties": false,
+      "properties": {
+        "ticket": { "type": ["string", "null"], "pattern": "^[A-Za-z][A-Za-z0-9]*-\\d+$" },
+        "slug": { "type": ["string", "null"], "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "sha": { "$ref": "#/$defs/shaOrNull" },
+        "round": { "type": ["integer", "null"], "minimum": 1 },
+        "folder": { "$ref": "#/$defs/folder" }
+      }
+    },
+    "comments": {
+      "description": "The comment counts of a round, by the aggregate's comment headings and location lines.",
+      "type": "object",
+      "required": ["total", "by_priority", "recommended", "passed", "passed_in_earlier_round"],
+      "additionalProperties": false,
+      "properties": {
+        "total": { "$ref": "#/$defs/count" },
+        "by_priority": {
+          "type": "object",
+          "required": ["issue", "suggestion", "question", "nitpick", "praise"],
+          "additionalProperties": false,
+          "properties": {
+            "issue": { "$ref": "#/$defs/count" },
+            "suggestion": { "$ref": "#/$defs/count" },
+            "question": { "$ref": "#/$defs/count" },
+            "nitpick": { "$ref": "#/$defs/count" },
+            "praise": { "$ref": "#/$defs/count" }
+          }
+        },
+        "recommended": { "$ref": "#/$defs/count" },
+        "passed": { "$ref": "#/$defs/count" },
+        "passed_in_earlier_round": { "$ref": "#/$defs/count" }
+      }
+    },
+    "reviewed": {
+      "description": "What the judges reviewed. dependencies, gates, squashed, refs and message are optional here because runs made before each existed lack it; aggregate.schema.json requires them.",
+      "type": "object",
+      "required": ["synthetic", "sha", "tree", "fixed_point", "head", "diff"],
+      "additionalProperties": false,
+      "properties": {
+        "synthetic": { "type": ["boolean", "null"] },
+        "sha": { "$ref": "#/$defs/shaOrNull" },
+        "tree": { "$ref": "#/$defs/shaOrNull" },
+        "fixed_point": { "$ref": "#/$defs/shaOrNull" },
+        "head": { "$ref": "#/$defs/shaOrNull" },
+        "diff": { "$ref": "#/$defs/diff" },
+        "dependencies": {
+          "description": "Whether the judges reviewed in a review worktree with the checkout's installed dependencies linked in, written by write-front-matter.mjs from dependencies.json. Absent in runs made before the field existed; null when the run recorded nothing, which does not mean nothing was linked.",
+          "type": ["object", "null"],
+          "required": ["where", "linked", "skipped"],
+          "additionalProperties": false,
+          "properties": {
+            "where": { "enum": ["worktree", "checkout"] },
+            "linked": {
+              "type": ["array", "null"],
+              "items": { "type": "string", "pattern": "^[^\\s].*$" }
+            },
+            "skipped": {
+              "type": ["array", "null"],
+              "items": {
+                "type": "object",
+                "required": ["folder", "reason"],
+                "additionalProperties": false,
+                "properties": {
+                  "folder": { "type": "string", "pattern": "^[^\\s].*$" },
+                  "reason": { "type": "string", "pattern": "^[^\\s].*$" }
+                }
+              }
+            }
+          }
+        },
+        "gates": {
+          "description": "The latest gate results the judges were given, written by write-front-matter.mjs from gates.json; [] when none were available. Absent in runs made before the field existed; null when the run recorded nothing.",
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "required": ["gate", "result", "commit"],
+            "additionalProperties": false,
+            "properties": {
+              "gate": { "type": "string", "pattern": "^[^\\s].*$" },
+              "result": { "enum": ["pass", "fail"] },
+              "commit": { "$ref": "#/$defs/sha" }
+            }
+          }
+        },
+        "squashed": {
+          "description": "The commits a later round's synthetic commit squashes, oldest first, from git log <fixed_point>..<head>; [] in a first round. Written by write-front-matter.mjs.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["sha", "subject"],
+            "additionalProperties": false,
+            "properties": {
+              "sha": { "$ref": "#/$defs/sha" },
+              "subject": { "type": "string" }
+            }
+          }
+        },
+        "refs": {
+          "description": "The local refs that keep a later round's synthetic commit and HEAD reachable; null in a first round. Written by write-front-matter.mjs.",
+          "type": ["object", "null"],
+          "required": ["squash", "head"],
+          "additionalProperties": false,
+          "properties": {
+            "squash": { "type": "string", "pattern": "^refs/meta-review/meta-review-[A-Za-z0-9._-]+-\\d+/squash$" },
+            "head": { "type": "string", "pattern": "^refs/meta-review/meta-review-[A-Za-z0-9._-]+-\\d+/head$" }
+          }
+        },
+        "message": {
+          "description": "The full text of a later round's squash-message.txt, the synthetic commit's message; null in a first round. Written by write-front-matter.mjs.",
+          "type": ["string", "null"]
+        }
+      }
     }
   }
 }

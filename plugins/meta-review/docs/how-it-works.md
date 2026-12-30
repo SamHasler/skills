@@ -14,7 +14,8 @@ review to disk. Once they are all back, a synthesis step clusters their comments
 several judges raised appears once.
 
 The main result is the review: an aggregate of every comment in priority order, each reworded ready
-to post or act on. In auto mode the skill goes on to triage that list, fix what needs fixing and
+to post or act on, with every file and line it refers to. The aggregate's front matter holds the
+comment counts and what was reviewed, so it can be read without `meta-review.md`. In auto mode the skill goes on to triage that list, fix what needs fixing and
 review again.
 
 The same run also writes `meta-review.md`, which compares the judges: what each one cost, what they

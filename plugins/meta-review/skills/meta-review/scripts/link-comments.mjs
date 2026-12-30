@@ -36,40 +36,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HEADING, JUDGE_LINK, MARK, entryOf, judgesLineIndex, proseLines } from './aggregate-comments.mjs';
 import { readDispositions } from './dispositions.mjs';
 import { tryFrontMatter } from './front-matter.mjs';
 import { pipesOf } from './table-cells.mjs';
 
 export { pipesOf };
 
-const HEADING = /^(#{2,6})\s+(?:\S+\s+)?(C\d{2,})\b/;
 const ANCHOR = (c) => `<a id="${c}"></a>`;
-const FENCE = /^\s*(```|~~~)/;
 const FILES = ['triage.md', 'remedies.md', 'outcome.md'];
-
-// The indices of the lines outside YAML front matter and fenced code.
-function proseLines(lines) {
-  const out = new Set();
-  let i = 0;
-  if (/^﻿?---\s*$/.test(lines[0] ?? '')) {
-    const end = lines.findIndex((l, k) => k > 0 && /^---\s*$/.test(l));
-    if (end > 0) i = end + 1;
-  }
-  let fence = null;
-  for (; i < lines.length; i++) {
-    const m = lines[i].match(FENCE);
-    if (fence) {
-      if (m && m[1] === fence) fence = null;
-      continue;
-    }
-    if (m) {
-      fence = m[1];
-      continue;
-    }
-    out.add(i);
-  }
-  return out;
-}
 
 // ---- anchors ----
 
@@ -258,9 +233,6 @@ export function linkFile(text, ctx) {
 
 // ---- judges ----
 
-const MARK = '[★✓~]';
-const JUDGE_LINK = new RegExp(String.raw`\[(J\d+)(${MARK}?)\]\(([^)\s]+)\)(${MARK}?)`, 'g');
-const JUDGE_BULLET = new RegExp(String.raw`^\s*[-*]\s+\[J\d+${MARK}?\]\(`);
 const AGG_HREF = /^((?:\.\.\/[^/]+\/)?)(aggregate-by-[^#/]*\.md)#(C\d+)$/;
 
 // A row's raw cells (the text between pipes) and the pipe offsets.
@@ -271,28 +243,10 @@ function cellsOf(line) {
   return { pipes, cells };
 }
 
-// The lines of a comment's entry in an aggregate: from its heading to the next heading of the same or a
-// higher level.
-function entryOf(lines, c) {
-  const prose = proseLines(lines);
-  let from = -1;
-  let level = 0;
-  for (let i = 0; i < lines.length; i++) {
-    const m = prose.has(i) && lines[i].match(HEADING);
-    if (!m) continue;
-    if (from >= 0 && m[1].length <= level) return lines.slice(from + 1, i);
-    if (from < 0 && m[2] === c) {
-      from = i;
-      level = m[1].length;
-    }
-  }
-  return from >= 0 ? lines.slice(from + 1) : null;
-}
-
 // The judge links of an entry: those on its first bullet that begins with a judge link, or on its
 // `**Sources:**` line. Links in the entry's prose do not count.
 function judgeLinks(entry) {
-  const line = entry.find((l) => JUDGE_BULLET.test(l) || /^\*\*Sources:\*\*/.test(l));
+  const line = entry[judgesLineIndex(entry)];
   if (!line) return [];
   return [...line.matchAll(JUDGE_LINK)]
     .filter((m) => /^J\d+-[^#]*\.md(#|$)/.test(m[3]))
